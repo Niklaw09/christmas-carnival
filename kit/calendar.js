@@ -1,14 +1,14 @@
 // Animated calendar poster (booth art): snow falls behind the booths, the Ferris wheel
 // turns, lights twinkle, the High Point sign wears its Santa hat and lights, and Santa's
 // sleigh flies over every 30 seconds. Booths are real buttons that wiggle.
-import { ART, WHEEL, LOGO, TITLE, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, LIGHTS } from './calendar-data.js?v=20261128103906';
-import { drawLogoSign } from './scenery.js?v=20261128103906';
+import { ART, WHEEL, LOGO, TITLE, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, LIGHTS } from './calendar-data.js?v=20261128104142';
+import { drawLogoSign } from './scenery.js?v=20261128104142';
 
 const SANTA_EVERY = 24, SANTA_DUR = 7.5;   // slower flight so the towed banner can be read
 export const pct = (v, total) => (v / total * 100) + '%';
 export { BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART };
 
-import { SERVICES, BOOK_URL } from './services.js?v=20261128103906';
+import { SERVICES, BOOK_URL } from './services.js?v=20261128104142';
 export function animatePoster(poster) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   poster.style.backgroundImage = 'url(kit/art/cal/base.webp)';

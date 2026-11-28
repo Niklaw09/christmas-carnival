@@ -2,10 +2,10 @@
 // A beat-up basketball hoop with a bent rim and a ripped net. Every basket = $1 in
 // High Point Perspective credit (up to $50). Afterwards: send us your business card and
 // we set up your whole profile.
-import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261128103906';
-import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261128103906';
-import { makeDrone } from '../../kit/drone.js?v=20261128103906';
-import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261128103906';
+import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261128104142';
+import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261128104142';
+import { makeDrone } from '../../kit/drone.js?v=20261128104142';
+import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261128104142';
 
 const CAM = { F: 927, H: 2.2, CX: 270, HY: 420 };
 const RIM = { z: 5.0, y: 2.55, r: 0.24 };      // hoop
@@ -17,7 +17,7 @@ const START = { x: 0, y: 1.4, z: 2.0 };
 const G = 9.8, MAX_CREDIT = 50;
 // Credit rolls over between rounds until the $50 cap. The running total lives on the
 // server (tied to the signed-in email); every new client is reviewed before credit is applied.
-import { Cloud, signIn } from '../../kit/cloud.js?v=20261128103906';
+import { Cloud, signIn } from '../../kit/cloud.js?v=20261128104142';
 let bank = 0;                                   // credit already banked on the server
 const room = () => MAX_CREDIT - bank;
 const refreshBank = async () => { if (!Cloud.email) { bank = 0; return; } try { bank = await Cloud.rpc('my_new_client_credit'); } catch {} };
@@ -73,7 +73,7 @@ export default {
 function create({ view, assets, sound }) {
   const W = view.W; const fx = makeFx();
   let t = 0, balls, held, drag, nextIn, score, thrown, threw = false, flicker = [];
-  const blocker = makeBlocker(assets, sound, fx, { who: ['realtor', 'fil', 'realtor', 'seller', 'realtor', 'inspector', 'realtor', 'lender', 'agent', 'realtor', 'cash', 'looking'], at: 4.0, x: 270, y: 760, h: 260, from: 'right', stay: 2.4 });
+  const blocker = makeBlocker(assets, sound, fx, { who: ['realtor', 'fil', 'realtor', 'seller', 'realtor', 'inspector', 'realtor', 'lender', 'agent', 'realtor', 'cash', 'looking'], at: 4.0, x: 270, y: 780, h: 260, from: 'left', stay: 2.4 });
   // the Grumpy Old Salesman is posted up by the stand, heckling the whole time
   const heckler = makeHeckler(assets, { key: 'photog', x: 478, y: 612, h: 175, every: 5, flip: true });
   const santa = makeSantaBanner({ y: 135, every: 6.5, first: 1.5 });   // Santa tows High Point's services across the sky

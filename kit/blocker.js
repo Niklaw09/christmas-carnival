@@ -1,8 +1,8 @@
 // "Interloper" — once per round a real-estate character walks into the shot path,
 // blocks anything that hits them for a couple of seconds, says a line, and leaves.
 // Timing and position are fixed per game, so every player faces the same obstacle.
-import { drawBubble } from './scenery.js?v=20261128103906';
-import { Voice } from './audio.js?v=20261128103906';
+import { drawBubble } from './scenery.js?v=20261128104142';
+import { Voice } from './audio.js?v=20261128104142';
 
 export const CAST = {
   fil: { img: 'b_fil', name: 'The Father-in-Law', lines: ['I would’ve offered less.', 'I bought my first house for $32,000.', 'That’s a $20 fix. I know a guy.', 'You don’t need an inspector. You’ve got me.', 'I’d wait until the market crashes.'] },
@@ -33,6 +33,8 @@ const preload = (key) => { const n = VOICED[key] || 0; if (n) Voice.preload(CAST
 export function makeBlocker(assets, sound, fx, opts) {
   const list = [].concat(opts.who || 'fil'); let round = -2, key = list[0], who = CAST[key], talk = 0;
   const o = { at: 4.2, x: 270, y: 640, h: 170, from: 'right', stay: 2.4, ...opts };
+  // characters now pop in at the side of the screen and just talk; they never block shots
+  o.h = Math.round(o.h * 0.85); o.x = o.from === 'left' ? 82 : 458;
   let t = 0, phase = 'wait', pt = 0, blocked = 0, line = '', li = 0;
   const startX = o.from === 'left' ? -120 : 660;
   const pos = () => {
@@ -56,6 +58,7 @@ export function makeBlocker(assets, sound, fx, opts) {
     },
     // is this screen point (stage px) behind the character right now?
     hits(px, py) {
+      return false;   // no more blocking: characters stand off to the side
       if (!api.active) return false;
       const img = assets[who.img], w = img ? o.h * img.width / img.height : o.h * 0.6;
       const hw = (o.box ? o.box[0] : w * 0.42), hh = o.box ? o.box[1] : o.h * 0.92;
@@ -77,7 +80,7 @@ export function makeBlocker(assets, sound, fx, opts) {
       ctx.translate(x, o.y - bob); if ((o.from === 'right') !== (phase === 'out')) ctx.scale(-1, 1);
       ctx.rotate(phase === 'here' ? Math.sin(pt * 2.5) * 0.04 : 0);
       ctx.drawImage(img, -w / 2, -o.h, w, o.h); ctx.restore();
-      if (phase === 'here' || (phase === 'out' && talk > 0)) drawBubble(ctx, Math.max(100, Math.min(440, x)), o.y - o.h - 4, line, phase === 'here' ? Math.min(1, pt * 4) : 1, { size: 14, maxW: 170 });
+      if (phase === 'here' || (phase === 'out' && talk > 0)) drawBubble(ctx, Math.max(140, Math.min(400, x)), o.y - o.h - 4, line, phase === 'here' ? Math.min(1, pt * 4) : 1, { size: 14, maxW: 170 });
     },
   };
   return api;
