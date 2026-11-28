@@ -1,8 +1,8 @@
 // The chimney sweep: walks in, scrubs the chimney, gives a thumbs-up and walks off, all in about 4 seconds,
 // before every round of Chimney Challenge. Says one of his lines (no repeats until all are used).
-import { Voice } from './audio.js?v=20261128142746';
-import { drawBubble } from './scenery.js?v=20261128142746';
-import { sponsorFor } from './sponsors.js?v=20261128142746';
+import { Voice } from './audio.js?v=20261128143321';
+import { drawBubble } from './scenery.js?v=20261128143321';
+import { sponsorFor } from './sponsors.js?v=20261128143321';
 
 const LINES = ['Let me get that real quick!', 'Can’t send Santa down THAT!', 'Just a little Christmas cleanup!', 'Hang on! Professional coming through!', 'Santa’s gonna thank me later!',
   'Good grief, when was this last cleaned?', 'A little soot never hurt anybody!', 'One quick sweep and you’re good!', 'There we go! Santa approved!'];

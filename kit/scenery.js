@@ -41,9 +41,11 @@ export function drawLogoSign(ctx, assets, t, { cx = 270, cy = 112, w = 250, hat 
     pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.stroke();
     const cols = ['#ff3b4e', '#ffd45c', '#3fe07a', '#5cb8ff'];
     for (let i = 2; i < pts.length; i += 4) {
-      const [px, py, depth] = pts[i], k = i / 4 | 0, tw = 0.55 + 0.45 * Math.sin(t * 3.1 + k * 1.7);
-      ctx.save(); ctx.globalAlpha = alpha * (depth < -0.2 ? 0.45 : 1);
-      ctx.fillStyle = cols[k % 4]; ctx.shadowColor = cols[k % 4]; ctx.shadowBlur = 10 * tw;
+      const [px, py, depth] = pts[i], k = i / 4 | 0;
+      // blinking: two alternating sets of bulbs, plus a quick sparkle now and then
+      const on = (Math.floor(t * 2.2) + k) % 2 === 0 || (Math.floor(t * 7 + k * 3.7) % 23 === 0);
+      ctx.save(); ctx.globalAlpha = alpha * (depth < -0.2 ? 0.45 : 1) * (on ? 1 : 0.32);
+      ctx.fillStyle = cols[k % 4]; ctx.shadowColor = cols[k % 4]; ctx.shadowBlur = on ? 14 * w / 250 : 0;
       ctx.translate(px, py); ctx.rotate(Math.sin(k) * 0.4);
       ctx.beginPath(); ctx.ellipse(0, 3, 2.6 * w / 250, 4 * w / 250, 0, 0, 6.29); ctx.fill();
       ctx.restore();

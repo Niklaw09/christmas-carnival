@@ -1,7 +1,8 @@
 // Generated from the calendar artwork (px on the original image)
 export const ART = { w: 1024, h: 1786 };
 export const WHEEL = { x: 848, y: 136, r: 88 };
-export const LOGO = { cx: 190, cy: 178, w: 232, h: 120 };
+export const LOGO = { cx: 198, cy: 160, w: 248, h: 128 };
+export const NEPA = { cx: 826, cy: 138, w: 252 };   // NEPA sign, top right (balances the logo)
 export const TITLE = {"x": 312, "y": 0, "w": 416, "h": 228};
 export const EDGE = { top: "rgb(85, 84, 220)", bottom: "rgb(166, 151, 237)" };
 export const BOOTHS = [{"name":"booth0","x":40,"y":462,"w":320,"h":250},{"name":"booth1","x":360,"y":462,"w":315,"h":250},{"name":"booth2","x":675,"y":462,"w":320,"h":250},{"name":"booth3","x":35,"y":698,"w":325,"h":224},{"name":"booth4","x":358,"y":698,"w":320,"h":224},{"name":"booth5","x":678,"y":698,"w":322,"h":224},{"name":"booth6","x":38,"y":912,"w":324,"h":226},{"name":"booth7","x":358,"y":912,"w":314,"h":226},{"name":"booth8","x":672,"y":912,"w":323,"h":226},{"name":"booth9","x":42,"y":1122,"w":318,"h":236},{"name":"booth10","x":360,"y":1122,"w":312,"h":236},{"name":"booth11","x":672,"y":1122,"w":323,"h":236}];

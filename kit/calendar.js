@@ -1,15 +1,15 @@
 // Animated calendar poster (booth art): snow falls behind the booths, the Ferris wheel
 // turns, lights twinkle, the High Point sign wears its Santa hat and lights, and Santa's
 // sleigh flies over every 30 seconds. Booths are real buttons that wiggle.
-import { ART, WHEEL, LOGO, TITLE, SHOP, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, LIGHTS } from './calendar-data.js?v=20261128142746';
-import { drawLogoSign } from './scenery.js?v=20261128142746';
+import { ART, WHEEL, LOGO, NEPA, TITLE, SHOP, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, LIGHTS } from './calendar-data.js?v=20261128143321';
+import { drawLogoSign } from './scenery.js?v=20261128143321';
 
 const SANTA_EVERY = 24, SANTA_DUR = 9;   // slower flight so the towed banner can be read
 export const pct = (v, total) => (v / total * 100) + '%';
 export { BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART };
 
-import { makeFlag } from './flag-banner.js?v=20261128142746';
-import { SERVICES, BOOK_URL } from './services.js?v=20261128142746';
+import { makeFlag } from './flag-banner.js?v=20261128143321';
+import { SERVICES, BOOK_URL } from './services.js?v=20261128143321';
 export function animatePoster(poster) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   poster.style.backgroundImage = 'url(kit/art/cal/base.webp)';
@@ -21,6 +21,11 @@ export function animatePoster(poster) {
   title.src = 'kit/art/cal/title.webp'; title.alt = ''; title.className = 'titlesign';
   Object.assign(title.style, { left: pct(TITLE.x, ART.w), top: pct(TITLE.y, ART.h), width: pct(TITLE.w, ART.w), height: pct(TITLE.h, ART.h) });
   poster.appendChild(title);
+  // NEPA sign in the top-right corner
+  const nepa = document.createElement('img');
+  nepa.src = 'kit/art/cal/nepa.webp'; nepa.alt = 'NEPA'; nepa.className = 'nepasign';
+  { const h = NEPA.w * 397 / 600; Object.assign(nepa.style, { left: pct(NEPA.cx - NEPA.w / 2, ART.w), top: pct(NEPA.cy - h / 2, ART.h), width: pct(NEPA.w, ART.w), height: pct(h, ART.h) }); }
+  poster.appendChild(nepa);
   // "Shop Local! Support Our Community" sign between the title and the booths
   const shop = document.createElement('img');
   shop.src = 'kit/art/cal/shoplocal.webp'; shop.alt = 'Shop Local! Support Our Community'; shop.className = 'shopsign';
