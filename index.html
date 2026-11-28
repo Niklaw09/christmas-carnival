@@ -154,7 +154,7 @@
         <p class="sub">Overall standings: 5 points for 1st place in any game, down to 1 for 5th</p>
         <div class="overall"></div>
         <h2>Game Leaderboards</h2>
-        <p class="sub">Swipe through all 12 games</p>
+        <p class="sub">Swipe through all 12 games, plus the New Client Challenge</p>
         <div class="boards"></div>
         <div class="nav"><button class="prev" aria-label="Previous game">‹</button><button class="next" aria-label="Next game">›</button></div>
         <p class="note"><a href="rules.html">Official Rules &amp; Privacy</a> · Questions? <a href="mailto:nick@highpointperspective.com">nick@highpointperspective.com</a></p>
@@ -305,6 +305,7 @@
         booth_a: { rows: [44.8, 51.9, 59.0, 66.1, 73.4], x0: 32, x1: 77, head: [24, 15.5, 75, 25] },
         booth_b: { rows: [43.4, 50.3, 57.2, 64.0, 70.9], x0: 30.5, x1: 77, head: [20, 13.5, 81, 25] },
         booth_c: { rows: [43.8, 49.9, 55.9, 61.8, 67.6], x0: 32, x1: 76, head: [24, 13, 79, 24.5] },
+        newclient: { rows: [42.1, 47.6, 52.9, 58.2, 63.6], x0: 35, x1: 72 },
       };
       const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       function artBoard(art, title, rows, fmt) {
@@ -330,6 +331,9 @@
         const overall = [...pts].map(([name, score]) => ({ id: 'o-' + name, name, score })).sort((a, b) => b.score - a.score).slice(0, 5);
         overallEl.innerHTML = artBoard('champions', null, overall, v => v + ' pts');
         boardsEl.innerHTML = GAMES.map((g, i) => `<div class="gb">${artBoard(['booth_a', 'booth_b', 'booth_c'][i % 3], g.title, tables[i], v => v)}<button class="play" data-id="${g.id}" aria-label="Play ${g.title}"></button></div>`).join('');
+        // last card: the New Client Challenge (The Reluctant Realtor), shown as an offer rather than a score board
+        const ncRows = ['UP TO $50 CREDIT', '$1 PER BASKET', 'FIRST-TIME CLIENTS', 'SIGN UP BY DEC 31', 'TAP PLAY TO START'].map((name, i) => ({ id: 'nc' + i, name, score: '' }));
+        boardsEl.insertAdjacentHTML('beforeend', `<div class="gb">${artBoard('newclient', null, ncRows, v => v)}<button class="play" data-id="${NEW_CLIENT.id}" aria-label="Play The Reluctant Realtor, the New Client Challenge"></button></div>`);
         fitTitles(boardsEl);
         boardsEl.querySelectorAll('.play').forEach(b => b.onclick = () => { Sound.unlock(); Sound.play('click'); openGame(b.dataset.id); });
       }
