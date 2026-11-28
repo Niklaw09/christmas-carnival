@@ -73,7 +73,7 @@ export const Cloud = {
 };
 
 // ---- sign-in sheet (shared by the calendar and the games) ----
-const css = `
+const css = `.signin-sheet .legal{font-size:12px;opacity:.75;margin:10px 0 0}.signin-sheet .legal a{color:#f6c453}
 .signin-sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(10,6,30,.72);padding:16px}
 .signin-sheet .box{width:min(380px,100%);background:linear-gradient(#2a1450,#1a0d33);border:3px solid #f6c453;border-radius:16px;padding:20px;color:#fff;font:15px/1.4 Nunito,system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .signin-sheet h3{margin:0 0 6px;font:400 24px Rye,Georgia,serif;color:#f6c453;text-align:center}
@@ -94,7 +94,8 @@ export function signIn({ reason = 'Sign in with your email to post scores and wi
       <button class="go" type="submit">EMAIL ME A CODE</button></form>
       <form class="f2" hidden><p class="sent"></p><input class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••">
       <button class="go" type="submit">SIGN IN</button><button class="alt again" type="button">Send a new code</button></form>
-      <div class="err"></div><button class="alt cancel" type="button">Not now</button></div>`;
+      <div class="err"></div><button class="alt cancel" type="button">Not now</button>
+      <p class="legal">By signing in you agree to the <a href="rules.html" target="_blank" rel="noopener">Official Rules &amp; Privacy</a>.</p></div>`;
     document.body.appendChild(el);
     const $ = (s) => el.querySelector(s), err = $('.err'); let email = '';
     const done = (ok) => { el.remove(); resolve(ok); };
