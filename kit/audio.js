@@ -109,13 +109,13 @@ const fx = {
   drone(dur = 3) {
     const c = ac(); if (!c) return;
     const now = c.currentTime, out = c.createGain(), lp = c.createBiquadFilter(), trem = c.createGain(), lfo = c.createOscillator(), lfoAmt = c.createGain();
-    lp.type = 'lowpass'; lp.frequency.value = 1600; lp.Q.value = 0.7;
+    lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.7;
     out.gain.setValueAtTime(0.0001, now); out.gain.exponentialRampToValueAtTime(0.09, now + dur * 0.45); out.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    lfo.frequency.value = 31; lfoAmt.gain.value = 0.35; trem.gain.value = 0.65; lfo.connect(lfoAmt); lfoAmt.connect(trem.gain);
-    const oscs = [196, 199.5, 392.6].map((f, i) => { const o = c.createOscillator(); o.type = i === 2 ? 'square' : 'sawtooth';
+    lfo.frequency.value = 19; lfoAmt.gain.value = 0.35; trem.gain.value = 0.65; lfo.connect(lfoAmt); lfoAmt.connect(trem.gain);
+    const oscs = [131, 133.2, 262.4].map((f, i) => { const o = c.createOscillator(); o.type = i === 2 ? 'square' : 'sawtooth';
       o.frequency.setValueAtTime(f * 1.04, now); o.frequency.linearRampToValueAtTime(f * 0.96, now + dur);
       const g = c.createGain(); g.gain.value = i === 2 ? 0.25 : 0.5; o.connect(g); g.connect(lp); return o; });
-    const n = c.createBufferSource(); n.buffer = noiseBuffer(c, dur + 0.1); const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.8;
+    const n = c.createBufferSource(); n.buffer = noiseBuffer(c, dur + 0.1); const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 600; bp.Q.value = 0.8;
     const ng = c.createGain(); ng.gain.value = 0.35; n.connect(bp); bp.connect(ng); ng.connect(lp);
     lp.connect(trem); trem.connect(out); out.connect(master);
     [...oscs, lfo, n].forEach(o => { o.start(now); o.stop(now + dur + 0.05); });
@@ -164,9 +164,9 @@ function softPad(freqs, t, dur, vol) {
   });
 }
 
-let drumNext = 0, drumIdx = 0;
+let drumNext = 0, drumIdx = 0, level = 0.55;
 function kick(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.25); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.25); }
 function hit(t, f, q, peak, dec, type = 'bandpass') { const n = ctx.createBufferSource(); n.buffer = noiseBuffer(ctx, dec + 0.05); const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
   const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); n.connect(fl); fl.connect(g); g.connect(musicBus); n.start(t); n.stop(t + dec + 0.05); }
 // an upbeat backbeat (kick on 1 & 3, clap-snare on 2 & 4, hats on the eighths) for variant.beat
@@ -175,9 +175,9 @@ function scheduleDrums() {
   if (drumNext < ctx.currentTime - 0.05) { drumNext = ctx.currentTime + 0.05; drumIdx = 0; }
   while (drumNext < ctx.currentTime + 0.25) {
     const e = drumIdx % 8;
-    hit(drumNext, 8000, 0.7, e % 2 ? 0.025 : 0.04, 0.04, 'highpass');
+    hit(drumNext, 8000, 0.7, e % 2 ? 0.012 : 0.022, 0.035, 'highpass');
     if (e === 0 || e === 4) kick(drumNext);
-    if (e === 2 || e === 6) { hit(drumNext, 1800, 0.9, 0.12, 0.14); hit(drumNext + 0.012, 1200, 1.2, 0.06, 0.1); }
+    if (e === 2 || e === 6) { hit(drumNext, 1800, 0.9, 0.06, 0.12); hit(drumNext + 0.012, 1200, 1.2, 0.03, 0.09); }
     drumNext += b / 2; drumIdx++;
   }
 }
@@ -234,7 +234,7 @@ export const Music = {
     if (!musicBus) { musicBus = c.createGain(); musicBus.gain.value = 0.55; musicBus.connect(c.destination); }
     musicBus.gain.cancelScheduledValues(c.currentTime);
     musicBus.gain.setValueAtTime(0.0001, c.currentTime);
-    musicBus.gain.exponentialRampToValueAtTime(0.55, c.currentTime + 1.5);
+    musicBus.gain.exponentialRampToValueAtTime(level, c.currentTime + 1.5);
     nextNoteTime = c.currentTime + 0.1;
     drumNext = nextNoteTime; drumIdx = 0;
     musicTimer = setInterval(scheduleMusic, 60);
@@ -243,7 +243,9 @@ export const Music = {
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
     if (musicBus && ctx) musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2);
   },
-  duck(on) { if (musicBus && ctx) musicBus.gain.setTargetAtTime(on ? 0.3 : 0.55, ctx.currentTime, 0.3); },
+  duck(on) { if (musicBus && ctx) musicBus.gain.setTargetAtTime(on ? level * 0.55 : level, ctx.currentTime, 0.3); },
+  // overall music level (0.55 is normal); eases there over a couple of seconds
+  setLevel(v) { level = v; if (musicBus && ctx && musicTimer) musicBus.gain.setTargetAtTime(v, ctx.currentTime, 0.8); },
   setOn(v) {
     musicOn = v;
     try { localStorage.setItem('carnival.music', v ? '1' : '0'); } catch {}
