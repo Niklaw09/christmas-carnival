@@ -32,8 +32,8 @@ export const DEFAULTS = {
   race: {
     name: 'THE NORTH POLE', tagline: 'MINIATURE SPEEDWAY',
     building: 'PIT STOP · HOT COCOA',
-    headline: 'HOLD TO GO!',
-    subline: 'Too fast in a corner and you’ll spin out!',
+    headline: 'SLIDE TO GO!',
+    subline: 'Slide up for speed, down for the turns!',
     card: 'Merry Christmas!',
   },
   chimney: { name: '' },

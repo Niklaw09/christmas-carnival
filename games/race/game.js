@@ -1,9 +1,10 @@
 // REINDEER RACEWAY: a miniature electric slot-car track (figure eight) seen from above.
-// Hold anywhere (your red trigger) to accelerate, let go to slow down. Too fast in a corner = spin out.
+// Throttle lever: slide your finger up in the lever area for more speed, down for less; hold to keep that speed.
+// Too fast in a corner = you skid and lose speed (no spin-outs).
 // Three laps against three computer reindeer. Score = place bonus + time bonus.
-import { world, makeFx } from '../../kit/scenery.js?v=20261128135153';
-import { CENTER, NORMAL } from './track.js?v=20261128135153';
-import { sponsorFor } from '../../kit/sponsors.js?v=20261128135153';
+import { world, makeFx } from '../../kit/scenery.js?v=20261128135827';
+import { CENTER, NORMAL } from './track.js?v=20261128135827';
+import { sponsorFor } from '../../kit/sponsors.js?v=20261128135827';
 
 const LAPS = 3;
 const VMAX = 370, ACCEL = 720, COAST = 560, GRIP = 1050;   // snappy: speeds up and slows down quickly   // stage px/s, px/s², lateral grip (v² · curvature)
@@ -44,11 +45,11 @@ export default {
   id: 'race',
   base: new URL('./', import.meta.url).href,
   title: 'Reindeer Raceway',
-  howTo: '<b>Hold anywhere</b> to power your red kart. <b>Let go</b> to slow down for the turns. Take a corner too fast and you’ll <b>spin out</b>! Three laps. Beat the other reindeer.',
+  howTo: 'Use the <b>throttle lever</b> at the bottom: <b>slide up</b> to go faster, <b>slide down</b> to slow for the turns, and <b>hold</b> to keep your speed. Too fast in a corner and you’ll <b>skid</b> and lose speed. Three laps. Beat the other reindeer.',
   duration: 60, overtime: 1.4, hud: false, logo: { cy: 160, w: 130 },
   music: { song: 'jingleBells', inst: 'pluck', tempo: 176 },
   scoreLabel: 'RACE POINTS',
-  statLine: (s) => s.finished ? `${s.place === 1 ? '🏆 ' : ''}${ORD[s.place - 1]} place · ${s.time.toFixed(1)} s${s.spins ? ` · ${s.spins} spin-out${s.spins > 1 ? 's' : ''}` : ''}` : `Lap ${Math.min(LAPS, s.lap)} of ${LAPS} when time ran out`,
+  statLine: (s) => s.finished ? `${s.place === 1 ? '🏆 ' : ''}${ORD[s.place - 1]} place · ${s.time.toFixed(1)} s${s.skids ? ` · ${s.skids} skid${s.skids > 1 ? 's' : ''}` : ''}` : `Lap ${Math.min(LAPS, s.lap)} of ${LAPS} when time ran out`,
   assets: { background: 'art/background.webp', kart_red: 'art/kart_red.webp', kart_blue: 'art/kart_blue.webp', kart_green: 'art/kart_green.webp', kart_yellow: 'art/kart_yellow.webp' },
   get cta() { const sp = sponsorFor('race'); return sp.active && sp.url ? { url: sp.url, label: `VISIT ${sp.name.toUpperCase()} ▸` } : null; },
   create,
@@ -57,16 +58,20 @@ export default {
 function create({ view, assets, sound }) {
   const W = view.W, fx = makeFx();
   const lanes = LANES.map(l => ({ ...l, lane: buildLane(l.off) }));
-  let t = 0, raceT, karts, holding, finishedAt, spins, lastLapSound, sp = sponsorFor('race');
+  let t = 0, raceT, karts, holding, throttle = 0, lever = 0, finishedAt, spins, skidT = 0, lastLapSound, sp = sponsorFor('race');
 
   function reset() {
     sp = sponsorFor('race');
-    t = 0; raceT = 0; holding = false; finishedAt = null; spins = 0; fx.clear();
+    t = 0; raceT = 0; holding = false; throttle = 0; lever = 0; finishedAt = null; spins = 0; skidT = 0; fx.clear();
     karts = lanes.map(l => ({ ...l, s: 0, v: 0, lap: 0, spin: 0, ang: 0, done: null, wob: 0 }));
   }
   reset();
 
-  function pointerDown() { holding = true; }
+  // throttle lever: finger height inside the lever area sets the speed (top = full, bottom = idle)
+  const LEV = { top: 748, bot: 868, area: 715 };
+  const leverFrom = (pt) => Math.max(0, Math.min(1, (LEV.bot - pt.y) / (LEV.bot - LEV.top)));
+  function pointerDown(pt) { pt = world(view).pt(pt); if (pt.y < LEV.area) return; holding = true; throttle = leverFrom(pt); }
+  function pointerMove(pt) { if (!holding) return; throttle = leverFrom(world(view).pt(pt)); }
   function pointerUp() { holding = false; }
   function pointerCancel() { holding = false; }
 
@@ -84,21 +89,27 @@ function create({ view, assets, sound }) {
         k.ang *= Math.pow(0.001, dt);
         const here = at(k.lane, k.s);
         let target;
-        if (k.player) target = k.done !== null ? 0 : holding && racing ? VMAX : 0;
+        if (k.player) target = k.done !== null ? 0 : holding && racing ? VMAX * throttle : 0;
         else {
           const brakeDist = (k.v * k.v) / (2 * COAST) + 24;
           target = Math.min(VMAX * k.top, safeAhead(k.lane, k.s, brakeDist) * k.skill);
           if (!racing && k.done === null && state !== 'play') target = 0;
         }
-        if (k.v < target) k.v = Math.min(target, k.v + ACCEL * dt);
+        const hot = k.player && (k.v > here.vsafe * 1.05 || skidT > 0);   // skidding: the wheels can't put power down
+        if (k.v < target && !hot) k.v = Math.min(target, k.v + ACCEL * dt);
+        else if (k.v < target) { /* no acceleration while skidding */ }
         else k.v = Math.max(target, k.v - (k.player ? COAST : COAST * 1.4) * dt);
         // too fast for this corner?
-        const limit = here.vsafe * 1.28;             // only a really hot corner spins you out
+        // too fast for this corner: no spin-outs, the kart skids and scrubs off speed (the harder you push, the more it costs)
         k.wob = Math.max(0, (k.v - here.vsafe * 0.95) / (here.vsafe * 0.33));
-        if (k.player && k.v > here.vsafe * 1.05 && k.v <= limit) { k.v -= (k.v - here.vsafe) * 2.2 * dt; if (Math.random() < dt * 6) fx.puff(here.x, here.y + 12, 3, '#ffffff', 0.4); }   // skidding scrubs speed
-        if (k.v > limit && k.player) {
-          k.spin = 0.9; k.v *= 0.35; spins++; sound.play('thud'); sound.play('swish');
-          fx.text('SPUN OUT!', here.x, here.y - 40, { size: 26, color: '#ffe08a', life: 1.1 }); fx.puff(here.x, here.y, 14, '#ffffff', 0.7);
+        if (k.player) {
+          if (skidT > 0) { skidT -= dt; if (Math.random() < dt * 14) fx.puff(here.x, here.y + 12, 3, '#ffffff', 0.45); }
+          const over = k.v > here.vsafe * 1.08;
+          if (over && skidT <= 0) {   // slide: lose a big chunk of speed and no power for a moment (no spinning)
+            spins++; k.v = Math.min(k.v, here.vsafe) * 0.6; skidT = 0.55; sound.play('swish'); sound.play('thud');
+            fx.text('SKID!', here.x, here.y - 40, { size: 22, color: '#ffe08a', life: 0.8 }); fx.puff(here.x, here.y + 10, 10, '#ffffff', 0.6);
+          }
+          k.wob = Math.max(k.wob, skidT > 0 ? 1.2 : 0);
         }
       }
       const before = k.s; k.s += k.v * dt;
@@ -165,20 +176,29 @@ function create({ view, assets, sound }) {
     });
   }
   function triggers(ctx, state) {
-    // speed gauge over the red trigger: green = safe, yellow = careful, red = you'll skid in the coming turn
+    // throttle lever over the red trigger: knob height = throttle; colour = safe / careful / too fast for the turn ahead
     const me = karts[0];
-    if (me && (state === 'play' || state === 'countdown')) {
+    lever += ((holding ? throttle : 0) - lever) * Math.min(1, 1 - Math.pow(0.0001, 1 / 60));
+    if (me) {
       const ahead = safeAhead(me.lane, me.s, (me.v * me.v) / (2 * COAST) + 40), ratio = me.v / Math.max(60, ahead);
-      const col = ratio < 0.9 ? '#3fe07a' : ratio < 1.05 ? '#ffd45c' : '#ff4d4d', x = Math.max(TRIGGERS[0], visX()[0] + 58), y = 836;
-      const bw = 96, bx = x - bw / 2, by = 782, f = Math.min(1, me.v / VMAX);
-      ctx.save(); ctx.fillStyle = 'rgba(20,10,5,.85)'; ctx.beginPath(); ctx.roundRect(bx - 3, by - 3, bw + 6, 18, 9); ctx.fill();
-      ctx.strokeStyle = '#f6c453'; ctx.lineWidth = 2; ctx.stroke();
-      if (f > 0.02) { ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.beginPath(); ctx.roundRect(bx, by, bw * f, 12, 6); ctx.fill(); }
+      const col = ratio < 0.9 ? '#3fe07a' : ratio < 1.05 ? '#ffd45c' : '#ff4d4d', x = Math.max(TRIGGERS[0], visX()[0] + 52);
+      const y0 = LEV.top, y1 = LEV.bot, ky = y1 - lever * (y1 - y0);
+      ctx.save();
+      ctx.fillStyle = 'rgba(20,10,5,.78)'; ctx.strokeStyle = '#f6c453'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(x - 13, y0 - 16, 26, y1 - y0 + 32, 13); ctx.fill(); ctx.stroke();
+      const g = ctx.createLinearGradient(0, y1, 0, y0); g.addColorStop(0, 'rgba(63,224,122,.25)'); g.addColorStop(0.6, 'rgba(255,212,92,.3)'); g.addColorStop(1, 'rgba(255,77,77,.35)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x - 6, y0 - 8, 12, y1 - y0 + 16, 6); ctx.fill();
+      for (let i = 0; i <= 4; i++) { const yy = y1 - i * (y1 - y0) / 4; ctx.fillStyle = 'rgba(255,240,200,.6)'; ctx.fillRect(x + 15, yy - 1, 7, 2); }
+      // knob
+      ctx.shadowColor = col; ctx.shadowBlur = 14; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, ky, 17, 0, 7); ctx.fill();
+      ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(x - 5, ky - 6, 5, 0, 7); ctx.fill();
       ctx.restore();
-      text(ctx, ratio < 0.9 ? 'SPEED' : ratio < 1.05 ? 'CAREFUL' : 'TOO FAST!', x, by - 12, { size: 12, font: 'system-ui, sans-serif', color: col, glow: 'rgba(0,0,0,.9)' });
-      if (ratio > 1.05 && holding && state === 'play' && me.spin <= 0) {
+      text(ctx, 'FAST', x + 40, y0, { size: 11, font: 'system-ui, sans-serif', color: '#ffd0c0', glow: 'rgba(0,0,0,.9)' });
+      text(ctx, 'SLOW', x + 40, y1, { size: 11, font: 'system-ui, sans-serif', color: '#c8ffd8', glow: 'rgba(0,0,0,.9)' });
+      if (ratio > 1.05 && holding && state === 'play') {
         const p = at(me.lane, me.s), a = 0.65 + 0.35 * Math.sin(t * 18);
-        ctx.save(); ctx.globalAlpha = a; text(ctx, 'EASE OFF!', p.x, p.y - 58, { size: 20, font: 'system-ui, sans-serif', color: '#fff', glow: '#ff3b4e' }); ctx.restore();
+        ctx.save(); ctx.globalAlpha = a; text(ctx, 'SLOW DOWN!', p.x, p.y - 58, { size: 18, font: 'system-ui, sans-serif', color: '#fff', glow: '#ff3b4e' }); ctx.restore();
       }
     }
     const pressed = holding && (state === 'play' || state === 'overtime');
@@ -188,7 +208,9 @@ function create({ view, assets, sound }) {
     });
     if (state === 'countdown' || (state === 'play' && raceT < 2.5 && !holding)) {
       const a = 0.6 + 0.4 * Math.sin(t * 6);
-      ctx.save(); ctx.globalAlpha = a; text(ctx, 'HOLD TO GO!', TRIGGERS[0] + 8, 778, { size: 15, font: 'system-ui, sans-serif', weight: 900, color: '#fff', glow: '#ff3b4e' }); ctx.restore();
+      const lx = Math.max(TRIGGERS[0], visX()[0] + 52) + 34, hy = 860 - ((t * 0.9) % 1) * 100;
+      ctx.save(); ctx.globalAlpha = a; text(ctx, 'SLIDE UP TO GO!', lx + 62, 838, { size: 15, font: 'system-ui, sans-serif', weight: 900, color: '#fff', glow: '#ff3b4e' });
+      ctx.globalAlpha = 0.8; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(lx - 4, hy, 9, 0, 7); ctx.fill(); ctx.restore();
     }
   }
   function drawKart(ctx, k) {
@@ -213,13 +235,15 @@ function create({ view, assets, sound }) {
   }
 
   return {
-    reset, update, render, pointerDown, pointerUp, pointerCancel,
+    reset, update, render, pointerDown, pointerMove, pointerUp, pointerCancel,
     liveShots: () => false,
+    _karts: () => karts,
     done: () => finishedAt !== null && t - finishedAt > 1.3,
     stats: () => {
       const me = player(), place = placeOf(me), finished = me.done !== null;
       const score = finished ? ({ 1: 200, 2: 130, 3: 80, 4: 40 }[place] + Math.max(0, Math.round((45 - me.done) * 6))) : Math.round(Math.min(1, progress(me) / LAPS) * 100);
-      return { score, place, finished, time: me.done ?? raceT, lap: me.lap + 1, spins, made: place, thrown: spins, buzzer: 0 };
+      return { score, place, finished, time: me.done ?? raceT, lap: me.lap + 1, skids: spins, made: place, thrown: 0, buzzer: 0 };
     },
   };
 }
+export const _test = { at, safeAhead, COAST, VMAX };

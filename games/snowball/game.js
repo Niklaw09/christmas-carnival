@@ -1,8 +1,8 @@
 // SNOWBALL KNOCKDOWN — flick snowballs at stacks of Christmas cans.
 // Hit a bottom can and everything resting on it tumbles too.
 // Stacks follow a fixed sequence (same for every player) and start sliding as you clear them.
-import { makeBlocker } from '../../kit/blocker.js?v=20261128135153';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128135153';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128135827';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128135827';
 // Each can is a deal-killer you get to knock down
 const CAN_JOKES = ['Lowball Offer', 'Delayed Closing', 'No Preapproval', 'Bad Home Valuation', 'Seller\u2019s Price Expectations', 'Unresponsive Buyer'];
 
