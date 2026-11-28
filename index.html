@@ -332,7 +332,7 @@
         overallEl.innerHTML = artBoard('champions', null, overall, v => v + ' pts');
         boardsEl.innerHTML = GAMES.map((g, i) => `<div class="gb">${artBoard(['booth_a', 'booth_b', 'booth_c'][i % 3], g.title, tables[i], v => v)}<button class="play" data-id="${g.id}" aria-label="Play ${g.title}"></button></div>`).join('');
         // last card: the New Client Challenge (The Reluctant Realtor), shown as an offer rather than a score board
-        const ncRows = ['UP TO $50 CREDIT', '$1 PER BASKET', 'FIRST-TIME CLIENTS', 'SIGN UP BY DEC 31', 'TAP PLAY TO START'].map((name, i) => ({ id: 'nc' + i, name, score: '' }));
+        const ncRows = ['UP TO $50', '$1 A BASKET', 'NEW CLIENTS', 'ENDS DEC 31', 'TAP PLAY!'].map((name, i) => ({ id: 'nc' + i, name, score: '' }));
         boardsEl.insertAdjacentHTML('beforeend', `<div class="gb">${artBoard('newclient', null, ncRows, v => v)}<button class="play" data-id="${NEW_CLIENT.id}" aria-label="Play The Reluctant Realtor, the New Client Challenge"></button></div>`);
         fitTitles(boardsEl);
         boardsEl.querySelectorAll('.play').forEach(b => b.onclick = () => { Sound.unlock(); Sound.play('click'); openGame(b.dataset.id); });
