@@ -1,8 +1,8 @@
 // SNOWMAN BOWLING — roll snowballs down the ice lane at a rack of snowman pins.
 // Touch where you want to start (left/right), then flick in the direction you want it to roll.
 // Pins knock into each other. 6 pins = STRIKE (+4 bonus). Racks reset after every roll.
-import { makeBlocker } from '../../kit/blocker.js?v=20261128135827';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawSign, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128135827';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128140116';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawSign, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128140116';
 
 // Camera fitted to the painted lane: vanishing line y=172, lane 1 m wide.
 const CAM = { F: 1545, h: 1.02, cx: 270, HY: 172 };

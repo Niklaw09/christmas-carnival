@@ -214,7 +214,7 @@ export function drawProp(ctx, img, x, y, h, { flip = false, alpha = 1, rot = 0 }
 }
 // The Overpriced Shed: same shed, higher asking price every day of the carnival
 const SHED = {
-  chimney: ['$189,000', 'Charming Starter Home'], snowball: ['$219,000', 'Cozy & Efficient'], ringtoss: ['$249,000', 'Waterfront Adjacent'], duckpond: ['$289,000', 'Bring Your Elves'], whack: ['$349,000', 'Rustic Retreat'], claw: ['$399,000', 'Lane Access'], bowling: ['$449,000', 'Market Is Hot'], junk: ['$599,000', 'Garage Included (Junk Not)'], balloon: ['$699,000', 'Priced to Sell… Eventually'], fishing: ['$799,000', 'Lake Rights (Ice Only)'], race: ['$899,000', 'Luxury Minimalist Living'], wheel: ['$1,250,000', 'Seller Knows What They Have'],
+  chimney: ['$249,000', 'Charming Starter Home'], snowball: ['$269,000', 'Cozy & Efficient'], ringtoss: ['$289,000', 'Waterfront Adjacent'], duckpond: ['$349,000', 'Bring Your Elves'], whack: ['$399,000', 'Rustic Retreat'], claw: ['$219,000', 'Lane Access'], bowling: ['$449,000', 'Market Is Hot'], junk: ['$189,000', 'Garage Included (Junk Not)'], balloon: ['$599,000', 'Priced to Sell… Eventually'], fishing: ['$699,000', 'Lake Rights (Ice Only)'], race: ['$899,000', 'Luxury Minimalist Living'], wheel: ['$1,250,000', 'Seller Knows What They Have'],
   newclient: ['$1,250,000', 'Seller Knows What They Have'],
 };
 export function drawShed(ctx, assets, id, x, y, h = 70) {
