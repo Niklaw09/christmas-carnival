@@ -1,8 +1,8 @@
 // HOLIDAY BALLOON POP — flick candy-cane darts at the balloon board.
 // Swipe angle aims left/right, flick speed sets the height. Some rows drift side to side.
 // Balloons +1, gold balloons +3. Popped balloons re-inflate on a fixed schedule.
-import { makeBlocker } from '../../kit/blocker.js?v=20261128104142';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawSign, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128104142';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128104150';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawSign, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128104150';
 // Popping a balloon deflates an inflated price
 const DEFLATE = ['$899K \u2192 $649K', 'Seller Knows What They Have', 'Priced to Sell\u2026 Eventually', '$1.2M \u2192 $799K', 'Zestimate Says $2M', 'Price Improvement!'];
 

@@ -8,5 +8,6 @@ pat = re.compile(r"""((?:from|import)\s*\(?\s*['"])(\.{1,2}/[^'"?]+?\.js)(?:\?v=
 n = 0
 for f in [root / 'index.html', root / 'admin.html', *root.glob('kit/*.js'), *root.glob('games/*/*.js')]:
     s = f.read_text(); t = pat.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={stamp}{m.group(3)}", s)
+    t = re.sub(r'(href="kit/arcade\.css)(?:\?v=[^"]*)?"', lambda m: f'{m.group(1)}?v={stamp}"', t)
     if t != s: f.write_text(t); n += 1
 print('stamped', n, 'files with', stamp)

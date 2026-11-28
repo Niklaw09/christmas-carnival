@@ -1,8 +1,8 @@
 // CHRISTMAS DUCK POND — tap the floating ducks to scoop them up.
 // Holiday ducks +1, the golden duck +3, the lump-of-coal duck −2.
 // The duck line-up is the same for every player; the current speeds up as you go.
-import { makeBlocker } from '../../kit/blocker.js?v=20261128104142';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128104142';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128104150';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128104150';
 
 // Character ducks (all +1). Golden = The Unicorn Client (+3). Coal = −2.
 const CREW = ['d_agent', 'd_inspector', 'd_lender', 'd_cash', 'd_looking', 'd_fil'];
