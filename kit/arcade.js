@@ -1,9 +1,9 @@
 // Carnival arcade runner: shared by all 12 games.
 // Handles the stage, game loop, 3-2-1-GO, timer, buzzer beaters,
 // results screen, arcade name entry and the top-5 leaderboard.
-import { Sound, Music, Voice } from './audio.js';
-import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTitle } from './leaderboard.js';
-import { Cloud, signIn } from './cloud.js';
+import { Sound, Music, Voice } from './audio.js?v=20261128103906';
+import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTitle } from './leaderboard.js?v=20261128103906';
+import { Cloud, signIn } from './cloud.js?v=20261128103906';
 let lastName = '';   // remembered for this visit only, never saved on the phone
 
 const CLIENT_SIGN = `<div class="clientsign"><small>\u2605 CLIENT APPRECIATION \u2605</small><b>For every High Point client, past &amp; present</b></div>`;

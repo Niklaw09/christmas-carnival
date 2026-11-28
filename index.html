@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
-  <link rel="stylesheet" href="kit/arcade.css">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261128103906">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -249,25 +249,25 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js';
-    import { GAMES, NEW_CLIENT } from './kit/games.js';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js';
-    import { Music, Sound } from './kit/audio.js';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128103906';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128103906';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128103906';
+    import { Music, Sound } from './kit/audio.js?v=20261128103906';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128103906';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js';
-    import ringtoss from './games/ringtoss/game.js';
-    import duckpond from './games/duckpond/game.js';
-    import whack from './games/whack/game.js';
-    import claw from './games/claw/game.js';
-    import bowling from './games/bowling/game.js';
-    import plinko from './games/plinko/game.js';
-    import chimney from './games/chimney/game.js';
-    import balloon from './games/balloon/game.js';
-    import fishing from './games/fishing/game.js';
-    import race from './games/race/game.js';
-    import wheel from './games/wheel/game.js';
-    import newclient from './games/newclient/game.js';
+    import snowball from './games/snowball/game.js?v=20261128103906';
+    import ringtoss from './games/ringtoss/game.js?v=20261128103906';
+    import duckpond from './games/duckpond/game.js?v=20261128103906';
+    import whack from './games/whack/game.js?v=20261128103906';
+    import claw from './games/claw/game.js?v=20261128103906';
+    import bowling from './games/bowling/game.js?v=20261128103906';
+    import plinko from './games/plinko/game.js?v=20261128103906';
+    import chimney from './games/chimney/game.js?v=20261128103906';
+    import balloon from './games/balloon/game.js?v=20261128103906';
+    import fishing from './games/fishing/game.js?v=20261128103906';
+    import race from './games/race/game.js?v=20261128103906';
+    import wheel from './games/wheel/game.js?v=20261128103906';
+    import newclient from './games/newclient/game.js?v=20261128103906';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, plinko, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -310,7 +310,7 @@
         requestAnimationFrame(loop); }
 
       async function openGame(id, fromGame = false) {
-        Music.setLevel(0.55);   // games play at full music level
+        Music.setLevel?.(0.55);   // games play at full music level
         const def = MODS[id]; if (!def) return;
         if (fromGame) { if (current) { current.destroy(); current = null; } history.replaceState({ game: id }, '', '#' + id); }
         else { calY = scrollY; if (location.hash.slice(1) !== id) history.pushState({ game: id }, '', '#' + id); else history.replaceState({ game: id }, '', '#' + id); }
@@ -324,7 +324,7 @@
         if (fromPop !== true && location.hash) { if (history.state?.game && history.length > 1 && !openedDirect) history.back(); else { history.replaceState(null, '', location.pathname + location.search); openedDirect = false; } }
         gameEl.hidden = true; calEl.hidden = false; mb.hidden = false;
         scrollTo(0, calY);
-        Music.setLevel(0.32); Music.use(MEDLEY); if (Music.on) Music.start();
+        Music.setLevel?.(0.32); Music.use(MEDLEY); if (Music.on) Music.start();
         renderBoards();
       }
 
@@ -449,7 +449,7 @@
       const lights = () => [...doors.querySelectorAll('.door.past')];
       const sheds = [nc, nc2];
       function lightBooths(withSound) {
-        const info = withSound ? Music.beatInfo() : null, beat = info ? info.beat : 0.29, t0 = info ? info.next : 0.15;
+        const info = withSound ? Music.beatInfo?.() : null, beat = info ? info.beat : 0.29, t0 = info ? info.next : 0.15;
         lights().forEach((d, i) => {
           const at = t0 + i * beat;
           if (withSound) Sound.play('boothBell', i, at);
@@ -461,7 +461,7 @@
         [0, 90, 150, 330, 380, 620, 700].forEach((ms, k) => setTimeout(() => sheds.forEach(e => e.classList.toggle('dark', k % 2 === 1)), shedAt * 1000 + ms));
         setTimeout(() => sheds.forEach(e => { e.classList.remove('dark'); e.classList.add('burnt'); }), shedAt * 1000 + 820);
         // once everything is lit, settle the music down to a quiet background level
-        setTimeout(() => Music.setLevel(0.28), shedAt * 1000 + 1400);
+        setTimeout(() => Music.setLevel?.(0.28), shedAt * 1000 + 1400);
       }
       const intro = document.getElementById('intro');
       let introSeen = false; try { introSeen = sessionStorage.getItem('carnival.intro') === '1'; } catch {}
@@ -503,7 +503,7 @@
         }
         async function begin(sound) {
           withSound = sound; heard = true;
-          if (sound) { Sound.unlock(); Music.setLevel(0.42); Music.use(UPBEAT); if (!Music.on) Music.setOn(true); else Music.start(); }
+          if (sound) { Sound.unlock(); Music.setLevel?.(0.42); Music.use(UPBEAT); if (!Music.on) Music.setOn(true); else Music.start(); }
           else setTimeout(() => { Music.stop(); sync(); }, 30);   // the first tap would otherwise start the music
           sync();
           $i('.i-start').remove(); intro.classList.add('run');
