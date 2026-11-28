@@ -1,7 +1,7 @@
 // REINDEER RACING — tap the bottom of the screen in a steady rhythm to gallop,
 // swipe up anywhere to jump the candy-cane hurdles. Score = metres run in 20 s.
 // Rivals run fixed pace profiles, and hurdles sit at fixed distances (same for everyone).
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawProp, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105802';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawProp, drawHiddenCamera } from '../../kit/scenery.js?v=20261128113832';
 
 const LANES = [585, 665, 750, 850];          // ground line for each lane (player = last)
 const PLAYER_X = 170;                         // where the player's reindeer stays on screen
