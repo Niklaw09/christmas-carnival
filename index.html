@@ -286,7 +286,7 @@
       const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       function artBoard(art, title, rows, fmt) {
         const B = BOARDS[art];
-        return `<div class="artboard"><img src="kit/art/boards/${art}.webp" alt="">` +
+        return `<div class="artboard"><img src="kit/art/boards/${art}.webp" alt="" loading="lazy" decoding="async">` +
           (title && B.head ? `<span class="bt" style="left:${B.head[0]}%;top:${B.head[1]}%;width:${B.head[2] - B.head[0]}%;height:${B.head[3] - B.head[1]}%">${esc(title)}</span>` : '') +
           B.rows.map((y, i) => { const r = rows[i]; return r ? `<span class="br${r.guest ? ' guest' : ''}" style="left:${B.x0}%;width:${B.x1 - B.x0}%;top:${y}%"><span>${esc(r.name)}${r.guest ? ' <i>GUEST</i>' : ''}</span><b>${esc(fmt(r.score))}</b></span>` : ''; }).join('') + `</div>`;
       }
