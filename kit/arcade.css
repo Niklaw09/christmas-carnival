@@ -227,3 +227,5 @@
 @keyframes featpulse { 50% { box-shadow: 0 0 1em rgba(246,196,83,.9); } }
 .card .acct .notclient { display: block; margin-top: .5em; color: #ffd9a0; font-size: .78em; line-height: 1.35; }
 .card .acct .notclient a { color: #f6c453; pointer-events: auto; }
+
+.card a.btn.cta { display: block; text-align: center; text-decoration: none; pointer-events: auto; box-sizing: border-box; }

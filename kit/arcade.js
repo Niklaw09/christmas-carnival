@@ -107,6 +107,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
       <div class="card intro">
         <div class="marquee">${gameDef.title}</div>
         <p>${gameDef.howTo}</p>
+        ${gameDef.cta ? `<a class="btn gold cta" href="${gameDef.cta.url}" target="_blank" rel="noopener">${gameDef.cta.label}</a>` : ''}
         <div class="mini-board"></div>
         <button class="btn primary">PLAY</button>
         <div class="acct"></div>
@@ -186,6 +187,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
         `}
 
         <button class="btn primary again">PLAY AGAIN</button>
+        ${gameDef.cta ? `<a class="btn gold cta" href="${gameDef.cta.url}" target="_blank" rel="noopener">${gameDef.cta.label}</a>` : ''}
         <div class="row">
           <button class="btn ghost lb">TOP 5</button>
           <button class="btn ghost cal">ALL GAMES</button>

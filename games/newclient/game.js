@@ -59,6 +59,8 @@ export default {
   id: 'newclient',
   base: new URL('./', import.meta.url).href,
   title: 'The Reluctant Realtor',
+  // the one real-world link in the carnival: High Point Perspective's online booking
+  cta: { label: 'BOOK REAL LISTING PHOTOS \u25B8', url: 'https://highpointperspective.hd.pics/order' },
   howTo: 'Welcome to the back lot! Swipe up to shoot. The rim is bent, the net is ripped, and the Grumpy Old Salesman has opinions. <b>How many can you sink in 20 seconds?</b>',
   duration: 20, overtime: 2.2, music: { song: 'jingleBells', tempo: 104, wobble: true },
   scoreLabel: 'BASKETS',
