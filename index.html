@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261128141746">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261128142015">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -112,6 +112,7 @@
     #intro .c-word { font: 900 20px/1 Nunito, sans-serif; letter-spacing: .3em; color: #b3121f; margin: 2px 0 10px; padding-left: .4em; }
     #intro .c-msg { margin: 0 auto 10px; max-width: 30ch; font: 700 15px/1.4 Nunito, sans-serif; }
     #intro .c-msg b { color: #1d5e2c; }
+    #intro .c-plus { display: block; width: 100%; margin: 2px 0 8px; height: auto; filter: drop-shadow(0 3px 4px rgba(60,20,10,.25)); }
     #intro .c-fine { display: block; font: 700 11px Nunito, sans-serif; opacity: .7; margin-bottom: 12px; }
     #intro .c-go { font: 800 16px Nunito, sans-serif; color: #fff4d6; background: linear-gradient(#d2203a, #93091f); border: 2px solid #f6c453; border-radius: 30px; padding: 10px 20px; cursor: pointer; }
     /* booths light up one by one after the reveal; the shed's bulb is burnt out */
@@ -253,7 +254,10 @@
         <small class="c-top">A gift from High Point Perspective</small>
         <div class="c-amt">$25</div>
         <div class="c-word">GIFT CREDIT</div>
-        <p class="c-msg">If you’ve ordered photography with us, <b>a $25 gift credit has been added to your High Point Perspective profile.</b> You don’t need to do a thing. It’s applied to your next order automatically.</p>
+        <!-- Two versions of this card. Set COUPON_VERSION in the opening script: 'local' (with the Shop Local banner) or 'original'. -->
+        <p class="c-msg" data-v="original">If you’ve ordered photography with us, <b>a $25 gift credit has been added to your High Point Perspective profile.</b> You don’t need to do a thing. It’s applied to your next order automatically.</p>
+        <p class="c-msg" data-v="local">If you’ve ordered photography with us, <b>a $25 gift credit has already been added to your High Point Perspective account.</b> There’s nothing you need to do. It will be applied automatically to your next order.</p>
+        <img class="c-plus" data-v="local" src="kit/art/intro/plus_local.webp" alt="Plus! Find 12 local favorites for great gift ideas and gift certificates!">
         <small class="c-fine">One per client · No cash value · Expires Dec 31, 2027</small>
         <button class="c-go">Enter the carnival ▸</button>
       </div>
@@ -286,27 +290,27 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128141746';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128141746';
-    import { drawLogoSign } from './kit/scenery.js?v=20261128141746';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128141746';
-    import { Music, Sound, Voice } from './kit/audio.js?v=20261128141746';
-    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261128141746';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128141746';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128142015';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128142015';
+    import { drawLogoSign } from './kit/scenery.js?v=20261128142015';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128142015';
+    import { Music, Sound, Voice } from './kit/audio.js?v=20261128142015';
+    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261128142015';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128142015';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261128141746';
-    import ringtoss from './games/ringtoss/game.js?v=20261128141746';
-    import duckpond from './games/duckpond/game.js?v=20261128141746';
-    import whack from './games/whack/game.js?v=20261128141746';
-    import claw from './games/claw/game.js?v=20261128141746';
-    import bowling from './games/bowling/game.js?v=20261128141746';
-    import junk from './games/junk/game.js?v=20261128141746';
-    import chimney from './games/chimney/game.js?v=20261128141746';
-    import balloon from './games/balloon/game.js?v=20261128141746';
-    import fishing from './games/fishing/game.js?v=20261128141746';
-    import race from './games/race/game.js?v=20261128141746';
-    import wheel from './games/wheel/game.js?v=20261128141746';
-    import newclient from './games/newclient/game.js?v=20261128141746';
+    import snowball from './games/snowball/game.js?v=20261128142015';
+    import ringtoss from './games/ringtoss/game.js?v=20261128142015';
+    import duckpond from './games/duckpond/game.js?v=20261128142015';
+    import whack from './games/whack/game.js?v=20261128142015';
+    import claw from './games/claw/game.js?v=20261128142015';
+    import bowling from './games/bowling/game.js?v=20261128142015';
+    import junk from './games/junk/game.js?v=20261128142015';
+    import chimney from './games/chimney/game.js?v=20261128142015';
+    import balloon from './games/balloon/game.js?v=20261128142015';
+    import fishing from './games/fishing/game.js?v=20261128142015';
+    import race from './games/race/game.js?v=20261128142015';
+    import wheel from './games/wheel/game.js?v=20261128142015';
+    import newclient from './games/newclient/game.js?v=20261128142015';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, junk, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -532,7 +536,8 @@
           await sleep(500);
           // the $25 coupon comes out of the present
           $i('.i-note').classList.remove('show');
-          const cp = $i('.i-coupon'); cp.hidden = false;
+          const COUPON_VERSION = 'local';   // 'local' = Shop Local version, 'original' = the first coupon
+          const cp = $i('.i-coupon'); cp.querySelectorAll('[data-v]').forEach(el => { el.hidden = el.dataset.v !== COUPON_VERSION; }); cp.hidden = false;
           cp.querySelector('.c-in').animate([{ transform: 'scale(.2) rotate(-12deg)', opacity: 0 }, { transform: 'scale(1.06) rotate(2deg)', opacity: 1, offset: .7 }, { transform: 'scale(1) rotate(0)' }],
             { duration: 650, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'both' });
           cp.querySelector('.c-go').onclick = (e) => { e.stopPropagation(); finish(); };   // only the button enters

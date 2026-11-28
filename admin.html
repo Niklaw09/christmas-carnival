@@ -34,7 +34,7 @@
   </div>
 </main>
 <script type="module">
-import { Cloud, signIn } from './kit/cloud.js?v=20261128141746';
+import { Cloud, signIn } from './kit/cloud.js?v=20261128142015';
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (d) => d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
