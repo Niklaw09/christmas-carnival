@@ -1,5 +1,5 @@
 // REINDEER RACING — tap the bottom of the screen in a steady rhythm to gallop,
-// tap the TOP half (or swipe up) to jump the candy-cane hurdles. Score = metres run in 10 s.
+// swipe up anywhere to jump the candy-cane hurdles. Score = metres run in 10 s.
 // Rivals run fixed pace profiles, and hurdles sit at fixed distances (same for everyone).
 import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawProp, drawHiddenCamera } from '../../kit/scenery.js';
 
@@ -8,7 +8,7 @@ const PLAYER_X = 170;                         // where the player's reindeer sta
 const PX_PER_M = 14;                          // scroll scale
 const FINISH = 120;                           // "Race to Closing" line, metres
 const HURDLES = [18, 34, 47, 63, 76, 90, 104, 116];
-const MAX_V = 15, TAP_V = 2.1, DRAG = 0.9;    // m/s
+const MAX_V = 16, TAP_V = 2.6, DRAG = 0.55;   // m/s — every tap counts, speed fades gently
 const SPONSORS = [
   ['SNOW & ASSOCIATES REALTY', 'We Close in Any Weather'],
   ['MISTLETOE MORTGAGE', 'Fall in Love With Your Rate'],
@@ -25,7 +25,7 @@ export default {
   id: 'race',
   base: new URL('./', import.meta.url).href,
   title: 'Reindeer Racing',
-  howTo: '<b>Tap the bottom</b> in a quick, steady rhythm to gallop. <b>Tap the top</b> (or swipe up) to jump the hurdles. How far can you run in 10 seconds?',
+  howTo: '<b>Tap anywhere</b>, fast, to gallop. <b>Swipe up</b> to jump the candy-cane hurdles. How far can you run in 10 seconds?',
   duration: 10, overtime: 0, music: { song: 'jingleBells', inst: 'pluck', tempo: 196 },
   scoreLabel: 'METRES RUN',
   statLine: (s) => `${s.place === 1 ? '1st place!' : s.place === 2 ? '2nd place' : s.place === 3 ? '3rd place' : '4th place'}${s.finished ? ' · Clear to Close!' : ''} · ${s.clears}/${s.hurdles} hurdles cleared`,
@@ -58,10 +58,10 @@ function create({ view, assets, sound }) {
   let downY = null;
   function pointerDown(pt) {
     pt = world(view).pt(pt); tapped = true; downY = pt.y;
-    if (pt.y < 520) { jump(); return; }
-    if (me.stumble > 0) return;
-    me.v = Math.min(MAX_V, me.v + TAP_V); taps++;
+    // every tap gallops (half strength while stumbling)
+    me.v = Math.min(MAX_V, me.v + (me.stumble > 0 ? TAP_V * 0.5 : TAP_V)); taps++;
     if (taps % 2) sound.play('tick');
+    fx.puff(PLAYER_X - 30, LANES[3] - 6, 3);
   }
   function pointerUp(pt) { pt = world(view).pt(pt); if (downY !== null && downY - pt.y > 60) jump(); downY = null; }
 
@@ -70,8 +70,8 @@ function create({ view, assets, sound }) {
     const racing = state === 'play';
     if (racing) playT += dt;
     // player physics
-    me.v = Math.max(0, me.v - DRAG * me.v * dt - 1.2 * dt);
-    if (me.stumble > 0) { me.stumble -= dt; me.v *= 0.9; }
+    me.v = Math.max(0, me.v - DRAG * me.v * dt - 0.8 * dt);
+    if (me.stumble > 0) me.stumble -= dt;
     if (racing || state === 'overtime') me.d += me.v * dt;
     me.vy -= 26 * dt; me.y = Math.max(0, me.y + me.vy * dt); if (me.y === 0) me.vy = 0;
     me.frame += me.v * dt * 0.55;
@@ -81,7 +81,7 @@ function create({ view, assets, sound }) {
       if (me.d > h - 0.4 && me.d < h + 0.4) {
         hit.add(h);
         if (me.y > 0.55) { clears++; fx.text('CLEARED!', PLAYER_X + 40, LANES[3] - 150, { size: 24, color: '#bff3ff' }); sound.play('score', clears); }
-        else { me.stumble = 0.45; sound.play('thud'); fx.puff(PLAYER_X + 40, LANES[3] - 20, 12); fx.text('Appraisal Came in Low!', W / 2, 300, { size: 26, color: '#cfd8e6', life: 1.1 }); }
+        else { me.stumble = 0.35; me.v *= 0.55; sound.play('thud'); fx.puff(PLAYER_X + 40, LANES[3] - 20, 12); fx.text('Appraisal Came in Low!', W / 2, 300, { size: 26, color: '#cfd8e6', life: 1.1 }); }
       }
     }
     for (const r of rivals) if (racing) { r.d += r.pace(playT) * dt; r.frame += r.pace(playT) * dt * 0.55; }
@@ -137,7 +137,7 @@ function create({ view, assets, sound }) {
       ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(130, 922, 280, 12);
       ctx.fillStyle = me.v > 12 ? '#ffd45c' : '#5cdc8a'; ctx.fillRect(130, 922, 280 * me.v / MAX_V, 12);
     }
-    if (state === 'countdown' || (state === 'play' && !tapped)) { drawHint(ctx, t, 270, 760, 'TAP HERE TO RUN', 'tap'); drawHint(ctx, t + 0.7, 270, 300, 'TAP UP HERE TO JUMP', 'tap'); }
+    if (state === 'countdown' || (state === 'play' && !tapped)) { drawHint(ctx, t, 270, 760, 'TAP FAST TO RUN', 'tap'); drawHint(ctx, t + 0.7, 270, 420, 'SWIPE UP TO JUMP', 'up'); }
     snow.draw(ctx, [0, 1, 2]);
     ctx.restore();
   }
