@@ -94,6 +94,21 @@ const fx = {
     for (let i = 0; i < 14; i++) jingle(0.1 + i * 0.16, 0.06 + Math.sin(i / 13 * Math.PI) * 0.08);
   },
   click() { tone(900, { peak: 0.1, dec: 0.04, type: 'triangle' }); },
+  // a small camera drone buzzing past: detuned saws + rotor wash, fades in, peaks, fades out (with a little doppler)
+  drone(dur = 3) {
+    const c = ac(); if (!c) return;
+    const now = c.currentTime, out = c.createGain(), lp = c.createBiquadFilter(), trem = c.createGain(), lfo = c.createOscillator(), lfoAmt = c.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 1600; lp.Q.value = 0.7;
+    out.gain.setValueAtTime(0.0001, now); out.gain.exponentialRampToValueAtTime(0.09, now + dur * 0.45); out.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    lfo.frequency.value = 31; lfoAmt.gain.value = 0.35; trem.gain.value = 0.65; lfo.connect(lfoAmt); lfoAmt.connect(trem.gain);
+    const oscs = [196, 199.5, 392.6].map((f, i) => { const o = c.createOscillator(); o.type = i === 2 ? 'square' : 'sawtooth';
+      o.frequency.setValueAtTime(f * 1.04, now); o.frequency.linearRampToValueAtTime(f * 0.96, now + dur);
+      const g = c.createGain(); g.gain.value = i === 2 ? 0.25 : 0.5; o.connect(g); g.connect(lp); return o; });
+    const n = c.createBufferSource(); n.buffer = noiseBuffer(c, dur + 0.1); const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.8;
+    const ng = c.createGain(); ng.gain.value = 0.35; n.connect(bp); bp.connect(ng); ng.connect(lp);
+    lp.connect(trem); trem.connect(out); out.connect(master);
+    [...oscs, lfo, n].forEach(o => { o.start(now); o.stop(now + dur + 0.05); });
+  },
 };
 
 // ---------------- soft background music ----------------

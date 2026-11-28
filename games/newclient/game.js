@@ -3,6 +3,8 @@
 // High Point Perspective credit (up to $50). Afterwards: send us your business card and
 // we set up your whole profile.
 import { makeBlocker, makeHeckler } from '../../kit/blocker.js';
+import { makeSantaBanner } from '../../kit/santa-banner.js';
+import { makeDrone } from '../../kit/drone.js';
 import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js';
 
 const CAM = { F: 927, H: 2.2, CX: 270, HY: 420 };
@@ -74,12 +76,16 @@ function create({ view, assets, sound }) {
   const blocker = makeBlocker(assets, sound, fx, { who: ['fil', 'seller', 'inspector', 'lender', 'agent', 'cash', 'looking'], at: 4.0, x: 270, y: 760, h: 260, from: 'right', stay: 2.4 });
   // the Grumpy Old Salesman is posted up by the stand, heckling the whole time
   const heckler = makeHeckler(assets, { key: 'photog', x: 478, y: 612, h: 175, every: 5, flip: true });
-  function reset() { heckler.reset(); balls = []; held = { pop: 0 }; drag = null; nextIn = 0; score = 0; thrown = 0; fx.clear(); blocker.reset(); }
+  const santa = makeSantaBanner({ y: 135, every: 6.5, first: 1.5 });   // Santa tows High Point's services across the sky
+  const drone = makeDrone({ times: [5, 13], y: 300, land: 640, sound });   // the High Point drone buzzes by and drops a present
+  function reset() { heckler.reset(); santa.reset(); drone.reset(); balls = []; held = { pop: 0 }; drag = null; nextIn = 0; score = 0; thrown = 0; fx.clear(); blocker.reset(); }
   reset();
   for (let i = 0; i < 14; i++) flicker.push({ x: 40 + i * 34, y: 40 + (i % 2) * 6, dead: i % 3 === 1, ph: Math.random() * 6 });
 
   const P = (pt) => world(view).pt(pt);
-  function pointerDown(pt) { pt = P(pt); if (!held || pt.y < 560) return; drag = { sx: pt.x, sy: pt.y, pts: [pt] }; }
+  function pointerDown(pt) {
+    pt = P(pt);
+    if (!held || pt.y < 560) return; drag = { sx: pt.x, sy: pt.y, pts: [pt] }; }
   function pointerMove(pt) { if (!drag) return; pt = P(pt); drag.pts.push(pt); if (drag.pts.length > 12) drag.pts.shift(); }
   function pointerUp(pt) {
     if (!drag) return; pt = P(pt); drag.pts.push(pt);
@@ -93,7 +99,7 @@ function create({ view, assets, sound }) {
   function pointerCancel() { drag = null; }
 
   function update(dt, state) {
-    t += dt; fx.update(dt); blocker.update(dt, state); heckler.update(dt, blocker.active);
+    t += dt; fx.update(dt); blocker.update(dt, state); heckler.update(dt, blocker.active); santa.update(dt, state === 'play'); drone.update(dt, state === 'play');
     if (!held && state === 'play') { nextIn -= dt; if (nextIn <= 0) held = { pop: 0 }; }
     if (held) held.pop = Math.min(1, held.pop + dt * 6);
     for (const b of balls) {
@@ -126,6 +132,7 @@ function create({ view, assets, sound }) {
     drawLogoSign(ctx, assets, t, { cx: 400, cy: 120, w: 170, lights: false, alpha: 0.95 });
     ctx.save(); ctx.fillStyle = '#fff6e3'; ctx.font = 'italic 700 13px Nunito, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('You haven’t discovered us yet.', 400, 160); ctx.restore();
+    santa.draw(ctx, W);
     // the comedy cast of the back lot
     drawProp(ctx, assets.h_lowpoint, 460, 360, 140, { rot: 0.1 });
     drawProp(ctx, assets.h_photog, 80, 760, 190);
@@ -144,6 +151,7 @@ function create({ view, assets, sound }) {
       const s = proj(START.x, START.y, START.z), r = BALL_R * s.k * held.pop;
       drawBallAt(ctx, s.x, s.y + Math.sin(t * 3) * 2, r, 0);
     }
+    drone.draw(ctx);
     fx.draw(ctx);
     if (state === 'countdown' || (state === 'play' && !threw)) drawHint(ctx, t, 270, 740, 'SWIPE UP TO SHOOT');
     ctx.restore();
