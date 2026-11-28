@@ -1,8 +1,8 @@
 // "Interloper" — once per round a real-estate character walks into the shot path,
 // blocks anything that hits them for a couple of seconds, says a line, and leaves.
 // Timing and position are fixed per game, so every player faces the same obstacle.
-import { drawBubble } from './scenery.js?v=20261128114255';
-import { Voice } from './audio.js?v=20261128114255';
+import { drawBubble } from './scenery.js?v=20261128120657';
+import { Voice } from './audio.js?v=20261128120657';
 
 export const CAST = {
   fil: { img: 'b_fil', name: 'The Father-in-Law', lines: ['I would’ve offered less.', 'I bought my first house for $32,000.', 'That’s a $20 fix. I know a guy.', 'You don’t need an inspector. You’ve got me.', 'I’d wait until the market crashes.'] },
@@ -16,6 +16,29 @@ export const CAST = {
   cash: { img: 'b_cash', name: 'The Cash Buyer', lines: ['Cash offer, no contingencies.', 'They’re asking $400K? Tell ’em $175K.', 'Did I mention I’m paying cash?', 'I’ll close tomorrow. But I want the riding mower.', 'Even Santa knows cash is king.'] },
   looking: { img: 'b_looking', name: 'Just Looking', lines: ['We might buy in 5 years.', 'We’re not preapproved, but we’re free all Saturday.', 'We love it! Can you find the exact same house for half the price?', 'We mostly wanted to see how they decorated for Christmas.', 'Can we see it again? This time with my father-in-law.'] },
 };
+// NEPA lines (kit/voice/nepa_<n>.mp3), each given to the character it suits; two different voices recorded them
+export const NEPA = [
+  { key: 'fil', text: 'Lake Wally what?', n: 1 },
+  { key: 'fil', text: 'Dickson City in December? Not a chance.', n: 2 },
+  { key: 'fil', text: 'That’s not a pothole. That’s a pool.', n: 3 },
+  { key: 'fil', text: 'Eighty-one at five? No thank you.', n: 4 },
+  { key: 'cash', text: 'Cash offer. Plus an Old Forge pizza.', n: 5 },
+  { key: 'looking', text: 'Is it near a Sheetz? Or a Wawa?', n: 6 },
+  { key: 'inspector', text: 'This furnace is older than Steamtown.', n: 7 },
+  { key: 'seller', text: 'Lake Wally what?', n: 8 },
+  { key: 'seller', text: 'Those potholes are water features.', n: 9 },
+  { key: 'agent', text: 'Wilkes-Barre… Wilkes-Barry… Wilkes-Beary!', n: 10 },
+  { key: 'lender', text: 'Looks like PennDOT’s having their Christmas party on 81 again.', n: 11 },
+];
+export const nepaClip = (n) => new URL(`./voice/nepa_${n}.mp3`, import.meta.url).href;
+// in the games, roughly every 4th or 5th character appearance gets a NEPA line
+let appearances = 0, nextNepa = 4 + Math.floor(Math.random() * 2);
+const nepaBag = {};
+function pickNepa(key) {
+  const mine = NEPA.filter(l => l.key === key); if (!mine.length) return null;
+  if (!nepaBag[key] || !nepaBag[key].length) nepaBag[key] = [...mine].sort(() => Math.random() - 0.5);
+  return nepaBag[key].pop();
+}
 // recorded voices so far (kit/voice/<key>_<1..5>.mp3, same order as lines)
 export const VOICED = { fil: 5, inspector: 5, seller: 5, lender: 5, cash: 5, looking: 5, agent: 4, photog: 9, realtor: 8 };  // how many lines have recordings (in order)
 const clip = (key, i) => new URL(`./voice/${CAST[key].voice || key}_${i + 1}.mp3`, import.meta.url).href;
@@ -27,7 +50,7 @@ function nextLine(key) {
   if (!bags[key] || !bags[key].length) { const b = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } bags[key] = b; }
   return bags[key].pop();
 }
-const preload = (key) => { const n = VOICED[key] || 0; if (n) Voice.preload(CAST[key].lines.slice(0, n).map((_, i) => clip(key, i))); };
+const preload = (key) => { const n = VOICED[key] || 0; if (n) Voice.preload(CAST[key].lines.slice(0, n).map((_, i) => clip(key, i))); Voice.preload(NEPA.filter(l => l.key === key).map(l => nepaClip(l.n))); };
 
 // opts: { who, at: seconds into play, x, y (feet), h, from: 'left'|'right', stay, box: [halfW, height] }
 export function makeBlocker(assets, sound, fx, opts) {
@@ -35,7 +58,7 @@ export function makeBlocker(assets, sound, fx, opts) {
   const o = { at: 4.2, x: 270, y: 640, h: 170, from: 'right', stay: 2.4, ...opts };
   // characters now pop in at the side of the screen and just talk; they never block shots
   o.h = Math.round(o.h * 0.85); o.x = o.from === 'left' ? 82 : 458;
-  let t = 0, phase = 'wait', pt = 0, blocked = 0, line = '', li = 0;
+  let t = 0, phase = 'wait', pt = 0, blocked = 0, line = '', li = 0, nepa = null;
   const startX = o.from === 'left' ? -120 : 660;
   const pos = () => {
     if (phase === 'in') return startX + (o.x - startX) * ease(Math.min(1, pt / 0.5));
@@ -50,9 +73,11 @@ export function makeBlocker(assets, sound, fx, opts) {
       if (state === 'play' || state === 'overtime') t += dt;
       pt += dt; if (talk > 0) talk -= dt;
       if (phase === 'wait' && t >= o.at && state === 'play') {
-        phase = 'in'; pt = 0; li = nextLine(key); line = who.lines[li];
+        phase = 'in'; pt = 0; nepa = null; appearances++;
+        if (appearances >= nextNepa) { nepa = pickNepa(key); if (nepa) { appearances = 0; nextNepa = 4 + Math.floor(Math.random() * 2); } }
+        if (nepa) line = nepa.text; else { li = nextLine(key); line = who.lines[li]; }
         sound.play('swish'); fx.text(who.name + '!', 270, 230, { size: 26, color: '#ffe08a', life: 1.4 });
-      } else if (phase === 'in' && pt >= 0.5) { phase = 'here'; pt = 0; if (voiced(key, li)) { const d = Voice.say(clip(key, li), true); talk = d ? d : 0; } }
+      } else if (phase === 'in' && pt >= 0.5) { phase = 'here'; pt = 0; const url = nepa ? nepaClip(nepa.n) : voiced(key, li) ? clip(key, li) : null; if (url) { const d = Voice.say(url, true); talk = d ? d : 0; } }
       else if (phase === 'here' && pt >= o.stay) { phase = 'out'; pt = 0; }
       else if (phase === 'out' && pt >= 0.5) phase = 'gone';
     },

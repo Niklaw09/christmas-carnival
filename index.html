@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261128114255">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261128120657">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -168,6 +168,16 @@
     .yard b { font: 900 clamp(5px, 1.5vw, 9px)/1.05 Nunito, sans-serif; color: #c8102e; text-align: center; letter-spacing: .03em; }
     .yard i { font: clamp(5px, 1.55vw, 9px)/1 'Press Start 2P', monospace; font-style: normal; color: #ffd84a; background: #1b1208; padding: .35em .4em; border-radius: 2px; text-shadow: 0 0 4px rgba(255,200,60,.9); }
     .musicbtn:not(.show) { display: none; }
+    /* calendar pop-ins: a character peeks up from a bottom corner with a speech bubble */
+    .popin { position: fixed; bottom: 0; z-index: 7; width: min(34vw, 170px); pointer-events: none; transition: transform .45s cubic-bezier(.3,1.4,.5,1), opacity .3s; opacity: 0; }
+    .popin.left { left: 4px; transform: translate(-30%, 105%) rotate(-8deg); } .popin.right { right: 4px; transform: translate(30%, 105%) rotate(8deg); }
+    .popin.show { opacity: 1; transform: translate(0, 8%) rotate(0); }
+    .popin img { display: block; width: 100%; filter: drop-shadow(0 6px 12px rgba(0,0,0,.5)); }
+    .popin.right img { transform: scaleX(-1); }
+    .popin .pb { position: absolute; bottom: 92%; width: min(58vw, 240px); box-sizing: border-box; padding: 8px 11px; background: #fff8ea; color: #3a1d0c; border: 2px solid #b8862f; border-radius: 14px;
+      font: 700 14px/1.3 Nunito, sans-serif; box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+    .popin.left .pb { left: 40%; } .popin.right .pb { right: 40%; }
+    .popin .pb b { display: block; font: 400 12px/1.2 Rye, Georgia, serif; color: #b3121f; margin-bottom: 2px; }
     .musicbtn { position: fixed; right: 10px; bottom: 10px; z-index: 6; width: 78px; height: 54px; padding: 0; border: 0; background: url(kit/art/boombox_sm.webp) center/contain no-repeat; cursor: pointer; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); transition: opacity .3s, transform .2s; }
     .musicbtn.off { opacity: .5; filter: grayscale(.7) drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
     .musicbtn.on { animation: bop .45s ease-in-out infinite alternate; }
@@ -275,25 +285,26 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128114255';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128114255';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128114255';
-    import { Music, Sound } from './kit/audio.js?v=20261128114255';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128114255';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128120657';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128120657';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128120657';
+    import { Music, Sound, Voice } from './kit/audio.js?v=20261128120657';
+    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261128120657';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128120657';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261128114255';
-    import ringtoss from './games/ringtoss/game.js?v=20261128114255';
-    import duckpond from './games/duckpond/game.js?v=20261128114255';
-    import whack from './games/whack/game.js?v=20261128114255';
-    import claw from './games/claw/game.js?v=20261128114255';
-    import bowling from './games/bowling/game.js?v=20261128114255';
-    import plinko from './games/plinko/game.js?v=20261128114255';
-    import chimney from './games/chimney/game.js?v=20261128114255';
-    import balloon from './games/balloon/game.js?v=20261128114255';
-    import fishing from './games/fishing/game.js?v=20261128114255';
-    import race from './games/race/game.js?v=20261128114255';
-    import wheel from './games/wheel/game.js?v=20261128114255';
-    import newclient from './games/newclient/game.js?v=20261128114255';
+    import snowball from './games/snowball/game.js?v=20261128120657';
+    import ringtoss from './games/ringtoss/game.js?v=20261128120657';
+    import duckpond from './games/duckpond/game.js?v=20261128120657';
+    import whack from './games/whack/game.js?v=20261128120657';
+    import claw from './games/claw/game.js?v=20261128120657';
+    import bowling from './games/bowling/game.js?v=20261128120657';
+    import plinko from './games/plinko/game.js?v=20261128120657';
+    import chimney from './games/chimney/game.js?v=20261128120657';
+    import balloon from './games/balloon/game.js?v=20261128120657';
+    import fishing from './games/fishing/game.js?v=20261128120657';
+    import race from './games/race/game.js?v=20261128120657';
+    import wheel from './games/wheel/game.js?v=20261128120657';
+    import newclient from './games/newclient/game.js?v=20261128120657';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, plinko, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -558,6 +569,36 @@
         $i('.i-quiet').onclick = (e) => { e.stopPropagation(); begin(false); };
       }
 
+      // ---- calendar pop-ins: characters peek in from the bottom corners and say a line ----
+      // NEPA lines come up at pop-in 1, 3, 7, 13, then every 6th; regular character lines fill the rest
+      {
+        const IMG = { fil: 'games/duckpond/art/d_fil.webp', lender: 'games/duckpond/art/d_lender.webp', cash: 'games/duckpond/art/d_cash.webp', looking: 'games/duckpond/art/d_looking.webp',
+          inspector: 'kit/art/humor/lost_inspector.webp', agent: 'kit/art/humor/desperate_agent.webp', seller: 'kit/art/humor/overconfident_seller.webp', photog: 'kit/art/humor/grumpy_salesman.webp', realtor: 'kit/art/humor/santa_agent.webp' };
+        const abs = (p) => new URL(p, location.href).href;
+        const regular = []; for (const k in VOICED) for (let i = 0; i < VOICED[k]; i++) if (IMG[k]) regular.push({ key: k, text: CAST[k].lines[i], url: abs(`kit/voice/${CAST[k].voice || k}_${i + 1}.mp3`) });
+        const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        let regBag = [], nepaBag = [], count = 0, nextNepaAt = 1, gap = 2, side = 0;
+        const pickLine = () => {
+          count++;
+          if (count === nextNepaAt) { nextNepaAt += gap; gap = Math.min(6, gap + 2); if (!nepaBag.length) nepaBag = shuffle(NEPA); const l = nepaBag.pop(); return { key: l.key, text: l.text, url: nepaClip(l.n) }; }
+          if (!regBag.length) regBag = shuffle(regular); return regBag.pop();
+        };
+        const pop = document.createElement('div'); pop.className = 'popin'; pop.innerHTML = '<div class="pb"></div><img alt="">'; document.body.appendChild(pop);
+        const say = () => {
+          if (calEl.hidden || !intro.hidden || document.hidden) return;
+          const l = pickLine(); side ^= 1;
+          pop.className = 'popin ' + (side ? 'left' : 'right');
+          pop.querySelector('img').src = IMG[l.key];
+          pop.querySelector('.pb').innerHTML = `<b>${CAST[l.key].name}</b>${l.text}`;
+          requestAnimationFrame(() => pop.classList.add('show'));
+          let d = 0; if (heard && Music.on) { Voice.preload([l.url]); setTimeout(() => { d = Voice.say(l.url, true) || 0; }, 450); }
+          setTimeout(() => pop.classList.remove('show'), 450 + Math.max(3600, d * 1000 + 800));
+        };
+        // first one shortly after the lights come up, then every ~16–22 seconds
+        const loop = () => { say(); setTimeout(loop, 16000 + Math.random() * 6000); };
+        setTimeout(loop, 7000);
+        new MutationObserver(() => { if (!intro.hidden) pop.classList.remove('show'); }).observe(intro, { attributes: true });
+      }
     }
   </script>
 </body>
