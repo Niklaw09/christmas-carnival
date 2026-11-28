@@ -65,6 +65,10 @@
     @keyframes tapwiggle { 0% { transform: scale(1) } 25% { transform: scale(.93) rotate(-3deg) } 55% { transform: scale(1.06) rotate(2.5deg) } 80% { transform: scale(.99) rotate(-1deg) } 100% { transform: scale(1) } }
     .door.today { animation: breathe 1.6s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(255,214,110,.95)); }
     @keyframes breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.035) } }
+    .door .datesign { position: absolute; inset: 0; display: none; clip-path: inset(74% 25% 2% 31% round 8%); }
+    .door.dark img:first-child { filter: drop-shadow(0 2px 4px rgba(20,10,50,.55)) brightness(.36) saturate(.55); }
+    .door.dark .datesign { display: block; filter: brightness(1.15) saturate(1.2) drop-shadow(0 0 6px rgba(255,214,110,.75)); }
+    @media (hover: hover) { .door.dark:hover img:first-child { filter: brightness(.6) saturate(.8); } }
     .door.locked img { filter: grayscale(.6) brightness(.62) contrast(.9); }
     .door .lock { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); text-align: center; font: 800 clamp(10px, 2.6vw, 15px)/1.15 Nunito, sans-serif; text-shadow: 0 1px 3px #000; white-space: nowrap; }
     .door .lock b { display: block; font-size: 1.7em; }
@@ -254,14 +258,21 @@
       const go = (el, id) => { tapFx(el); setTimeout(() => openGame(id), 380); };
       GAMES.forEach((g, i) => {
         const a = document.createElement('button');
-        a.className = 'door past'; place(a, BOOTHS[i]);
+        a.className = 'door past dark'; place(a, BOOTHS[i]);
         a.setAttribute('aria-label', `${g.title}, December ${13 + i}`);
-        a.innerHTML = `<img src="kit/art/cal/booth${i}.webp" alt="">`;
+        // second copy of the art, clipped to the green "Opens on" sign, stays lit while the booth is dark
+        a.innerHTML = `<img src="kit/art/cal/booth${i}.webp" alt=""><img class="datesign" src="kit/art/cal/booth${i}.webp" alt="">`;
         a.onclick = () => go(a, g.id);
         doors.appendChild(a);
       });
       // today's featured game: glowing booth + banner (contest), or a practice/closed notice
       carnivalStatus().then((st) => {
+        // booths light up on their day (Dec 13 + i); all lit once the carnival closes
+        const today = st?.today || new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        doors.querySelectorAll('.door.past').forEach((d, i) => {
+          const day = `2026-12-${String(13 + i).padStart(2, '0')}`;
+          d.classList.toggle('dark', st?.phase !== 'closed' && today < day);
+        });
         const fb = calEl.querySelector('.featured-banner'); if (!st || !fb) return;
         if (st.phase === 'contest' && st.featured) {
           const i = GAMES.findIndex(g => g.id === st.featured), g = GAMES[i];
