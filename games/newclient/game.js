@@ -2,10 +2,10 @@
 // A beat-up basketball hoop with a bent rim and a ripped net. Every basket = $1 in
 // High Point Perspective credit (up to $50). Afterwards: send us your business card and
 // we set up your whole profile.
-import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261128142015';
-import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261128142015';
-import { makeDrone } from '../../kit/drone.js?v=20261128142015';
-import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261128142015';
+import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261128142348';
+import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261128142348';
+import { makeDrone } from '../../kit/drone.js?v=20261128142348';
+import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261128142348';
 
 const CAM = { F: 927, H: 2.2, CX: 270, HY: 420 };
 const RIM = { z: 5.0, y: 2.55, r: 0.24 };      // hoop
@@ -17,7 +17,7 @@ const START = { x: 0, y: 1.4, z: 2.0 };
 const G = 9.8, MAX_CREDIT = 50;
 // Credit rolls over between rounds until the $50 cap. The running total lives on the
 // server (tied to the signed-in email); every new client is reviewed before credit is applied.
-import { Cloud, signIn } from '../../kit/cloud.js?v=20261128142015';
+import { Cloud, signIn } from '../../kit/cloud.js?v=20261128142348';
 let bank = 0;                                   // credit already banked on the server
 const room = () => MAX_CREDIT - bank;
 const refreshBank = async () => { if (!Cloud.email) { bank = 0; return; } try { bank = await Cloud.rpc('my_new_client_credit'); } catch {} };
@@ -103,6 +103,7 @@ function create({ view, assets, sound }) {
     if (!held && state === 'play') { nextIn -= dt; if (nextIn <= 0) held = { pop: 0 }; }
     if (held) held.pop = Math.min(1, held.pop + dt * 6);
     for (const b of balls) {
+      if (!b.zapped && !b.scored) { const sp = proj(b.x, b.y, b.z); if (drone.hit(sp.x, sp.y, BALL_R * sp.k)) { b.zapped = true; b.vz = -Math.abs(b.vz) * 0.35; b.vy = Math.min(b.vy, 0) - 0.5; b.vx = (Math.random() - 0.5) * 1.5; fx.burst(sp.x, sp.y, 14, ['#ffd66b', '#ffffff', '#ff5d73']); if (Math.random() < 0.5) fx.text('Not the drone!', 270, 250, { size: 26, color: '#fff6e3' }); } }
       if (!b.blk && !b.scored) { const sp = proj(b.x, b.y, b.z); if (blocker.hits(sp.x, sp.y)) { b.blk = true; b.vz = -Math.abs(b.vz) * 0.4; b.vy = 2; b.vx = (Math.random() - 0.5) * 2; } }
       for (let i = 0; i < 3; i++) for (const e of step(b, dt / 3)) {
         const s = proj(b.x, b.y, b.z);

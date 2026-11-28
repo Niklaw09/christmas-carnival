@@ -134,7 +134,7 @@ const fx = {
 // ---------------- soft background music ----------------
 // Original music-box arrangement of "Jingle Bells" (James Lord Pierpont, 1857 —
 // public domain composition), synthesized live so there is no recording to license.
-import { SONGS } from './songs.js?v=20261128142015';
+import { SONGS } from './songs.js?v=20261128142348';
 const C5 = 523.25;
 const N = (semi) => C5 * Math.pow(2, semi / 12);
 let song = SONGS.jingleBells, variant = {};
