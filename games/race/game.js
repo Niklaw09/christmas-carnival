@@ -1,172 +1,208 @@
-// REINDEER RACING — tap the bottom of the screen in a steady rhythm to gallop,
-// swipe up anywhere to jump the candy-cane hurdles. Score = metres run in 20 s.
-// Rivals run fixed pace profiles, and hurdles sit at fixed distances (same for everyone).
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawProp, drawHiddenCamera } from '../../kit/scenery.js?v=20261128123918';
+// REINDEER RACEWAY: a miniature electric slot-car track (figure eight) seen from above.
+// Hold anywhere (your red trigger) to accelerate, let go to slow down. Too fast in a corner = spin out.
+// Three laps against three computer reindeer. Score = place bonus + time bonus.
+import { world, makeFx } from '../../kit/scenery.js?v=20261128131106';
+import { CENTER, NORMAL } from './track.js?v=20261128131106';
+import { sponsorFor } from '../../kit/sponsors.js?v=20261128131106';
 
-const LANES = [585, 665, 750, 850];          // ground line for each lane (player = last)
-const PLAYER_X = 170;                         // where the player's reindeer stays on screen
-const PX_PER_M = 14;                          // scroll scale
-const FINISH = 240;                           // "Race to Closing" line, metres
-const HURDLES = [18, 34, 47, 63, 76, 90, 104, 116, 132, 145, 160, 174, 188, 203, 217, 232];
-const MAX_V = 16, TAP_V = 2.6, DRAG = 0.55;   // m/s — every tap counts, speed fades gently
-const SPONSORS = [
-  ['SNOW & ASSOCIATES REALTY', 'We Close in Any Weather'],
-  ['MISTLETOE MORTGAGE', 'Fall in Love With Your Rate'],
-  ['LOW POINT PERSPECTIVE', 'Almost Always in Focus'],
-  ['NORTH POLE LUXURY CONDOS', 'Location, Location, Hypothermia'],
-  ['FLURRY FINANCIAL', 'Preapproved Before the Snow Melts'],
-  ['CHRISTMAS EVE OPEN HOUSE', 'Cookies Provided'],
-  ['FROZEN ASSETS REALTY', 'Your Equity Is Safe With Us'],
-  ['CANDY CANE CLOSINGS', 'Every Deal a Little Sweeter'],
+const LAPS = 3;
+const VMAX = 370, ACCEL = 420, COAST = 300, GRIP = 1050;   // stage px/s, px/s², lateral grip (v² · curvature)
+const KART_H = 62;
+const LANES = [
+  { key: 'red', off: -8, player: true },
+  { key: 'blue', off: -24, skill: 0.86, top: 0.86 },
+  { key: 'green', off: 8, skill: 0.91, top: 0.9 },
+  { key: 'yellow', off: 24, skill: 0.95, top: 0.93 },
 ];
-const CALLS = ['That reindeer has a showing at 3!', 'Waiting on the lender!', 'Multiple offers coming around the corner!', 'Inspection contingency ahead!'];
+const TRIGGERS = [86, 212, 333, 459];          // x of the painted triggers (red, blue, green, yellow)
+const COLORS = { red: '#d9262f', blue: '#2b6fd6', green: '#3aa841', yellow: '#f2b51d' };
+const ORD = ['1st', '2nd', '3rd', '4th'];
+
+// each lane is the centre line pushed sideways; precompute length and safe corner speed
+function buildLane(off) {
+  const n = CENTER.length, pts = CENTER.map(([x, y], i) => [x + NORMAL[i][0] * off, y + NORMAL[i][1] * off]);
+  const cum = [0]; for (let i = 1; i <= n; i++) { const a = pts[i - 1], b = pts[i % n]; cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  const curv = pts.map((_, i) => {
+    const a = pts[(i - 4 + n) % n], b = pts[i], c = pts[(i + 4) % n];
+    const ab = Math.hypot(b[0] - a[0], b[1] - a[1]), bc = Math.hypot(c[0] - b[0], c[1] - b[1]), ac = Math.hypot(c[0] - a[0], c[1] - a[1]);
+    const cross = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+    return ab * bc * ac ? 2 * cross / (ab * bc * ac) : 0;
+  });
+  const sm = curv.map((_, i) => { let s = 0; for (let k = -3; k <= 3; k++) s += curv[(i + k + n) % n]; return s / 7; });
+  const vsafe = sm.map(k => Math.min(VMAX, Math.sqrt(GRIP / Math.max(k, 1e-5))));
+  return { pts, cum, len: cum[n], vsafe, n };
+}
+function at(lane, s) {
+  s = ((s % lane.len) + lane.len) % lane.len;
+  let lo = 0, hi = lane.n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (lane.cum[m] <= s) lo = m; else hi = m; }
+  const a = lane.pts[lo], b = lane.pts[(lo + 1) % lane.n], u = (s - lane.cum[lo]) / (lane.cum[lo + 1] - lane.cum[lo] || 1);
+  return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, dx: b[0] - a[0], dy: b[1] - a[1], vsafe: lane.vsafe[lo], i: lo };
+}
+const safeAhead = (lane, s, dist) => { let m = VMAX; for (let d = 0; d <= dist; d += 6) m = Math.min(m, at(lane, s + d).vsafe); return m; };
 
 export default {
   id: 'race',
   base: new URL('./', import.meta.url).href,
-  title: 'Reindeer Racing',
-  howTo: '<b>Tap anywhere</b>, fast, to gallop. <b>Swipe up</b> to jump the candy-cane hurdles. How far can you run in 20 seconds?',
-  duration: 20, overtime: 0, music: { song: 'jingleBells', inst: 'pluck', tempo: 196 },
-  scoreLabel: 'METRES RUN',
-  statLine: (s) => `${s.place === 1 ? '1st place!' : s.place === 2 ? '2nd place' : s.place === 3 ? '3rd place' : '4th place'}${s.finished ? ' · Clear to Close!' : ''} · ${s.clears}/${s.hurdles} hurdles cleared`,
-  assets: {
-    background: 'art/background.webp',
-    run1: 'art/run1.webp', run2: 'art/run2.webp', run3: 'art/run3.webp', run4: 'art/run4.webp', jump: 'art/jump.webp', trip: 'art/trip.webp',
-    hurdle: 'art/hurdle.webp',
-  },
+  title: 'Reindeer Raceway',
+  howTo: '<b>Hold anywhere</b> to power your red kart. <b>Let go</b> to slow down for the turns. Take a corner too fast and you’ll <b>spin out</b>! Three laps. Beat the other reindeer.',
+  duration: 60, overtime: 1.4, hud: false, logo: { cy: 160, w: 130 },
+  music: { song: 'jingleBells', inst: 'pluck', tempo: 176 },
+  scoreLabel: 'RACE POINTS',
+  statLine: (s) => s.finished ? `${s.place === 1 ? '🏆 ' : ''}${ORD[s.place - 1]} place · ${s.time.toFixed(1)} s${s.spins ? ` · ${s.spins} spin-out${s.spins > 1 ? 's' : ''}` : ''}` : `Lap ${Math.min(LAPS, s.lap)} of ${LAPS} when time ran out`,
+  assets: { background: 'art/background.webp', kart_red: 'art/kart_red.webp', kart_blue: 'art/kart_blue.webp', kart_green: 'art/kart_green.webp', kart_yellow: 'art/kart_yellow.webp' },
+  get cta() { const sp = sponsorFor('race'); return sp.active && sp.url ? { url: sp.url, label: `VISIT ${sp.name.toUpperCase()} ▸` } : null; },
   create,
 };
 
 function create({ view, assets, sound }) {
-  const W = view.W;
-  const snow = makeSnow(W, [50, 25, 6]); const fx = makeFx();
-  let t = 0, playT, me, rivals, taps, score, clears, hit, tapped = false, callT, finished;
+  const W = view.W, fx = makeFx();
+  const lanes = LANES.map(l => ({ ...l, lane: buildLane(l.off) }));
+  let t = 0, raceT, karts, holding, finishedAt, spins, lastLapSound, sp = sponsorFor('race');
 
   function reset() {
-    playT = 0; taps = 0; clears = 0; hit = new Set(); callT = 3; finished = false; fx.clear();
-    me = { d: 0, v: 0, y: 0, vy: 0, stumble: 0, frame: 0 };
-    // rival pace profiles (m/s): steady, fast starter, late surger
-    rivals = [
-      { d: 0, pace: (s) => 10.4, frame: 0.3, hue: 0 },
-      { d: 0, pace: (s) => (s < 8 ? 12.5 : 9.2), frame: 0.6, hue: 0 },
-      { d: 0, pace: (s) => (s < 12 ? 8.6 : 13), frame: 0.1, hue: 0 },
-    ];
+    sp = sponsorFor('race');
+    t = 0; raceT = 0; holding = false; finishedAt = null; spins = 0; fx.clear();
+    karts = lanes.map(l => ({ ...l, s: 0, v: 0, lap: 0, spin: 0, ang: 0, done: null, wob: 0 }));
   }
   reset();
 
-  function jump() { if (me.y === 0 && me.stumble <= 0) { me.vy = 9.2; sound.play('swish'); } }
-  let downY = null;
-  function pointerDown(pt) {
-    pt = world(view).pt(pt); tapped = true; downY = pt.y;
-    // every tap gallops (half strength while stumbling)
-    me.v = Math.min(MAX_V, me.v + (me.stumble > 0 ? TAP_V * 0.5 : TAP_V)); taps++;
-    if (taps % 2) sound.play('tick');
-    fx.puff(PLAYER_X - 30, LANES[3] - 6, 3);
-  }
-  function pointerUp(pt) { pt = world(view).pt(pt); if (downY !== null && downY - pt.y > 60) jump(); downY = null; }
+  function pointerDown() { holding = true; }
+  function pointerUp() { holding = false; }
+  function pointerCancel() { holding = false; }
 
+  const progress = (k) => k.lap + k.s / k.lane.len;
+  // narrow phones crop the sides of the 540-wide stage; keep the HUD inside what's visible
+  const visX = () => { const k = Math.max(1, view.H / 960); return [270 - 270 / k, 270 + 270 / k]; };
   function update(dt, state) {
-    t += dt; snow.update(dt, t, 1000); fx.update(dt);
-    const racing = state === 'play';
-    if (racing) playT += dt;
-    // player physics
-    me.v = Math.max(0, me.v - DRAG * me.v * dt - 0.8 * dt);
-    if (me.stumble > 0) me.stumble -= dt;
-    if (racing || state === 'overtime') me.d += me.v * dt;
-    me.vy -= 26 * dt; me.y = Math.max(0, me.y + me.vy * dt); if (me.y === 0) me.vy = 0;
-    me.frame += me.v * dt * 0.55;
-    // hurdles
-    for (const h of HURDLES) {
-      if (hit.has(h)) continue;
-      if (me.d > h - 0.4 && me.d < h + 0.4) {
-        hit.add(h);
-        if (me.y > 0.55) { clears++; fx.text('CLEARED!', PLAYER_X + 40, LANES[3] - 150, { size: 24, color: '#bff3ff' }); sound.play('score', clears); }
-        else { me.stumble = 0.35; me.v *= 0.55; sound.play('thud'); fx.puff(PLAYER_X + 40, LANES[3] - 20, 12); fx.text('Appraisal Came in Low!', W / 2, 300, { size: 26, color: '#cfd8e6', life: 1.1 }); }
+    t += dt; fx.update(dt);
+    const racing = state === 'play' || (state === 'overtime' && finishedAt === null);
+    if (state === 'play') raceT += dt;
+    for (const k of karts) {
+      if (!racing && !(state === 'overtime' || state === 'results')) { k.v = 0; continue; }
+      if (k.spin > 0) { k.spin -= dt; k.ang += dt * 14; k.v = Math.max(0, k.v - 500 * dt); }
+      else {
+        k.ang *= Math.pow(0.001, dt);
+        const here = at(k.lane, k.s);
+        let target;
+        if (k.player) target = k.done !== null ? 0 : holding && racing ? VMAX : 0;
+        else {
+          const brakeDist = (k.v * k.v) / (2 * COAST) + 24;
+          target = Math.min(VMAX * k.top, safeAhead(k.lane, k.s, brakeDist) * k.skill);
+          if (!racing && k.done === null && state !== 'play') target = 0;
+        }
+        if (k.v < target) k.v = Math.min(target, k.v + ACCEL * dt);
+        else k.v = Math.max(target, k.v - (k.player ? COAST : COAST * 1.4) * dt);
+        // too fast for this corner?
+        const limit = here.vsafe * 1.07;
+        k.wob = Math.max(0, (k.v - here.vsafe * 0.9) / (here.vsafe * 0.17));
+        if (k.v > limit && k.player) {
+          k.spin = 0.9; k.v *= 0.35; spins++; sound.play('thud'); sound.play('swish');
+          fx.text('SPUN OUT!', here.x, here.y - 40, { size: 26, color: '#ffe08a', life: 1.1 }); fx.puff(here.x, here.y, 14, '#ffffff', 0.7);
+        }
+      }
+      const before = k.s; k.s += k.v * dt;
+      if (k.s >= k.lane.len) {
+        k.s -= k.lane.len; k.lap++;
+        if (k.lap >= LAPS && k.done === null) {
+          k.done = raceT;
+          if (k.player) { finishedAt = t; sound.play('fanfare'); const p = at(k.lane, k.s); fx.confetti?.(p.x, p.y, 60); fx.text(`${ORD[placeOf(k) - 1]} PLACE!`, W / 2, 470, { size: 40, color: '#ffe08a', life: 1.6 }); }
+        } else if (k.player) { sound.play('score', k.lap); fx.text(`LAP ${k.lap + 1}`, W / 2, 470, { size: 34, color: '#fff6e3', life: 1.0 }); }
       }
     }
-    for (const r of rivals) if (racing) { r.d += r.pace(playT) * dt; r.frame += r.pace(playT) * dt * 0.55; }
-    if (!finished && me.d >= FINISH) { finished = true; sound.play('best'); fx.confetti(PLAYER_X, 500, 60); fx.text("WE'RE CLEAR TO CLOSE!", W / 2, 360, { size: 30, life: 1.4 }); }
-    if (racing) { callT -= dt; if (callT <= 0) { callT = 3.2; fx.text(CALLS[Math.floor(playT / 3.2) % CALLS.length], W / 2, 250, { size: 22, color: '#fff6e3', life: 1.6 }); } }
-    score = Math.floor(me.d);
   }
+  const placeOf = (me) => 1 + karts.filter(k => k !== me && (k.done !== null ? (me.done === null || k.done < me.done) : (me.done === null && progress(k) > progress(me)))).length;
+  const player = () => karts[0];
 
-  const camX = () => me.d * PX_PER_M - PLAYER_X;     // world px of the screen's left edge
-  const sx = (m) => m * PX_PER_M - camX();
-
+  // ---------- drawing ----------
+  function text(ctx, s, x, y, { size = 20, font = 'Georgia, serif', weight = 900, color = '#fff4d6', glow = null, maxW = 0, align = 'center', rot = 0 } = {}) {
+    ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
+    let f = size; ctx.font = `${weight} ${f}px ${font}`;
+    if (maxW) while (ctx.measureText(s).width > maxW && f > 8) { f -= 1; ctx.font = `${weight} ${f}px ${font}`; }
+    ctx.textAlign = align; ctx.textBaseline = 'middle';
+    if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 8; }
+    ctx.fillStyle = color; ctx.fillText(s, 0, 0); ctx.restore();
+  }
+  function signs(ctx) {
+    // marquee panel (top): business or default
+    ctx.save(); const g = ctx.createLinearGradient(0, 24, 0, 78); g.addColorStop(0, '#1f2f78'); g.addColorStop(1, '#101a4c');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(214, 27, 112, 44, 8); ctx.fill(); ctx.restore();
+    text(ctx, sp.name, 270, 41, { size: 16, color: '#ffe08a', glow: 'rgba(246,196,83,.8)', maxW: 106 });
+    text(ctx, sp.tagline, 270, 61, { size: 10, font: 'system-ui, sans-serif', weight: 800, color: '#fff4d6', maxW: 106 });
+    // building sign
+    text(ctx, sp.building, 481, 186, { size: 12, color: '#fff4d6', glow: 'rgba(0,0,0,.6)', maxW: 88, rot: -0.03 });
+    // wooden sign + ribbon + gift card at the bottom
+    text(ctx, sp.headline, 237, 708, { size: 22, color: '#ffe8a8', glow: 'rgba(90,30,0,.9)', maxW: 262 });
+    text(ctx, sp.subline, 262, 757, { size: 14, font: 'Georgia, serif', weight: 800, color: '#8b1a1a', maxW: 250 });
+    text(ctx, sp.card, 446, 731, { size: 14, color: '#fff4d6', glow: 'rgba(0,0,0,.5)', maxW: 86, rot: -0.12 });
+  }
+  function plate(ctx, x, label, value) {
+    ctx.save(); const g = ctx.createLinearGradient(0, 8, 0, 64); g.addColorStop(0, '#2a1a12'); g.addColorStop(1, '#140c08');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x, 8, 78, 56, 11); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#f6c453'; ctx.shadowColor = 'rgba(246,196,83,.6)'; ctx.shadowBlur = 8; ctx.stroke(); ctx.restore();
+    text(ctx, label, x + 39, 22, { size: 10, font: 'system-ui, sans-serif', weight: 800, color: '#f6c453' });
+    text(ctx, value, x + 39, 45, { size: 22, font: 'system-ui, sans-serif', weight: 900, color: '#ffffff', glow: 'rgba(255,220,140,.9)', maxW: 70 });
+  }
+  function plates(ctx) {
+    const me = player(), lap = Math.min(LAPS, me.lap + 1), [x0, x1] = visX();
+    const tt = me.done ?? raceT, m = Math.floor(tt / 60), sec = (tt % 60).toFixed(1).padStart(4, '0');
+    plate(ctx, x0 + 6, 'LAP', `${lap}/${LAPS}`);
+    plate(ctx, x1 - 84, 'TIME', `${m}:${sec}`);
+  }
+  // live standings drawn right over the painted 1st-4th badges; the pill takes the kart's colour so it still reads when a narrow phone crops the left edge
+  function standings(ctx) {
+    const order = [...karts].sort((a, b) => placeOf(a) - placeOf(b));
+    order.forEach((k, i) => {
+      const y = 207 + i * 57, c = COLORS[k.key];
+      ctx.save();
+      ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(20, y - 20, 96, 40, 20); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = k.player ? '#ffe08a' : '#f6c453'; ctx.stroke();
+      ctx.fillStyle = '#2a1a12'; ctx.beginPath(); ctx.arc(32, y, 27, 0, 7); ctx.fill(); ctx.stroke();
+      const img = assets['kart_' + k.key]; if (img) { const h = 44, w = h * img.width / img.height; ctx.beginPath(); ctx.arc(32, y, 24, 0, 7); ctx.clip(); ctx.drawImage(img, 32 - w / 2, y - 26, w, h); }
+      ctx.restore();
+      text(ctx, ORD[i], 88, y + 1, { size: 20, color: '#ffffff', glow: 'rgba(0,0,0,.8)' });
+      if (k.player) text(ctx, 'YOU', 88, y + 27, { size: 10, font: 'system-ui, sans-serif', color: '#ffe08a', glow: 'rgba(0,0,0,.9)' });
+    });
+  }
+  function triggers(ctx, state) {
+    const pressed = holding && (state === 'play' || state === 'overtime');
+    TRIGGERS.forEach((x, i) => {
+      const k = karts[i], on = k.player ? pressed : k.v > 40 && k.done === null && state === 'play';
+      if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, 832, 4, x, 832, 52); g.addColorStop(0, 'rgba(255,230,150,.55)'); g.addColorStop(1, 'rgba(255,230,150,0)'); ctx.fillStyle = g; ctx.fillRect(x - 55, 780, 110, 110); ctx.restore(); }
+    });
+    if (state === 'countdown' || (state === 'play' && raceT < 2.5 && !holding)) {
+      const a = 0.6 + 0.4 * Math.sin(t * 6);
+      ctx.save(); ctx.globalAlpha = a; text(ctx, 'HOLD TO GO!', TRIGGERS[0] + 8, 778, { size: 15, font: 'system-ui, sans-serif', weight: 900, color: '#fff', glow: '#ff3b4e' }); ctx.restore();
+    }
+  }
+  function drawKart(ctx, k) {
+    const p = at(k.lane, k.s), img = assets['kart_' + k.key]; if (!img) return;
+    const h = KART_H, w = h * img.width / img.height, head = Math.atan2(p.dy, p.dx);
+    const tilt = Math.max(-0.35, Math.min(0.35, Math.sin(head) * 0.25)) + (k.wob > 0 ? Math.sin(t * 40) * 0.06 * Math.min(1, k.wob) : 0);
+    ctx.save(); ctx.translate(p.x, p.y);
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, h * 0.32, w * 0.42, h * 0.13, 0, 0, 7); ctx.fill();
+    ctx.rotate(tilt + k.ang); if (Math.cos(head) > 0.15) ctx.scale(-1, 1);
+    ctx.drawImage(img, -w / 2, -h * 0.62, w, h);
+    ctx.restore();
+    if (k.player && k.wob > 0.5 && k.spin <= 0) { ctx.save(); ctx.globalAlpha = Math.min(1, k.wob - 0.5) * (0.6 + 0.4 * Math.sin(t * 20)); text(ctx, '!', p.x + w * 0.45, p.y - h * 0.6, { size: 22, color: '#ff4d4d', glow: '#fff' }); ctx.restore(); }
+  }
   function render(ctx, state) {
     ctx.save(); world(view).apply(ctx);
-    if (assets.background) drawCover(ctx, assets.background, W, 960);
-    drawHiddenCamera(ctx, assets, 500, 440, 18);
-    // sponsor boards scroll past along the back rail
-    for (let i = -1; i < 12; i++) {
-      const m = i * 16 + 6, x = sx(m); if (x < -200 || x > W + 200) continue;
-      const [name, tag] = SPONSORS[((i % SPONSORS.length) + SPONSORS.length) % SPONSORS.length];
-      if (name === 'LOW POINT PERSPECTIVE' && assets.h_lowpoint) drawProp(ctx, assets.h_lowpoint, x, 500, 120, { rot: 0.06 });
-      else drawSponsor(ctx, x, 478, name, tag);
-    }
-    // track lanes
-    for (let l = 0; l < 4; l++) {
-      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.setLineDash([18, 14]); ctx.lineDashOffset = camX() % 32;
-      ctx.beginPath(); ctx.moveTo(0, LANES[l] + 6); ctx.lineTo(W, LANES[l] + 6); ctx.stroke(); ctx.setLineDash([]);
-    }
-    // distance markers + finish
-    for (let m = 0; m <= FINISH; m += 10) {
-      const x = sx(m); if (x < -40 || x > W + 40) continue;
-      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '12px "Press Start 2P", monospace'; ctx.textAlign = 'center';
-      ctx.fillText(m + 'm', x, LANES[3] + 36);
-    }
-    const fxp = sx(FINISH);
-    if (fxp > -60 && fxp < W + 60) {
-      for (let y = 520; y < 880; y += 20) for (let k = 0; k < 2; k++) { ctx.fillStyle = ((y / 20 + k) % 2) ? '#111' : '#fff'; ctx.fillRect(fxp + k * 10, y, 10, 20); }
-      drawSponsor(ctx, fxp + 10, 478, 'RACE TO CLOSING', 'Finish Line');
-    }
-    // hurdles in the player's lane
-    for (const h of HURDLES) {
-      const x = sx(h); if (x < -60 || x > W + 60) continue;
-      const img = assets.hurdle, hh = 46;
-      if (img) { const w = hh * img.width / img.height; ctx.drawImage(img, x - w / 2, LANES[3] - hh + 4, w, hh); }
-      else { ctx.fillStyle = '#c8102e'; ctx.fillRect(x - 18, LANES[3] - 40, 36, 8); ctx.fillRect(x - 18, LANES[3] - 40, 5, 40); ctx.fillRect(x + 13, LANES[3] - 40, 5, 40); }
-    }
-    // rivals (back lanes first) then the player
-    rivals.forEach((r, i) => drawDeer(ctx, PLAYER_X + (r.d - me.d) * PX_PER_M, LANES[i], r.frame, 0, false, 0.78 + i * 0.05, true));
-    drawDeer(ctx, PLAYER_X, LANES[3], me.frame, me.y, me.stumble > 0, 1, false);
+    if (assets.background) ctx.drawImage(assets.background, 0, 0, W, 960);
+    signs(ctx);
+    [...karts].sort((a, b) => at(a.lane, a.s).y - at(b.lane, b.s).y).forEach(k => drawKart(ctx, k));
+    standings(ctx); plates(ctx); triggers(ctx, state);
     fx.draw(ctx);
-    // speed meter
-    if (state === 'play' || state === 'countdown') {
-      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(130, 922, 280, 12);
-      ctx.fillStyle = me.v > 12 ? '#ffd45c' : '#5cdc8a'; ctx.fillRect(130, 922, 280 * me.v / MAX_V, 12);
-    }
-    if (state === 'countdown' || (state === 'play' && !tapped)) { drawHint(ctx, t, 270, 760, 'TAP FAST TO RUN', 'tap'); drawHint(ctx, t + 0.7, 270, 420, 'SWIPE UP TO JUMP', 'up'); }
-    snow.draw(ctx, [0, 1, 2]);
-    ctx.restore();
-  }
-  function drawSponsor(ctx, x, y, name, tag) {
-    ctx.save(); ctx.translate(x, y);
-    const w = 170, h = 44;
-    ctx.fillStyle = '#6b3f21'; ctx.fillRect(-w / 2 + 8, 0, 6, 40); ctx.fillRect(w / 2 - 14, 0, 6, 40);
-    ctx.fillStyle = '#f4ead2'; ctx.strokeStyle = '#7a1f22'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(-w / 2, -h, w, h, 5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#7a1f22'; ctx.textAlign = 'center'; ctx.font = '700 12px Nunito, sans-serif'; ctx.fillText(name, 0, -h + 18);
-    ctx.fillStyle = '#2f5d3a'; ctx.font = 'italic 600 10px Nunito, sans-serif'; ctx.fillText(tag, 0, -h + 34);
-    ctx.restore();
-  }
-  function drawDeer(ctx, x, ground, frame, jumpY, trip, scale, rival) {
-    if (x < -150 || x > W + 150) return;
-    const frames = ['run1', 'run2', 'run3', 'run4'];
-    const img = assets[trip ? 'trip' : jumpY > 0.05 ? 'jump' : frames[Math.floor(frame) % 4]];
-    const h = 120 * scale, y = ground - jumpY * PX_PER_M * 3.2;
-    ctx.save();
-    ctx.fillStyle = 'rgba(10,10,30,.3)'; ctx.beginPath(); ctx.ellipse(x, ground, 50 * scale * (1 - jumpY * 0.15), 7 * scale, 0, 0, 6.29); ctx.fill();
-    if (rival) { ctx.globalAlpha = 0.85; ctx.filter = 'saturate(0.55) brightness(0.88)'; }
-    if (img) { const w = h * img.width / img.height; ctx.drawImage(img, x - w / 2, y - h + 6, w, h); }
-    else { ctx.fillStyle = rival ? '#8a5a3a' : '#a0663e'; ctx.fillRect(x - 40 * scale, y - 70 * scale, 80 * scale, 40 * scale); }
     ctx.restore();
   }
 
-  function place() { return 1 + rivals.filter(r => r.d > me.d).length; }
   return {
-    reset, update, render, pointerDown, pointerUp,
+    reset, update, render, pointerDown, pointerUp, pointerCancel,
     liveShots: () => false,
-    stats: () => ({ score, made: clears, thrown: taps, place: place(), finished, clears, hurdles: HURDLES.filter(h => h <= me.d + 0.5).length, buzzer: 0 }),
+    done: () => finishedAt !== null && t - finishedAt > 1.3,
+    stats: () => {
+      const me = player(), place = placeOf(me), finished = me.done !== null;
+      const score = finished ? ({ 1: 200, 2: 130, 3: 80, 4: 40 }[place] + Math.max(0, Math.round((45 - me.done) * 6))) : Math.round(Math.min(1, progress(me) / LAPS) * 100);
+      return { score, place, finished, time: me.done ?? raceT, lap: me.lap + 1, spins, made: place, thrown: spins, buzzer: 0 };
+    },
   };
 }

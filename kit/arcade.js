@@ -1,10 +1,10 @@
 // Carnival arcade runner: shared by all 12 games.
 // Handles the stage, game loop, 3-2-1-GO, timer, buzzer beaters,
 // results screen, arcade name entry and the top-5 leaderboard.
-import { world, drawLogoSign } from './scenery.js?v=20261128123918';
-import { Sound, Music, Voice } from './audio.js?v=20261128123918';
-import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTitle } from './leaderboard.js?v=20261128123918';
-import { Cloud, signIn } from './cloud.js?v=20261128123918';
+import { world, drawLogoSign } from './scenery.js?v=20261128131106';
+import { Sound, Music, Voice } from './audio.js?v=20261128131106';
+import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTitle } from './leaderboard.js?v=20261128131106';
+import { Cloud, signIn } from './cloud.js?v=20261128131106';
 let lastName = '';   // remembered for this visit only, never saved on the phone
 
 const CLIENT_SIGN = `<div class="clientsign"><small>\u2605 CLIENT APPRECIATION \u2605</small><b>For every High Point client, past &amp; present</b></div>`;
@@ -108,7 +108,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
       <div class="card intro">
         <div class="marquee">${gameDef.title}</div>
         <p>${gameDef.howTo}</p>
-        ${gameDef.cta ? `<a class="btn gold cta" href="${gameDef.cta.url}" target="_blank" rel="noopener">${gameDef.cta.label}</a>` : ''}
+        ${gameDef.cta && gameDef.cta.url ? `<a class="btn gold cta" href="${gameDef.cta.url}" target="_blank" rel="noopener">${gameDef.cta.label}</a>` : ''}
         <div class="mini-board"></div>
         <button class="btn primary">PLAY</button>
         <div class="acct"></div>
@@ -150,7 +150,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
     game.reset();
     state = 'countdown'; t = 0; timeLeft = ROUND; lastShown = -1; lastScore = 0; overtime = 0;
     scoreEl.textContent = '0'; timeEl.textContent = ROUND;
-    hud.classList.remove('hidden'); timePlate.classList.remove('hurry');
+    if (gameDef.hud !== false) hud.classList.remove('hidden'); timePlate.classList.remove('hurry');
   }
 
   async function endRound() {
@@ -188,7 +188,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
         `}
 
         <button class="btn primary again">PLAY AGAIN</button>
-        ${gameDef.cta ? `<a class="btn gold cta" href="${gameDef.cta.url}" target="_blank" rel="noopener">${gameDef.cta.label}</a>` : ''}
+        ${gameDef.cta && gameDef.cta.url ? `<a class="btn gold cta" href="${gameDef.cta.url}" target="_blank" rel="noopener">${gameDef.cta.label}</a>` : ''}
         <div class="row">
           <button class="btn ghost lb">TOP 5</button>
           <button class="btn ghost cal">ALL GAMES</button>
@@ -258,7 +258,9 @@ export async function runArcade(mount, gameDef, opts = {}) {
         timeEl.textContent = shown;
         if (shown <= 3 && shown > 0) { Sound.play('tick'); timePlate.classList.add('hurry'); }
       }
-      if (timeLeft <= 0) {
+      if (game.done?.()) {               // games that end on their own (e.g. a race finishing)
+        game.pointerCancel?.(); state = 'overtime'; overtime = 0;
+      } else if (timeLeft <= 0) {
         game.pointerCancel?.();
         Sound.play('buzzer'); flashBig('TIME!', 'time');
         state = 'overtime'; overtime = 0;
@@ -276,7 +278,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
     }
     game.render(ctx, state);
     // the High Point logo: same spot in every game, just under the scoreboard, always visible
-    ctx.save(); world(view).apply(ctx); drawLogoSign(ctx, assets, performance.now() / 1000, { cx: view.W / 2, cy: 158, w: 200 }); ctx.restore();
+    ctx.save(); world(view).apply(ctx); drawLogoSign(ctx, assets, performance.now() / 1000, { cx: view.W / 2, cy: 158, w: 200, ...(gameDef.logo || {}) }); ctx.restore();
     if (alive) requestAnimationFrame(frame);
   }
   let alive = true;

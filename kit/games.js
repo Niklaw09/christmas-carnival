@@ -10,7 +10,7 @@ export const GAMES = [
   { id: 'plinko', title: 'Christmas Plinko' },
   { id: 'balloon', title: 'Holiday Balloon Pop' },
   { id: 'fishing', title: 'Penguin Ice Fishing' },
-  { id: 'race', title: 'Reindeer Racing' },
+  { id: 'race', title: 'Reindeer Raceway' },
   { id: 'wheel', title: "Santa's Golden Wheel" },
 ];
 export const NEW_CLIENT = { id: 'newclient', title: 'The Reluctant Realtor' };
