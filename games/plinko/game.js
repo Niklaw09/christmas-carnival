@@ -1,8 +1,8 @@
 // CHRISTMAS PLINKO — tap along the top to drop ornaments through the pegs.
 // The glowing ★10 slot slides along the bottom on a fixed schedule. Physics are fixed-step,
 // so the same drop at the same moment always lands the same way (pure skill, no luck).
-import { makeBlocker } from '../../kit/blocker.js?v=20261128104150';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawProp, drawHiddenCamera } from '../../kit/scenery.js?v=20261128104150';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128105254';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawProp, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105254';
 const SLOT_NAMES = ['Back on Market', 'Pending', 'Multiple Offers', 'Pending', 'Price Reduction', 'Pending', 'Multiple Offers', 'Pending', 'Back on Market'];
 
 const BOARD = { x0: 32, x1: 508, top: 160, bottom: 785 };
