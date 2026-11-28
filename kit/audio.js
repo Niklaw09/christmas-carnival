@@ -83,6 +83,15 @@ const fx = {
   swish() { noise({ peak: 0.14, dec: 0.18, f: 3000, f2: 900, q: 1.2 }); },
   rim() { tone(140, { peak: 0.35, dec: 0.12, type: 'triangle', slide: 0.6 }); noise({ peak: 0.2, dec: 0.06, f: 1800, q: 2 }); },
   thud() { noise({ peak: 0.3, dec: 0.18, type: 'lowpass', f: 500, f2: 120, q: 0.5 }); },
+  // Santa's Junk Haul landings
+  clang() { [190, 287, 431].forEach((f, i) => tone(f, { type: 'square', peak: 0.09 / (i + 1), dec: 0.35, slide: 0.97 })); noise({ peak: 0.22, dec: 0.12, f: 2400, q: 3 }); noise({ peak: 0.3, dec: 0.2, type: 'lowpass', f: 400, f2: 90 }); },
+  boing() { tone(160, { type: 'sine', peak: 0.3, dec: 0.32, slide: 2.4 }); noise({ peak: 0.18, dec: 0.1, type: 'lowpass', f: 300 }); },
+  squish() { noise({ peak: 0.28, dec: 0.22, f: 700, f2: 250, q: 2 }); noise({ t: 0.03, peak: 0.12, dec: 0.15, type: 'highpass', f: 3000 }); },
+  crash() { for (let i = 0; i < 6; i++) noise({ t: i * 0.025 + Math.random() * 0.02, peak: 0.16, dec: 0.12, type: 'highpass', f: 3500 + Math.random() * 3000, q: 1 }); noise({ peak: 0.28, dec: 0.2, type: 'lowpass', f: 500, f2: 120 }); },
+  flop() { noise({ peak: 0.32, dec: 0.28, type: 'lowpass', f: 380, f2: 90, q: 0.7 }); noise({ peak: 0.1, dec: 0.2, f: 1200, q: 0.8 }); },
+  load(n = 0) { noise({ peak: 0.34, dec: 0.22, type: 'lowpass', f: 600, f2: 110, q: 0.6 }); bell(523 * Math.pow(1.06, Math.min(n, 8)), 0.05, 0.16); },
+  whoops() { tone(900, { type: 'sine', peak: 0.16, dec: 0.55, slide: 0.35 }); },
+  fullload() { tone(330, { type: 'sawtooth', peak: 0.12, dec: 0.35 }); tone(262, { type: 'sawtooth', t: 0.38, peak: 0.12, dec: 0.5 }); [523, 659, 784, 1047].forEach((f, i) => bell(f, 0.2 + i * 0.07, 0.2)); jingle(0.4); },
   tick() { tone(1200, { peak: 0.12, dec: 0.05, type: 'square' }); },
   count() { bell(523, 0, 0.25); },
   go() { [523, 659, 784, 1047].forEach((f, i) => bell(f, i * 0.04, 0.2)); jingle(0, 0.15); },
@@ -125,7 +134,7 @@ const fx = {
 // ---------------- soft background music ----------------
 // Original music-box arrangement of "Jingle Bells" (James Lord Pierpont, 1857 —
 // public domain composition), synthesized live so there is no recording to license.
-import { SONGS } from './songs.js?v=20261128133703';
+import { SONGS } from './songs.js?v=20261128135153';
 const C5 = 523.25;
 const N = (semi) => C5 * Math.pow(2, semi / 12);
 let song = SONGS.jingleBells, variant = {};

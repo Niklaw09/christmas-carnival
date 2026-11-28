@@ -7,7 +7,7 @@ export const GAMES = [
   { id: 'whack', title: 'Elf Whack-a-Mole' },
   { id: 'claw', title: 'Candy Cane Claw' },
   { id: 'bowling', title: 'Snowman Bowling' },
-  { id: 'plinko', title: 'Christmas Plinko' },
+  { id: 'junk', title: "Santa's Junk Haul" },
   { id: 'balloon', title: 'Holiday Balloon Pop' },
   { id: 'fishing', title: 'Penguin Ice Fishing' },
   { id: 'race', title: 'Reindeer Raceway' },

@@ -31,7 +31,7 @@ const SEED = {
   whack: [['KAT M', 18], ['ELF HUNTER', 16], ['POCONO PROS', 15], ['JMR', 13], ['SAM', 12]],
   claw: [['BIG BOB', 9], ['SUMMIT GROUP', 8], ['KAT M', 7], ['ACE', 6], ['LAKE LIFE', 5]],
   bowling: [['STRIKE ZONE', 38], ['POCONO PROS', 33], ['KAT M', 29], ['JMR', 26], ['BIG BOB', 22]],
-  plinko: [['LAKE LIFE', 41], ['KAT M', 36], ['SUMMIT GROUP', 31], ['ACE', 27], ['TMH', 24]],
+  junk: [['LAKE LIFE', 41], ['KAT M', 36], ['SUMMIT GROUP', 31], ['ACE', 27], ['TMH', 24]],
   chimney: [['SUMMIT GROUP', 17], ['KAT M', 15], ['LAKESIDE TEAM', 14], ['BIG BOB', 13], ['POCONO PROS', 12]],
   balloon: [['JMR', 16], ['POCONO PROS', 14], ['KAT M', 13], ['LAKE LIFE', 11], ['SAM', 10]],
   fishing: [['BIG BOB', 19], ['KAT M', 16], ['SUMMIT GROUP', 14], ['LEAD LORD', 12], ['ACE', 10]],
@@ -41,7 +41,7 @@ const SEED = {
 };
 
 // ---- shared boards (Supabase); falls back to the sample boards if offline ----
-import { Cloud } from './cloud.js?v=20261128133703';
+import { Cloud } from './cloud.js?v=20261128135153';
 let phase = null;   // 'practice' | 'contest' | 'closed'
 export async function carnivalStatus() {
   try { const st = await Cloud.rpc('carnival_status'); phase = st.phase; return st; } catch { return null; }
