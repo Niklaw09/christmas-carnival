@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261128105511">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261128105802">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -97,6 +97,22 @@
     @keyframes ipulsetext { 50% { transform: scale(1.06); } }
     #intro .show { opacity: 1; }
     #intro .i-burst { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    /* the $25 coupon revealed inside the present */
+    #intro .i-coupon { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; z-index: 3; }
+    #intro .i-coupon[hidden] { display: none; }
+    #intro .c-in { position: relative; width: min(88vw, 380px); box-sizing: border-box; padding: 22px 20px 18px; text-align: center; color: #4a2410;
+      background: radial-gradient(circle at 0 50%, transparent 14px, #fff8ea 15px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 14px, #fff8ea 15px) right / 51% 100% no-repeat;
+      filter: drop-shadow(0 14px 28px rgba(0,0,0,.55)); }
+    #intro .c-in::before { content: ''; position: absolute; inset: 9px; border: 2.5px dashed #c8102e; border-radius: 10px; pointer-events: none; }
+    #intro .c-in::after { content: ''; position: absolute; left: 50%; top: -14px; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%;
+      background: radial-gradient(ellipse at 30% 50%, #e2283f 30%, transparent 31%), radial-gradient(ellipse at 70% 50%, #e2283f 30%, transparent 31%), radial-gradient(circle, #b3121f 18%, transparent 19%); }
+    #intro .c-top { display: block; font: 800 12px/1.2 Nunito, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #b3121f; margin-top: 6px; }
+    #intro .c-amt { font: 400 clamp(72px, 24vw, 104px)/.95 Rye, Georgia, serif; color: #d79b1f; text-shadow: 0 3px 0 #8c5a0b, 0 0 22px rgba(246,196,83,.55); margin-top: 6px; }
+    #intro .c-word { font: 900 20px/1 Nunito, sans-serif; letter-spacing: .3em; color: #b3121f; margin: 2px 0 10px; padding-left: .4em; }
+    #intro .c-msg { margin: 0 auto 10px; max-width: 30ch; font: 700 15px/1.4 Nunito, sans-serif; }
+    #intro .c-msg b { color: #1d5e2c; }
+    #intro .c-fine { display: block; font: 700 11px Nunito, sans-serif; opacity: .7; margin-bottom: 12px; }
+    #intro .c-go { font: 800 16px Nunito, sans-serif; color: #fff4d6; background: linear-gradient(#d2203a, #93091f); border: 2px solid #f6c453; border-radius: 30px; padding: 10px 20px; cursor: pointer; }
     /* booths light up one by one after the reveal; the shed's bulb is burnt out */
     .door .nowopen { transition: filter .12s ease; }
     .door.dark .nowopen { filter: brightness(.35) saturate(.5); }
@@ -221,6 +237,16 @@
     </div>
     <p class="i-note">Thank you for trusting us with your listings this year.<br>This one’s for you. 🎄</p>
     <p class="i-hint">Tap the present to open it</p>
+    <div class="i-coupon" hidden>
+      <div class="c-in">
+        <small class="c-top">A gift from High Point Perspective</small>
+        <div class="c-amt">$25</div>
+        <div class="c-word">GIFT CREDIT</div>
+        <p class="c-msg">If you’ve ordered photography with us, <b>a $25 gift credit has been added to your High Point Perspective profile.</b> You don’t need to do a thing. It’s applied to your next order automatically.</p>
+        <small class="c-fine">One per client · No cash value · Expires Dec 31, 2027</small>
+        <button class="c-go">Enter the carnival ▸</button>
+      </div>
+    </div>
     <canvas class="i-burst"></canvas>
     <button class="i-skip">Skip</button>
   </div>
@@ -249,25 +275,25 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128105511';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128105511';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128105511';
-    import { Music, Sound } from './kit/audio.js?v=20261128105511';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128105511';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128105802';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128105802';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128105802';
+    import { Music, Sound } from './kit/audio.js?v=20261128105802';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128105802';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261128105511';
-    import ringtoss from './games/ringtoss/game.js?v=20261128105511';
-    import duckpond from './games/duckpond/game.js?v=20261128105511';
-    import whack from './games/whack/game.js?v=20261128105511';
-    import claw from './games/claw/game.js?v=20261128105511';
-    import bowling from './games/bowling/game.js?v=20261128105511';
-    import plinko from './games/plinko/game.js?v=20261128105511';
-    import chimney from './games/chimney/game.js?v=20261128105511';
-    import balloon from './games/balloon/game.js?v=20261128105511';
-    import fishing from './games/fishing/game.js?v=20261128105511';
-    import race from './games/race/game.js?v=20261128105511';
-    import wheel from './games/wheel/game.js?v=20261128105511';
-    import newclient from './games/newclient/game.js?v=20261128105511';
+    import snowball from './games/snowball/game.js?v=20261128105802';
+    import ringtoss from './games/ringtoss/game.js?v=20261128105802';
+    import duckpond from './games/duckpond/game.js?v=20261128105802';
+    import whack from './games/whack/game.js?v=20261128105802';
+    import claw from './games/claw/game.js?v=20261128105802';
+    import bowling from './games/bowling/game.js?v=20261128105802';
+    import plinko from './games/plinko/game.js?v=20261128105802';
+    import chimney from './games/chimney/game.js?v=20261128105802';
+    import balloon from './games/balloon/game.js?v=20261128105802';
+    import fishing from './games/fishing/game.js?v=20261128105802';
+    import race from './games/race/game.js?v=20261128105802';
+    import wheel from './games/wheel/game.js?v=20261128105802';
+    import newclient from './games/newclient/game.js?v=20261128105802';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, plinko, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -481,7 +507,15 @@
           gift.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.18)', filter: 'brightness(1.8)', offset: .35 }, { transform: 'scale(.15) rotate(12deg)', filter: 'brightness(2.5)', opacity: 0 }],
             { duration: 750, easing: 'ease-in', fill: 'forwards' });
           burst(); if (withSound) Sound.play('fanfare');
-          await sleep(650); finish();
+          await sleep(500);
+          // the $25 coupon comes out of the present
+          $i('.i-note').classList.remove('show');
+          const cp = $i('.i-coupon'); cp.hidden = false;
+          cp.querySelector('.c-in').animate([{ transform: 'scale(.2) rotate(-12deg)', opacity: 0 }, { transform: 'scale(1.06) rotate(2deg)', opacity: 1, offset: .7 }, { transform: 'scale(1) rotate(0)' }],
+            { duration: 650, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'both' });
+          cp.onclick = (e) => { e.stopPropagation(); finish(); };
+          setTimeout(finish, 5500);      // time to read it, then on to the carnival
+
         }
         function burst() {
           const c = $i('.i-burst'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
@@ -518,7 +552,7 @@
           await sleep(600);
           if (opened) return;
           $i('.i-hint').classList.add('show');
-          setTimeout(open, 2800);      // opens by itself if they don't tap
+          setTimeout(open, 3000);      // opens by itself if they don't tap
         }
         $i('.i-music').onclick = (e) => { e.stopPropagation(); begin(true); };
         $i('.i-quiet').onclick = (e) => { e.stopPropagation(); begin(false); };
