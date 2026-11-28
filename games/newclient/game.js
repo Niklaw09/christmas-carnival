@@ -2,10 +2,10 @@
 // A beat-up basketball hoop with a bent rim and a ripped net. Every basket = $1 in
 // High Point Perspective credit (up to $50). Afterwards: send us your business card and
 // we set up your whole profile.
-import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261128142348';
-import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261128142348';
-import { makeDrone } from '../../kit/drone.js?v=20261128142348';
-import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261128142348';
+import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261128142746';
+import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261128142746';
+import { makeDrone } from '../../kit/drone.js?v=20261128142746';
+import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261128142746';
 
 const CAM = { F: 927, H: 2.2, CX: 270, HY: 420 };
 const RIM = { z: 5.0, y: 2.55, r: 0.24 };      // hoop
@@ -17,7 +17,7 @@ const START = { x: 0, y: 1.4, z: 2.0 };
 const G = 9.8, MAX_CREDIT = 50;
 // Credit rolls over between rounds until the $50 cap. The running total lives on the
 // server (tied to the signed-in email); every new client is reviewed before credit is applied.
-import { Cloud, signIn } from '../../kit/cloud.js?v=20261128142348';
+import { Cloud, signIn } from '../../kit/cloud.js?v=20261128142746';
 let bank = 0;                                   // credit already banked on the server
 const room = () => MAX_CREDIT - bank;
 const refreshBank = async () => { if (!Cloud.email) { bank = 0; return; } try { bank = await Cloud.rpc('my_new_client_credit'); } catch {} };

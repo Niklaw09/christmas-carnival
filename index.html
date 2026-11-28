@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261128142348">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261128142746">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -290,27 +290,27 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128142348';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128142348';
-    import { drawLogoSign } from './kit/scenery.js?v=20261128142348';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128142348';
-    import { Music, Sound, Voice } from './kit/audio.js?v=20261128142348';
-    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261128142348';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128142348';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128142746';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128142746';
+    import { drawLogoSign } from './kit/scenery.js?v=20261128142746';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128142746';
+    import { Music, Sound, Voice } from './kit/audio.js?v=20261128142746';
+    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261128142746';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128142746';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261128142348';
-    import ringtoss from './games/ringtoss/game.js?v=20261128142348';
-    import duckpond from './games/duckpond/game.js?v=20261128142348';
-    import whack from './games/whack/game.js?v=20261128142348';
-    import claw from './games/claw/game.js?v=20261128142348';
-    import bowling from './games/bowling/game.js?v=20261128142348';
-    import junk from './games/junk/game.js?v=20261128142348';
-    import chimney from './games/chimney/game.js?v=20261128142348';
-    import balloon from './games/balloon/game.js?v=20261128142348';
-    import fishing from './games/fishing/game.js?v=20261128142348';
-    import race from './games/race/game.js?v=20261128142348';
-    import wheel from './games/wheel/game.js?v=20261128142348';
-    import newclient from './games/newclient/game.js?v=20261128142348';
+    import snowball from './games/snowball/game.js?v=20261128142746';
+    import ringtoss from './games/ringtoss/game.js?v=20261128142746';
+    import duckpond from './games/duckpond/game.js?v=20261128142746';
+    import whack from './games/whack/game.js?v=20261128142746';
+    import claw from './games/claw/game.js?v=20261128142746';
+    import bowling from './games/bowling/game.js?v=20261128142746';
+    import junk from './games/junk/game.js?v=20261128142746';
+    import chimney from './games/chimney/game.js?v=20261128142746';
+    import balloon from './games/balloon/game.js?v=20261128142746';
+    import fishing from './games/fishing/game.js?v=20261128142746';
+    import race from './games/race/game.js?v=20261128142746';
+    import wheel from './games/wheel/game.js?v=20261128142746';
+    import newclient from './games/newclient/game.js?v=20261128142746';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, junk, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -484,20 +484,30 @@
       const UPBEAT = { song: 'jingleBells', tempo: 152, inst: 'pluck', beat: true };   // classic, bouncy, not rushed
       const lights = () => [...doors.querySelectorAll('.door.past')];
       const sheds = [nc, nc2];
+      // entering the carnival switches to "Deck the Halls": each booth lights up on a note of the opening
+      // phrase and rings that note, so the booths play the melody. The 13th note is the shed's burnt-out bulb.
+      const ENTER_SONG = { song: 'deckHalls', tempo: 144, inst: 'pluck', beat: true };
+      function lightOne(d) { d.classList.remove('dark'); d.classList.add('lightup'); setTimeout(() => d.classList.remove('lightup'), 500); }
+      function shedFizzle(at) {
+        [0, 90, 150, 330, 380, 620, 700].forEach((ms, k) => setTimeout(() => sheds.forEach(e => e.classList.toggle('dark', k % 2 === 1)), at * 1000 + ms));
+        setTimeout(() => sheds.forEach(e => { e.classList.remove('dark'); e.classList.add('burnt'); }), at * 1000 + 820);
+        setTimeout(() => Music.setLevel?.(0.28), at * 1000 + 1400);   // then the music settles into the background
+      }
       function lightBooths(withSound) {
-        const info = withSound ? Music.beatInfo?.() : null, beat = info ? info.beat : 0.29, t0 = info ? info.next : 0.15;
-        lights().forEach((d, i) => {
-          const at = t0 + i * beat;
-          if (withSound) Sound.play('boothBell', i, at);
-          setTimeout(() => { d.classList.remove('dark'); d.classList.add('lightup'); setTimeout(() => d.classList.remove('lightup'), 500); }, at * 1000);
-        });
-        // the Reluctant Realtor's shed tries to light up… and the bulb is burnt out
-        const shedAt = t0 + 12.5 * beat;
-        if (withSound) Sound.play('sour', shedAt);
-        [0, 90, 150, 330, 380, 620, 700].forEach((ms, k) => setTimeout(() => sheds.forEach(e => e.classList.toggle('dark', k % 2 === 1)), shedAt * 1000 + ms));
-        setTimeout(() => sheds.forEach(e => { e.classList.remove('dark'); e.classList.add('burnt'); }), shedAt * 1000 + 820);
-        // once everything is lit, settle the music down to a quiet background level
-        setTimeout(() => Music.setLevel?.(0.28), shedAt * 1000 + 1400);
+        const doors = lights();
+        if (withSound && Music.on) {
+          Music.setLevel?.(0.42);
+          Music.onNote = (n, semi, at) => {
+            if (n < doors.length) { if (semi !== null) Sound.play('noteBell', semi, at); setTimeout(() => lightOne(doors[n]), at * 1000); }
+            else if (n === doors.length) { Sound.play('sour', at); shedFizzle(at); }
+            else Music.onNote = null;
+          };
+          if (Music.restart?.(ENTER_SONG)) return;
+          Music.onNote = null;
+        }
+        const beat = 0.29, t0 = 0.15;   // no sound: light them on a steady beat
+        doors.forEach((d, i) => setTimeout(() => lightOne(d), (t0 + i * beat) * 1000));
+        shedFizzle(t0 + 12.5 * beat);
       }
       const intro = document.getElementById('intro');
       // opening logo: the Christmas version (Santa hat + blinking lights), same as in the games

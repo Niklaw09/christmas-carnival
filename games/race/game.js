@@ -2,9 +2,9 @@
 // Throttle lever: slide your finger up in the lever area for more speed, down for less; hold to keep that speed.
 // Too fast in a corner = you skid and lose speed (no spin-outs).
 // Three laps against three computer reindeer. Score = place bonus + time bonus.
-import { world, makeFx } from '../../kit/scenery.js?v=20261128142348';
-import { CENTER, NORMAL } from './track.js?v=20261128142348';
-import { sponsorFor } from '../../kit/sponsors.js?v=20261128142348';
+import { world, makeFx } from '../../kit/scenery.js?v=20261128142746';
+import { CENTER, NORMAL } from './track.js?v=20261128142746';
+import { sponsorFor } from '../../kit/sponsors.js?v=20261128142746';
 
 const LAPS = 3;
 const VMAX = 370, ACCEL = 720, COAST = 560, GRIP = 1050;   // snappy: speeds up and slows down quickly   // stage px/s, px/s², lateral grip (v² · curvature)

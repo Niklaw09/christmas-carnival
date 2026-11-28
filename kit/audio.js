@@ -103,6 +103,7 @@ const fx = {
     for (let i = 0; i < 14; i++) jingle(0.1 + i * 0.16, 0.06 + Math.sin(i / 13 * Math.PI) * 0.08);
   },
   click() { tone(900, { peak: 0.1, dec: 0.04, type: 'triangle' }); },
+  noteBell(semi = 0, t = 0) { bell(523.25 * Math.pow(2, semi / 12), t, 0.24); jingle(t + 0.01, 0.06); },
   // each calendar booth has its own bell note (C major, climbing), played when it lights up or is tapped
   boothBell(i = 0, t = 0) {
     const scale = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
@@ -134,7 +135,7 @@ const fx = {
 // ---------------- soft background music ----------------
 // Original music-box arrangement of "Jingle Bells" (James Lord Pierpont, 1857 —
 // public domain composition), synthesized live so there is no recording to license.
-import { SONGS } from './songs.js?v=20261128142348';
+import { SONGS } from './songs.js?v=20261128142746';
 const C5 = 523.25;
 const N = (semi) => C5 * Math.pow(2, semi / 12);
 let song = SONGS.jingleBells, variant = {};
@@ -173,7 +174,7 @@ function softPad(freqs, t, dur, vol) {
   });
 }
 
-let drumNext = 0, drumIdx = 0, level = 0.55;
+let drumNext = 0, drumIdx = 0, level = 0.55, onNote = null, noteCount = 0;
 function kick(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.25); }
 function hit(t, f, q, peak, dec, type = 'bandpass') { const n = ctx.createBufferSource(); n.buffer = noiseBuffer(ctx, dec + 0.05); const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
@@ -199,6 +200,8 @@ function scheduleMusic() {
     const oct = loopCount % 2 ? -12 : 0; // every other pass an octave lower, gentler
     const wob = variant.wobble ? Math.pow(2, ((Math.random() - 0.5) * 0.7) / 12) : 1; // out-of-tune back-lot piano
     if (semi !== null) voice(N(semi + oct + (song.key || 0)) * wob, nextNoteTime, beats * beat, 0.09);
+    if (onNote) onNote(noteCount, semi === null ? null : semi + oct + (song.key || 0), nextNoteTime - ctx.currentTime, beats * beat);
+    noteCount++;
     // bar boundaries → bass + chord pad
     const bar = Math.floor(barBeat / BAR);
     if (barBeat % BAR === 0) {
@@ -247,6 +250,17 @@ export const Music = {
     nextNoteTime = c.currentTime + 0.1;
     drumNext = nextNoteTime; drumIdx = 0;
     musicTimer = setInterval(scheduleMusic, 60);
+  },
+  // called for every melody note as it's scheduled: (index since restart, semitone, seconds from now, length)
+  set onNote(f) { onNote = f; },
+  // switch songs right now, starting at the top of the new one (no fade), and count notes from zero
+  restart(m) {
+    if (!musicOn) return false;
+    const c = ac(); if (!c) return false;
+    song = null; this.use(m); noteCount = 0;
+    if (!musicTimer) { this.start(); return true; }
+    nextNoteTime = c.currentTime + 0.12; drumNext = nextNoteTime; drumIdx = 0;
+    return true;
   },
   stop() {
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
