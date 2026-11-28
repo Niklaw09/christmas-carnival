@@ -1,7 +1,7 @@
 // SANTA'S GOLDEN WHEEL — the Christmas Eve finale.
 // The wheel spins at a steady speed; TAP to stop it under the pointer and bank that value.
 // Stopping is instant and predictable (no luck), and each new spin runs at a set speed/direction.
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawHiddenCamera } from '../../kit/scenery.js?v=20261128131948';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawHiddenCamera } from '../../kit/scenery.js?v=20261128132357';
 
 const C = { x: 258, y: 497, r: 172 };
 const VALUES = [1, 3, 2, 5, 1, 2, 20, 2, 1, 3, 2, 5, 1, 3, 2, 10];   // 20 = the narrow gold wedge

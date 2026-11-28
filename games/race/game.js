@@ -1,12 +1,12 @@
 // REINDEER RACEWAY: a miniature electric slot-car track (figure eight) seen from above.
 // Hold anywhere (your red trigger) to accelerate, let go to slow down. Too fast in a corner = spin out.
 // Three laps against three computer reindeer. Score = place bonus + time bonus.
-import { world, makeFx } from '../../kit/scenery.js?v=20261128131948';
-import { CENTER, NORMAL } from './track.js?v=20261128131948';
-import { sponsorFor } from '../../kit/sponsors.js?v=20261128131948';
+import { world, makeFx } from '../../kit/scenery.js?v=20261128132357';
+import { CENTER, NORMAL } from './track.js?v=20261128132357';
+import { sponsorFor } from '../../kit/sponsors.js?v=20261128132357';
 
 const LAPS = 3;
-const VMAX = 370, ACCEL = 420, COAST = 300, GRIP = 1050;   // stage px/s, px/s², lateral grip (v² · curvature)
+const VMAX = 370, ACCEL = 720, COAST = 560, GRIP = 1050;   // snappy: speeds up and slows down quickly   // stage px/s, px/s², lateral grip (v² · curvature)
 const KART_H = 62;
 const LANES = [
   { key: 'red', off: -8, player: true },
@@ -93,8 +93,9 @@ function create({ view, assets, sound }) {
         if (k.v < target) k.v = Math.min(target, k.v + ACCEL * dt);
         else k.v = Math.max(target, k.v - (k.player ? COAST : COAST * 1.4) * dt);
         // too fast for this corner?
-        const limit = here.vsafe * 1.07;
-        k.wob = Math.max(0, (k.v - here.vsafe * 0.9) / (here.vsafe * 0.17));
+        const limit = here.vsafe * 1.28;             // only a really hot corner spins you out
+        k.wob = Math.max(0, (k.v - here.vsafe * 0.95) / (here.vsafe * 0.33));
+        if (k.player && k.v > here.vsafe * 1.05 && k.v <= limit) { k.v -= (k.v - here.vsafe) * 2.2 * dt; if (Math.random() < dt * 6) fx.puff(here.x, here.y + 12, 3, '#ffffff', 0.4); }   // skidding scrubs speed
         if (k.v > limit && k.player) {
           k.spin = 0.9; k.v *= 0.35; spins++; sound.play('thud'); sound.play('swish');
           fx.text('SPUN OUT!', here.x, here.y - 40, { size: 26, color: '#ffe08a', life: 1.1 }); fx.puff(here.x, here.y, 14, '#ffffff', 0.7);
@@ -164,6 +165,22 @@ function create({ view, assets, sound }) {
     });
   }
   function triggers(ctx, state) {
+    // speed gauge over the red trigger: green = safe, yellow = careful, red = you'll skid in the coming turn
+    const me = karts[0];
+    if (me && (state === 'play' || state === 'countdown')) {
+      const ahead = safeAhead(me.lane, me.s, (me.v * me.v) / (2 * COAST) + 40), ratio = me.v / Math.max(60, ahead);
+      const col = ratio < 0.9 ? '#3fe07a' : ratio < 1.05 ? '#ffd45c' : '#ff4d4d', x = Math.max(TRIGGERS[0], visX()[0] + 58), y = 836;
+      const bw = 96, bx = x - bw / 2, by = 782, f = Math.min(1, me.v / VMAX);
+      ctx.save(); ctx.fillStyle = 'rgba(20,10,5,.85)'; ctx.beginPath(); ctx.roundRect(bx - 3, by - 3, bw + 6, 18, 9); ctx.fill();
+      ctx.strokeStyle = '#f6c453'; ctx.lineWidth = 2; ctx.stroke();
+      if (f > 0.02) { ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.beginPath(); ctx.roundRect(bx, by, bw * f, 12, 6); ctx.fill(); }
+      ctx.restore();
+      text(ctx, ratio < 0.9 ? 'SPEED' : ratio < 1.05 ? 'CAREFUL' : 'TOO FAST!', x, by - 12, { size: 12, font: 'system-ui, sans-serif', color: col, glow: 'rgba(0,0,0,.9)' });
+      if (ratio > 1.05 && holding && state === 'play' && me.spin <= 0) {
+        const p = at(me.lane, me.s), a = 0.65 + 0.35 * Math.sin(t * 18);
+        ctx.save(); ctx.globalAlpha = a; text(ctx, 'EASE OFF!', p.x, p.y - 58, { size: 20, font: 'system-ui, sans-serif', color: '#fff', glow: '#ff3b4e' }); ctx.restore();
+      }
+    }
     const pressed = holding && (state === 'play' || state === 'overtime');
     TRIGGERS.forEach((x, i) => {
       const k = karts[i], on = k.player ? pressed : k.v > 40 && k.done === null && state === 'play';

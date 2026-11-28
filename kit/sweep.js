@@ -1,8 +1,8 @@
 // The chimney sweep: walks in, scrubs the chimney, gives a thumbs-up and walks off, all in about 4 seconds,
 // before every round of Chimney Challenge. Says one of his lines (no repeats until all are used).
-import { Voice } from './audio.js?v=20261128131948';
-import { drawBubble } from './scenery.js?v=20261128131948';
-import { sponsorFor } from './sponsors.js?v=20261128131948';
+import { Voice } from './audio.js?v=20261128132357';
+import { drawBubble } from './scenery.js?v=20261128132357';
+import { sponsorFor } from './sponsors.js?v=20261128132357';
 
 const LINES = ['Let me get that real quick!', 'Can’t send Santa down THAT!', 'Just a little Christmas cleanup!', 'Hang on! Professional coming through!', 'Santa’s gonna thank me later!',
   'Good grief, when was this last cleaned?', 'A little soot never hurt anybody!', 'One quick sweep and you’re good!', 'There we go! Santa approved!'];
@@ -14,6 +14,7 @@ const base = new URL('../games/chimney/art/sweep/', import.meta.url).href;
 const imgs = {}; for (const k in F) { const i = new Image(); i.src = `${base}s${k}.png`; imgs[k] = i; }
 const clip = (i) => new URL(`./voice/sweep_${i + 1}.mp3`, import.meta.url).href;
 let bag = [];
+const SKIP = [6];   // lines taken out of rotation ('A little soot never hurt anybody!')
 
 // rimX, rimY: left edge / top of the game's chimney rim (stage px); s: sprite scale
 export function makeSweep({ rimX = 150, rimY = 500, s = 0.7 } = {}) {
@@ -21,7 +22,7 @@ export function makeSweep({ rimX = 150, rimY = 500, s = 0.7 } = {}) {
   const feetY = rimY + (F[2].feet - F[2].rim[1]) * s;
   const standX = rimX - (F[2].rim[0] - 120) * s;              // where his feet stand while working
   return {
-    start() { t = 0; said = false; if (!bag.length) bag = [...LINES.keys()].sort(() => Math.random() - 0.5); line = bag.pop(); Voice.preload([clip(line)]); },
+    start() { t = 0; said = false; if (!bag.length) bag = [...LINES.keys()].filter(i => !SKIP.includes(i)).sort(() => Math.random() - 0.5); line = bag.pop(); Voice.preload([clip(line)]); },
     update(dt) {
       t += dt;
       if (!said && t > 0.55) { said = true; Voice.say(clip(line), true); }
