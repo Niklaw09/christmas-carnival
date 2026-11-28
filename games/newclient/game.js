@@ -73,7 +73,7 @@ export default {
 function create({ view, assets, sound }) {
   const W = view.W; const fx = makeFx();
   let t = 0, balls, held, drag, nextIn, score, thrown, threw = false, flicker = [];
-  const blocker = makeBlocker(assets, sound, fx, { who: ['fil', 'seller', 'inspector', 'lender', 'agent', 'cash', 'looking'], at: 4.0, x: 270, y: 760, h: 260, from: 'right', stay: 2.4 });
+  const blocker = makeBlocker(assets, sound, fx, { who: ['realtor', 'fil', 'realtor', 'seller', 'realtor', 'inspector', 'realtor', 'lender', 'agent', 'realtor', 'cash', 'looking'], at: 4.0, x: 270, y: 760, h: 260, from: 'right', stay: 2.4 });
   // the Grumpy Old Salesman is posted up by the stand, heckling the whole time
   const heckler = makeHeckler(assets, { key: 'photog', x: 478, y: 612, h: 175, every: 5, flip: true });
   const santa = makeSantaBanner({ y: 135, every: 6.5, first: 1.5 });   // Santa tows High Point's services across the sky

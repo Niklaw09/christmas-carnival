@@ -48,7 +48,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
     loadAssets(gameDef.assets || {}, gameDef.base || opts.base || ''),
     loadAssets({ logo: 'art/logo.webp', hat: 'art/hat.webp',
       h_shed: 'art/humor/overpriced_shed.webp', h_camera: 'art/humor/hpp_camera.webp', h_drone: 'art/humor/stuck_drone.webp',
-      h_inspector: 'art/humor/lost_inspector.webp', h_agent: 'art/humor/desperate_agent.webp', h_photog: 'art/humor/lowpoint_photographer.webp', h_sales: 'art/humor/grumpy_salesman.webp',
+      h_inspector: 'art/humor/lost_inspector.webp', h_agent: 'art/humor/desperate_agent.webp', h_photog: 'art/humor/lowpoint_photographer.webp', h_sales: 'art/humor/grumpy_salesman.webp', h_realtor: 'art/humor/santa_agent.webp',
       h_seller: 'art/humor/overconfident_seller.webp', b_fil: '../games/duckpond/art/d_fil.webp', b_lender: '../games/duckpond/art/d_lender.webp', b_cash: '../games/duckpond/art/d_cash.webp', b_looking: '../games/duckpond/art/d_looking.webp', h_lowpoint: 'art/humor/lowpoint_logo.webp',
       pin_agent: 'art/humor/pin_agent.webp', pin_lender: 'art/humor/pin_lender.webp', pin_inspector: 'art/humor/pin_inspector.webp', pin_cash: 'art/humor/pin_cash.webp' }, kitBase),
   ]);
