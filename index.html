@@ -118,7 +118,7 @@
     .gb { position: relative; }
     .artboard { position: relative; width: 100%; aspect-ratio: 1199 / 1312; container-type: inline-size; }
     .artboard img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; }
-    .artboard .bt { position: absolute; display: grid; place-items: center; text-align: center; font: 400 clamp(12px, 8.4cqw, 30px)/1 Rye, Georgia, serif; color: #8b1a1a; text-shadow: 0 1px 0 rgba(255,240,210,.8); padding: 0 4%; }
+    .artboard .bt { position: absolute; display: grid; place-items: center; text-align: center; overflow: hidden; text-wrap: balance; font: 400 7.4cqw/1.02 Rye, Georgia, serif; color: #8b1a1a; text-shadow: 0 1px 0 rgba(255,240,210,.8); padding: 0 4%; }
     .artboard .br { position: absolute; transform: translateY(-50%); display: flex; justify-content: space-between; align-items: center; gap: 4%;
       font: 800 clamp(9px, 4.3cqw, 18px)/1 Nunito, sans-serif; color: #fff6e3; text-shadow: 0 1px 2px rgba(0,0,0,.85); letter-spacing: .02em; }
     .artboard .br span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -313,6 +313,16 @@
           (title && B.head ? `<span class="bt" style="left:${B.head[0]}%;top:${B.head[1]}%;width:${B.head[2] - B.head[0]}%;height:${B.head[3] - B.head[1]}%">${esc(title)}</span>` : '') +
           B.rows.map((y, i) => { const r = rows[i]; return r ? `<span class="br${r.guest ? ' guest' : ''}" style="left:${B.x0}%;width:${B.x1 - B.x0}%;top:${y}%"><span>${esc(r.name)}${r.guest ? ' <i>GUEST</i>' : ''}</span><b>${esc(fmt(r.score))}</b></span>` : ''; }).join('') + `</div>`;
       }
+      // shrink each sign's game name until it fits its plank (one or two lines)
+      async function fitTitles(root) {
+        try { await document.fonts.ready; } catch {}
+        root.querySelectorAll('.artboard .bt').forEach(el => {
+          for (let sz = 7.4; sz >= 3; sz -= 0.2) {
+            el.style.fontSize = sz.toFixed(1) + 'cqw';
+            if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) break;
+          }
+        });
+      }
       async function renderBoards() {
         const tables = await Promise.all(GAMES.map(g => Leaderboard.top(g.id)));
         const pts = new Map();
@@ -320,6 +330,7 @@
         const overall = [...pts].map(([name, score]) => ({ id: 'o-' + name, name, score })).sort((a, b) => b.score - a.score).slice(0, 5);
         overallEl.innerHTML = artBoard('champions', null, overall, v => v + ' pts');
         boardsEl.innerHTML = GAMES.map((g, i) => `<div class="gb">${artBoard(['booth_a', 'booth_b', 'booth_c'][i % 3], g.title, tables[i], v => v)}<button class="play" data-id="${g.id}" aria-label="Play ${g.title}"></button></div>`).join('');
+        fitTitles(boardsEl);
         boardsEl.querySelectorAll('.play').forEach(b => b.onclick = () => { Sound.unlock(); Sound.play('click'); openGame(b.dataset.id); });
       }
       const step = (d) => boardsEl.scrollBy({ left: d * (boardsEl.firstElementChild?.offsetWidth + 14 || 300), behavior: 'smooth' });
