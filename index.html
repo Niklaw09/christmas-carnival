@@ -52,6 +52,57 @@
     @keyframes titleglow { 0%,100% { transform: scale(1); filter: brightness(1.1) saturate(1.2) drop-shadow(0 0 8px rgba(255,200,90,.7)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); }
       50% { transform: scale(1.025); filter: brightness(1.22) saturate(1.25) drop-shadow(0 0 18px rgba(255,215,110,1)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); } }
     @media (prefers-reduced-motion: reduce) { .poster .titlesign { animation: none; } }
+    /* ---------- opening: music prompt → drone delivers a present → unwrap → booths light up ---------- */
+    #intro { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; color: #fff4d6; font-family: Nunito, sans-serif;
+      background: radial-gradient(ellipse at 50% 30%, #2a2f7a 0%, #141640 55%, #0b0c26 100%); transition: opacity .7s ease; }
+    #intro[hidden] { display: none; }
+    #intro.fade { opacity: 0; pointer-events: none; }
+    #intro .i-stars { position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 20%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 40% 70%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 85% 60%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 10% 85%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 55% 45%, #fff 50%, transparent 51%);
+      background-size: 230px 230px; opacity: .7; animation: twinkle 3s ease-in-out infinite alternate; }
+    @keyframes twinkle { to { opacity: .35; } }
+    #intro .i-start { position: relative; text-align: center; padding: 24px; display: grid; gap: 14px; justify-items: center; animation: popin .6s cubic-bezier(.3,1.5,.5,1) both; }
+    @keyframes popin { from { transform: scale(.6); opacity: 0; } }
+    #intro .i-logo { width: min(62vw, 300px); filter: drop-shadow(0 4px 12px rgba(0,0,0,.5)); }
+    #intro h1 { margin: 0; font: 400 clamp(28px, 8vw, 44px)/1.05 Rye, Georgia, serif; color: #f6c453; text-shadow: 0 3px 0 #8c0b20, 0 0 22px rgba(246,196,83,.45); }
+    #intro .i-music { margin-top: 10px; font: 800 20px/1 Nunito, sans-serif; color: #fff4d6; background: linear-gradient(#d2203a, #93091f); border: 3px solid #f6c453; border-radius: 40px; padding: 16px 28px; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,.45); animation: ipulse 1.6s ease-in-out infinite; }
+    @keyframes ipulse { 50% { transform: scale(1.05); box-shadow: 0 8px 30px rgba(246,196,83,.45); } }
+    #intro .i-quiet, #intro .i-skip { background: none; border: 0; color: #fff4d6; opacity: .75; font: 700 14px Nunito, sans-serif; text-decoration: underline; cursor: pointer; }
+    #intro .i-skip { position: absolute; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); display: none; }
+    #intro.run .i-skip { display: block; }
+    #intro .i-carrier { position: absolute; left: 50%; top: 16%; width: min(46vw, 220px); margin-left: calc(min(46vw, 220px) / -2); display: none; }
+    #intro.run .i-carrier { display: block; }
+    #intro .i-drone { width: 100%; display: block; animation: ihover .5s ease-in-out infinite alternate; }
+    @keyframes ihover { to { translate: 0 4px; } }
+    #intro .i-drone .rot ellipse { animation: ispin .08s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes ispin { 50% { transform: scaleX(.25); } }
+    #intro .i-drone .blink { animation: iblink .5s steps(2) infinite; } #intro .i-drone .blink.g { animation-delay: .25s; }
+    @keyframes iblink { 50% { opacity: .15; } }
+    #intro .i-rope { width: 2px; height: 36px; margin: -4px auto 0; background: #fff4d6; opacity: .85; }
+    #intro .i-gift { position: relative; width: 62%; margin: 0 auto; aspect-ratio: 1 / .9; cursor: pointer; }
+    #intro .i-box { position: absolute; left: 4%; right: 4%; top: 26%; bottom: 0; background: linear-gradient(90deg, #237a33, #2f9a42 50%, #237a33); border-radius: 6px; box-shadow: inset 0 -10px 0 rgba(0,0,0,.15), 0 10px 20px rgba(0,0,0,.4); }
+    #intro .i-box i { position: absolute; left: 44%; width: 12%; top: 0; bottom: 0; background: linear-gradient(90deg, #e9b23a, #f6d06b, #e9b23a); }
+    #intro .i-lid { position: absolute; left: 0; right: 0; top: 14%; height: 18%; background: linear-gradient(#36a84a, #2a8a3b); border-radius: 6px; z-index: 2; box-shadow: 0 4px 8px rgba(0,0,0,.3); }
+    #intro .i-lid i { position: absolute; left: 44%; width: 12%; top: 0; bottom: 0; background: #f6c453; }
+    #intro .i-lid b { position: absolute; left: 50%; bottom: 86%; width: 70%; height: 90%; margin-left: -35%;
+      background: radial-gradient(ellipse at 25% 60%, #f6c453 38%, transparent 40%), radial-gradient(ellipse at 75% 60%, #f6c453 38%, transparent 40%); }
+    #intro .i-tag { position: absolute; left: 58%; top: 46%; width: 92%; rotate: 8deg; background: #fff8ea; color: #4a2410; border: 2px solid #b8862f; border-radius: 6px 14px 14px 6px;
+      padding: 5px 8px; font: 800 11px/1.25 Nunito, sans-serif; box-shadow: 0 4px 10px rgba(0,0,0,.35); z-index: 3; transform-origin: 0 50%; }
+    #intro .i-tag small { display: block; font-weight: 700; font-size: 10px; color: #b3121f; }
+    #intro .i-note, #intro .i-hint { position: absolute; left: 0; right: 0; text-align: center; margin: 0; padding: 0 20px; opacity: 0; transition: opacity .6s ease; }
+    #intro .i-note { bottom: 20%; font: 400 clamp(17px, 4.8vw, 24px)/1.3 Rye, Georgia, serif; color: #f6c453; text-shadow: 0 2px 0 #5a0a14; }
+    #intro .i-hint { bottom: 12%; font: 800 15px Nunito, sans-serif; }
+    #intro .i-hint.show { animation: ipulsetext 1.2s ease-in-out infinite; }
+    @keyframes ipulsetext { 50% { transform: scale(1.06); } }
+    #intro .show { opacity: 1; }
+    #intro .i-burst { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    /* booths light up one by one after the reveal; the shed's bulb is burnt out */
+    .door .nowopen { transition: filter .12s ease; }
+    .door.dark .nowopen { filter: brightness(.35) saturate(.5); }
+    .door.lightup { animation: lightup .45s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes lightup { 0% { transform: scale(.94); filter: brightness(2.2) drop-shadow(0 0 18px #ffd66e); } 100% { transform: none; filter: none; } }
+    .door.burnt img:first-child { animation: burnt 7s steps(1) infinite; }
+    @keyframes burnt { 0%, 60%, 64%, 66%, 100% { filter: none; } 61%, 65% { filter: brightness(.45) saturate(.6); } }
     .poster .fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .poster .flyby { position: absolute; z-index: 9; cursor: pointer; border-radius: 8px; -webkit-tap-highlight-color: transparent; }
     .poster .doors { position: absolute; inset: 0; z-index: 3; }
@@ -154,6 +205,36 @@
   </style>
 </head>
 <body>
+  <div id="intro" hidden aria-live="polite">
+    <div class="i-stars"></div>
+    <div class="i-start">
+      <img class="i-logo" src="kit/art/logo.webp" alt="High Point Perspective">
+      <h1>12 Days of<br>Christmas Carnival</h1>
+      <button class="i-music">🎵 Turn on the music</button>
+      <button class="i-quiet">Continue without sound</button>
+    </div>
+    <div class="i-carrier">
+      <svg class="i-drone" viewBox="0 0 200 80" aria-hidden="true">
+        <g class="rot l"><ellipse cx="38" cy="14" rx="34" ry="6" fill="rgba(220,230,255,.6)"/></g>
+        <g class="rot r"><ellipse cx="162" cy="14" rx="34" ry="6" fill="rgba(220,230,255,.6)"/></g>
+        <path d="M38 22 L80 36 M162 22 L120 36" stroke="#2b2b33" stroke-width="7" stroke-linecap="round"/>
+        <rect x="34" y="14" width="8" height="10" fill="#2b2b33"/><rect x="158" y="14" width="8" height="10" fill="#2b2b33"/>
+        <rect x="64" y="28" width="72" height="28" rx="11" fill="#eef1f6"/>
+        <circle cx="100" cy="42" r="8" fill="#1e6fd9"/><circle class="blink" cx="72" cy="42" r="3" fill="#ff4040"/><circle class="blink g" cx="128" cy="42" r="3" fill="#40ff70"/>
+        <text x="100" y="72" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="12" fill="#fff4d6">HIGH POINT</text>
+      </svg>
+      <div class="i-rope"></div>
+      <div class="i-gift">
+        <div class="i-lid"><i></i><b></b></div>
+        <div class="i-box"><i></i></div>
+        <div class="i-tag"><small>To: You</small>Thank you for a wonderful year.<small>From: High Point Perspective</small></div>
+      </div>
+    </div>
+    <p class="i-note">Thank you for trusting us with your listings this year.<br>This one’s for you. 🎄</p>
+    <p class="i-hint">Tap the present to open it</p>
+    <canvas class="i-burst"></canvas>
+    <button class="i-skip">Skip</button>
+  </div>
   <div id="game" hidden></div>
   <div id="cal" hidden>
     <div class="scene">
@@ -266,15 +347,15 @@
         lb.setAttribute('aria-label', 'See the leaderboards');
         lb.onclick = () => { tapFx(lb); setTimeout(() => calEl.querySelector('.hall').scrollIntoView({ behavior: 'smooth' }), 250); };
         doors.appendChild(lb); }
-      const tapFx = (el) => { el.classList.remove('tapped'); void el.offsetWidth; el.classList.add('tapped'); Sound.unlock(); Sound.play('click'); };
-      const go = (el, id) => { tapFx(el); setTimeout(() => openGame(id), 380); };
+      const tapFx = (el, sfx = ['click']) => { el.classList.remove('tapped'); void el.offsetWidth; el.classList.add('tapped'); Sound.unlock(); Sound.play(...sfx); };
+      const go = (el, id, sfx) => { tapFx(el, sfx); setTimeout(() => openGame(id), 380); };
       GAMES.forEach((g, i) => {
         const a = document.createElement('button');
         a.className = 'door past'; place(a, BOOTHS[i]);
         a.setAttribute('aria-label', `Play ${g.title}`);
         // second copy of the art, clipped to the green "Opens on" sign, stays lit while the booth is dark
         a.innerHTML = `<img src="kit/art/cal/booth${i}.webp" alt=""><span class="nowopen">Now<br>Open!</span>`;   // covers the painted "Opens on Dec __" sign
-        a.onclick = () => go(a, g.id);
+        a.onclick = () => go(a, g.id, ['boothBell', i]);   // each booth rings its own bell note
         doors.appendChild(a);
       });
       // today's featured game: glowing booth + banner (contest), or a practice/closed notice
@@ -304,7 +385,7 @@
           <span class="post"></span><span class="arm"></span>
           <span class="panel"><b>DAYS ON<br>MARKET</b><i class="domnum">000</i></span></span>`;
       nc.setAttribute('aria-label', 'Play The Reluctant Realtor');
-      nc.onclick = () => go(nc, NEW_CLIENT.id);
+      nc.onclick = () => go(nc, NEW_CLIENT.id, ['sour']);   // the shed is always a little out of tune
       doors.appendChild(nc);
       // the listing that never sells: Days on Market climbs forever (same number for everyone)
       // the digits never stop spinning — nobody wants to know the real number
@@ -314,7 +395,7 @@
       nc2.className = 'door sign'; place(nc2, SIGN2);
       nc2.innerHTML = `<img src="kit/art/cal/newclients.webp" alt="">`;
       nc2.setAttribute('aria-label', 'For new clients: The Reluctant Realtor');
-      nc2.onclick = () => go(nc2, NEW_CLIENT.id);
+      nc2.onclick = () => go(nc2, NEW_CLIENT.id, ['sour']);
       doors.appendChild(nc2);
       // extend the scene above/below the art in its own colours
       const sc = calEl.querySelector('.scene');
@@ -373,6 +454,90 @@
       const startId = location.hash.slice(1);
       var openedDirect = !!MODS[startId];
       if (MODS[startId]) openGame(startId); else showCalendar(true);
+      // ---- opening sequence: music prompt → drone delivers a present → unwrap → booths light up on the beat ----
+      const UPBEAT = { song: 'jingleBells', tempo: 208, inst: 'pluck', beat: true };
+      const lights = () => [...doors.querySelectorAll('.door.past')];
+      const sheds = [nc, nc2];
+      function lightBooths(withSound) {
+        const info = withSound ? Music.beatInfo() : null, beat = info ? info.beat : 0.29, t0 = info ? info.next : 0.15;
+        lights().forEach((d, i) => {
+          const at = t0 + i * beat;
+          if (withSound) Sound.play('boothBell', i, at);
+          setTimeout(() => { d.classList.remove('dark'); d.classList.add('lightup'); setTimeout(() => d.classList.remove('lightup'), 500); }, at * 1000);
+        });
+        // the Reluctant Realtor's shed tries to light up… and the bulb is burnt out
+        const shedAt = t0 + 12.5 * beat;
+        if (withSound) Sound.play('sour', shedAt);
+        [0, 90, 150, 330, 380, 620, 700].forEach((ms, k) => setTimeout(() => sheds.forEach(e => e.classList.toggle('dark', k % 2 === 1)), shedAt * 1000 + ms));
+        setTimeout(() => sheds.forEach(e => { e.classList.remove('dark'); e.classList.add('burnt'); }), shedAt * 1000 + 820);
+      }
+      const intro = document.getElementById('intro');
+      let introSeen = false; try { introSeen = sessionStorage.getItem('carnival.intro') === '1'; } catch {}
+      if (!MODS[startId] && !introSeen) {
+        try { sessionStorage.setItem('carnival.intro', '1'); } catch {}
+        [...lights(), ...sheds].forEach(d => d.classList.add('dark'));
+        intro.hidden = false;
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const $i = (q) => intro.querySelector(q), sleep = (ms) => new Promise(r => setTimeout(r, ms));
+        let withSound = false, opened = false, finished = false;
+        const finish = () => {
+          if (finished) return; finished = true;
+          intro.classList.add('fade'); setTimeout(() => { intro.hidden = true; }, 750);
+          setTimeout(() => lightBooths(withSound), 450);
+        };
+        $i('.i-skip').onclick = (e) => { e.stopPropagation(); finish(); };
+        async function open() {
+          if (opened) return; opened = true;
+          const gift = $i('.i-gift'), lid = $i('.i-lid'), box = $i('.i-box'), tag = $i('.i-tag');
+          $i('.i-hint').classList.remove('show');
+          if (withSound) Sound.play('go');
+          gift.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], { duration: 300 });
+          await sleep(280);
+          lid.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(-40px,-55vh) rotate(-80deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
+          tag.animate([{ transform: 'none' }, { transform: 'translate(30vw, 50vh) rotate(90deg)', opacity: 0 }], { duration: 1000, easing: 'ease-in', fill: 'forwards' });
+          box.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25, .7)', opacity: .9 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 700, easing: 'ease-in', fill: 'forwards' });
+          burst(); if (withSound) Sound.play('fanfare');
+          await sleep(650); finish();
+        }
+        function burst() {
+          const c = $i('.i-burst'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+          const r = $i('.i-gift').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          const cols = ['#f6c453', '#c8102e', '#2f9a42', '#ffffff', '#9fdcff'];
+          const ps = Array.from({ length: 140 }, () => { const a = Math.random() * Math.PI * 2, v = 250 + Math.random() * 650; return { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 300, r: 3 + Math.random() * 5, c: cols[Math.floor(Math.random() * cols.length)], rot: Math.random() * 6 }; });
+          let last = performance.now(); const t0 = last;
+          const step = (now) => { const dt = (now - last) / 1000; last = now; x.clearRect(0, 0, c.width, c.height);
+            for (const p of ps) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 8; x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.fillStyle = p.c; x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); }
+            if (now - t0 < 1400) requestAnimationFrame(step); };
+          requestAnimationFrame(step);
+        }
+        async function begin(sound) {
+          withSound = sound; heard = true;
+          if (sound) { Sound.unlock(); Music.use(UPBEAT); if (!Music.on) Music.setOn(true); else Music.start(); }
+          else setTimeout(() => { Music.stop(); sync(); }, 30);   // the first tap would otherwise start the music
+          sync();
+          $i('.i-start').remove(); intro.classList.add('run');
+          if (reduce) return finish();
+          const carrier = $i('.i-carrier'), drone = $i('.i-drone'), gift = $i('.i-gift'), rope = $i('.i-rope');
+          if (sound) Sound.play('drone', 3.4);
+          gift.onclick = (e) => { e.stopPropagation(); open(); };
+          // fly in from the top right with the present hanging below
+          await carrier.animate([{ transform: 'translate(70vw, -60vh) rotate(-8deg)' }, { transform: 'translate(0, 0) rotate(3deg)', offset: .85 }, { transform: 'translate(0, 0) rotate(0)' }],
+            { duration: 1500, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }).finished;
+          // lower it gently, let go, and buzz away
+          await carrier.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(0, 16vh)' }], { duration: 700, easing: 'ease-in-out', fill: 'both' }).finished;
+          rope.style.visibility = 'hidden';
+          gift.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(10px)' }, { transform: 'translateY(0)' }], { duration: 300 });
+          drone.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-80vw, -70vh) rotate(-14deg)' }], { duration: 1100, easing: 'ease-in', fill: 'forwards' });
+          $i('.i-note').classList.add('show');
+          await sleep(600);
+          if (opened) return;
+          $i('.i-hint').classList.add('show');
+          setTimeout(open, 2800);      // opens by itself if they don't tap
+        }
+        $i('.i-music').onclick = (e) => { e.stopPropagation(); begin(true); };
+        $i('.i-quiet').onclick = (e) => { e.stopPropagation(); begin(false); };
+      }
+
     }
   </script>
 </body>

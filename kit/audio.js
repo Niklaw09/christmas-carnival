@@ -94,6 +94,17 @@ const fx = {
     for (let i = 0; i < 14; i++) jingle(0.1 + i * 0.16, 0.06 + Math.sin(i / 13 * Math.PI) * 0.08);
   },
   click() { tone(900, { peak: 0.1, dec: 0.04, type: 'triangle' }); },
+  // each calendar booth has its own bell note (C major, climbing), played when it lights up or is tapped
+  boothBell(i = 0, t = 0) {
+    const scale = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
+    bell(523.25 * Math.pow(2, scale[i % scale.length] / 12), t, 0.2); jingle(t + 0.01, 0.05);
+  },
+  // the Reluctant Realtor's shed: a sour, out-of-tune note and a fizzling bulb
+  sour(t = 0) {
+    tone(311, { t, type: 'triangle', peak: 0.2, dec: 0.7, slide: 0.72 });
+    tone(437, { t: t + 0.02, type: 'triangle', peak: 0.14, dec: 0.6, slide: 0.7 });
+    for (let i = 0; i < 6; i++) noise({ t: t + 0.05 + i * 0.07 + Math.random() * 0.04, peak: 0.07, dec: 0.03, type: 'highpass', f: 3500, q: 0.5 });
+  },
   // a small camera drone buzzing past: detuned saws + rotor wash, fades in, peaks, fades out (with a little doppler)
   drone(dur = 3) {
     const c = ac(); if (!c) return;
@@ -153,7 +164,25 @@ function softPad(freqs, t, dur, vol) {
   });
 }
 
+let drumNext = 0, drumIdx = 0;
+function kick(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.25); }
+function hit(t, f, q, peak, dec, type = 'bandpass') { const n = ctx.createBufferSource(); n.buffer = noiseBuffer(ctx, dec + 0.05); const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); n.connect(fl); fl.connect(g); g.connect(musicBus); n.start(t); n.stop(t + dec + 0.05); }
+// an upbeat backbeat (kick on 1 & 3, clap-snare on 2 & 4, hats on the eighths) for variant.beat
+function scheduleDrums() {
+  const b = 60 / (variant.tempo || song.tempo);
+  if (drumNext < ctx.currentTime - 0.05) { drumNext = ctx.currentTime + 0.05; drumIdx = 0; }
+  while (drumNext < ctx.currentTime + 0.25) {
+    const e = drumIdx % 8;
+    hit(drumNext, 8000, 0.7, e % 2 ? 0.025 : 0.04, 0.04, 'highpass');
+    if (e === 0 || e === 4) kick(drumNext);
+    if (e === 2 || e === 6) { hit(drumNext, 1800, 0.9, 0.12, 0.14); hit(drumNext + 0.012, 1200, 1.2, 0.06, 0.1); }
+    drumNext += b / 2; drumIdx++;
+  }
+}
 function scheduleMusic() {
+  if (variant.beat) scheduleDrums();
   while (nextNoteTime < ctx.currentTime + 0.25) {
     const MELODY = song.melody, BASS = song.bass, CHORDS = song.chords, BAR = song.bar || 4;
     const beat = 60 / (variant.tempo || song.tempo);
@@ -184,6 +213,14 @@ export const Music = {
   get on() { return musicOn; },
   get title() { return song.title; },
   get playing() { return !!musicTimer; },
+  // for syncing visuals to the beat: seconds per beat and seconds until the next beat (null if no beat is playing)
+  beatInfo() {
+    if (!musicTimer || !variant.beat || !ctx || ctx.state !== 'running') return null;
+    const b = 60 / (variant.tempo || song.tempo); let next = drumNext - ctx.currentTime;
+    if (drumIdx % 2) next += b / 2;        // land on a whole beat, not an off-beat hat
+    while (next < 0.05) next += b;
+    return { beat: b, next, now: ctx.currentTime };
+  },
   // each game passes its own song (see kit/songs.js)
   use(m) {
     const v = typeof m === 'string' ? { song: m } : (m || {});
@@ -199,6 +236,7 @@ export const Music = {
     musicBus.gain.setValueAtTime(0.0001, c.currentTime);
     musicBus.gain.exponentialRampToValueAtTime(0.55, c.currentTime + 1.5);
     nextNoteTime = c.currentTime + 0.1;
+    drumNext = nextNoteTime; drumIdx = 0;
     musicTimer = setInterval(scheduleMusic, 60);
   },
   stop() {
