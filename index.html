@@ -80,7 +80,7 @@
     .scene .poster { container-type: inline-size; }
     .howto { position: absolute; z-index: 6; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: .35em; padding: 2.2cqw 3cqw; text-align: center;
       background: linear-gradient(#fff8ea, #f3e4c4); border: .7cqw solid #b8862f; border-radius: 2.4cqw; color: #4a2410;
-      box-shadow: 0 1.2cqw 3cqw rgba(30,10,60,.45), inset 0 0 0 .4cqw #fff3d6; font: 700 2.25cqw/1.22 Nunito, sans-serif; }
+      box-shadow: 0 1.2cqw 3cqw rgba(30,10,60,.45), inset 0 0 0 .4cqw #fff3d6; font: 700 2.15cqw/1.2 Nunito, sans-serif; }
     .howto::before { content: ''; position: absolute; left: -1.2cqw; right: -1.2cqw; top: -1.6cqw; height: 3cqw; border-radius: 3cqw;
       background: radial-gradient(ellipse at 50% 100%, #fff 55%, #e9efff 75%, transparent 76%); filter: drop-shadow(0 .3cqw .3cqw rgba(60,60,120,.25)); }
     .howto h3 { margin: 0 0 .1em; font: 400 4.2cqw/1 Rye, Georgia, serif; color: #b3121f; text-shadow: 0 .2cqw 0 #f6c453; }
@@ -294,9 +294,9 @@
         }
       });
       const nc = document.createElement('button');
-      nc.className = 'door sign'; place(nc, { x: 2, y: 1246, w: SIGN.w / 2, h: SIGN.h / 2 });   // half size, tucked in the bottom-left corner
+      nc.className = 'door sign'; place(nc, { x: 64, y: 1262, w: SIGN.w * 0.42, h: SIGN.h * 0.42 });   // half size, tucked in the bottom-left corner
       // where the shed used to stand: how it works + thank you
-      { const how = document.createElement('div'); how.className = 'howto'; place(how, { x: 280, y: 1112, w: 486, h: 284 });
+      { const how = document.createElement('div'); how.className = 'howto'; place(how, { x: 300, y: 1112, w: 466, h: 284 });
         how.innerHTML = `<h3>Thank You! \u{1F384}</h3>
           <p>Tap any booth to play. Every game takes 10 seconds.</p>
           <p><b>Dec 13–24:</b> top 3 on each day’s featured game win HD Photo Hub credit.</p>
