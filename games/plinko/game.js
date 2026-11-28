@@ -1,8 +1,8 @@
 // CHRISTMAS PLINKO — tap along the top to drop ornaments through the pegs.
 // The glowing ★10 slot slides along the bottom on a fixed schedule. Physics are fixed-step,
 // so the same drop at the same moment always lands the same way (pure skill, no luck).
-import { makeBlocker } from '../../kit/blocker.js?v=20261128105254';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawProp, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105254';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128105511';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawProp, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105511';
 const SLOT_NAMES = ['Back on Market', 'Pending', 'Multiple Offers', 'Pending', 'Price Reduction', 'Pending', 'Multiple Offers', 'Pending', 'Back on Market'];
 
 const BOARD = { x0: 32, x1: 508, top: 160, bottom: 785 };
@@ -112,7 +112,6 @@ function create({ view, assets, sound }) {
   function render(ctx, state) {
     ctx.save(); world(view).apply(ctx);
     if (assets.background) drawCover(ctx, assets.background, W, 960);
-    drawLogoSign(ctx, assets, t, { cx: W / 2, cy: 826, w: 200, hat: true });
     drawSign(ctx, W / 2, 128, ['The Housing Market Simulator'], { w: 330, size: 19, post: false });
     drawProp(ctx, assets.h_agent, 470, 950, 130);
     drawHiddenCamera(ctx, assets, 40, 905, 20);

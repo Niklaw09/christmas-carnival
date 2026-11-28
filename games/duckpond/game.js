@@ -1,8 +1,8 @@
 // CHRISTMAS DUCK POND — tap the floating ducks to scoop them up.
 // Holiday ducks +1, the golden duck +3, the lump-of-coal duck −2.
 // The duck line-up is the same for every player; the current speeds up as you go.
-import { makeBlocker } from '../../kit/blocker.js?v=20261128105254';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105254';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128105511';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105511';
 
 // Character ducks (all +1). Golden = The Unicorn Client (+3). Coal = −2.
 const CREW = ['d_agent', 'd_inspector', 'd_lender', 'd_cash', 'd_looking', 'd_fil'];
@@ -99,7 +99,6 @@ function create({ view, assets, sound }) {
     ctx.save(); world(view).apply(ctx);
     if (assets.background) drawCover(ctx, assets.background, W, 960);
     ctx.save(); ctx.translate(0, offY);
-    drawLogoSign(ctx, assets, t, { cx: W / 2, cy: 365, w: 210 });
     drawShed(ctx, assets, 'duckpond', 80, 760, 40);
     drawHiddenCamera(ctx, assets, 96, 704, 22);
     const list = ducks.filter(d => d.state === 'swim').map(d => ({ d, p: pos(d) })).sort((a, b) => a.p.depth - b.p.depth);

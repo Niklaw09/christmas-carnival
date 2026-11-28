@@ -2,10 +2,10 @@
 // A beat-up basketball hoop with a bent rim and a ripped net. Every basket = $1 in
 // High Point Perspective credit (up to $50). Afterwards: send us your business card and
 // we set up your whole profile.
-import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261128105254';
-import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261128105254';
-import { makeDrone } from '../../kit/drone.js?v=20261128105254';
-import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261128105254';
+import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261128105511';
+import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261128105511';
+import { makeDrone } from '../../kit/drone.js?v=20261128105511';
+import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261128105511';
 
 const CAM = { F: 927, H: 2.2, CX: 270, HY: 420 };
 const RIM = { z: 5.0, y: 2.55, r: 0.24 };      // hoop
@@ -17,7 +17,7 @@ const START = { x: 0, y: 1.4, z: 2.0 };
 const G = 9.8, MAX_CREDIT = 50;
 // Credit rolls over between rounds until the $50 cap. The running total lives on the
 // server (tied to the signed-in email); every new client is reviewed before credit is applied.
-import { Cloud, signIn } from '../../kit/cloud.js?v=20261128105254';
+import { Cloud, signIn } from '../../kit/cloud.js?v=20261128105511';
 let bank = 0;                                   // credit already banked on the server
 const room = () => MAX_CREDIT - bank;
 const refreshBank = async () => { if (!Cloud.email) { bank = 0; return; } try { bank = await Cloud.rpc('my_new_client_credit'); } catch {} };
@@ -76,7 +76,7 @@ function create({ view, assets, sound }) {
   const blocker = makeBlocker(assets, sound, fx, { who: ['realtor', 'fil', 'realtor', 'seller', 'realtor', 'inspector', 'realtor', 'lender', 'agent', 'realtor', 'cash', 'looking'], at: 4.0, x: 270, y: 780, h: 260, from: 'left', stay: 2.4 });
   // the Grumpy Old Salesman is posted up by the stand, heckling the whole time
   const heckler = makeHeckler(assets, { key: 'photog', x: 478, y: 612, h: 175, every: 5, flip: true });
-  const santa = makeSantaBanner({ y: 135, every: 6.5, first: 1.5 });   // Santa tows High Point's services across the sky
+  const santa = makeSantaBanner({ y: 175, every: 6.5, first: 1.5 });   // Santa tows High Point's services across the sky
   const drone = makeDrone({ times: [5, 13], y: 300, land: 640, sound });   // the High Point drone buzzes by and drops a present
   function reset() { heckler.reset(); santa.reset(); drone.reset(); balls = []; held = { pop: 0 }; drag = null; nextIn = 0; score = 0; thrown = 0; fx.clear(); blocker.reset(); }
   reset();
@@ -129,9 +129,8 @@ function create({ view, assets, sound }) {
     ctx.fillStyle = '#1d1d1d'; ctx.font = '700 15px "Comic Sans MS", Nunito, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('PROFESIONAL', -2, -4); ctx.fillText('photogrphy', 6, 16); ctx.restore();
     // a reminder of where the good stuff is
-    drawLogoSign(ctx, assets, t, { cx: 400, cy: 120, w: 170, lights: false, alpha: 0.95 });
     ctx.save(); ctx.fillStyle = '#fff6e3'; ctx.font = 'italic 700 13px Nunito, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('You haven’t discovered us yet.', 400, 160); ctx.restore();
+    ctx.fillText('You haven’t discovered us yet.', 270, 218); ctx.restore();
     santa.draw(ctx, W);
     // the comedy cast of the back lot
     drawProp(ctx, assets.h_lowpoint, 460, 360, 140, { rot: 0.1 });

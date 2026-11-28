@@ -1,8 +1,8 @@
 // REINDEER RING TOSS — toss rope rings onto the antlers of sliding reindeer targets.
 // Aim left/right with the swipe angle, and flick at the right speed to reach the antlers.
 // Reindeer slide along the platform at a fixed, gradually increasing speed (same for everyone).
-import { makeBlocker } from '../../kit/blocker.js?v=20261128105254';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105254';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128105511';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105511';
 const NAMES = ['ESCROW', 'EQUITY', 'CLOSING', 'COMMISSION', 'COMP', 'CASH'];
 
 const PLAT_Y = 523;            // top of the painted platform
@@ -115,7 +115,6 @@ function create({ view, assets, sound }) {
     ctx.save(); world(view).apply(ctx);
     if (assets.background) drawCover(ctx, assets.background, W, 960);
     ctx.save(); ctx.translate(0, offY);
-    drawLogoSign(ctx, assets, t, { cx: W / 2, cy: 610, w: 230 });
     drawSign(ctx, 420, 700, ['Luxury Equestrian Estate', '$1.9 Million'], { w: 210, size: 15 });
     drawShed(ctx, assets, 'ringtoss', 82, 760, 40);
     drawHiddenCamera(ctx, assets, 488, 262, 20);

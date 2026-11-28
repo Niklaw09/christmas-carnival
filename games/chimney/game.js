@@ -1,6 +1,6 @@
 // CHIMNEY CHALLENGE — throw presents into the chimney.
-import { makeBlocker } from '../../kit/blocker.js?v=20261128105254';
-import { world, drawSign, drawProp, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105254';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128105511';
+import { world, drawSign, drawProp, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105511';
 const QUIPS = ['Measurements Not Guaranteed', 'Chimney Sold As-Is', 'Buyer to Verify Square Footage', 'Cozy Entrance!', 'Open Concept!', 'Some Assembly Required'];
 // Gameplay logic only; all artwork comes from ./assets (see manifest below)
 // and falls back to drawn shapes if an image is missing.
@@ -282,10 +282,7 @@ function create({ view, assets, sound }) {
     ctx.translate(0, offY);
     drawSanta(ctx);
     drawSnow(ctx, [0]);
-    drawLogoSign(ctx);
     drawProp(ctx, assets.h_drone, 462, 420, 130);
-    drawSign(ctx, 92, 545, ['Drone Photos', 'Pending'], { w: 150, size: 17, rot: -0.06 });
-    drawShed(ctx, assets, 'chimney', 70, 760, 46);
     drawHiddenCamera(ctx, assets, 36, 700, 20);
     // ambient chimney smoke wisps
     drawAmbientSmoke(ctx);

@@ -1,8 +1,8 @@
 // HOLIDAY BALLOON POP — flick candy-cane darts at the balloon board.
 // Swipe angle aims left/right, flick speed sets the height. Some rows drift side to side.
 // Balloons +1, gold balloons +3. Popped balloons re-inflate on a fixed schedule.
-import { makeBlocker } from '../../kit/blocker.js?v=20261128105254';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawSign, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105254';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128105511';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawSign, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105511';
 // Popping a balloon deflates an inflated price
 const DEFLATE = ['$899K \u2192 $649K', 'Seller Knows What They Have', 'Priced to Sell\u2026 Eventually', '$1.2M \u2192 $799K', 'Zestimate Says $2M', 'Price Improvement!'];
 
@@ -109,7 +109,6 @@ function create({ view, assets, sound }) {
   function render(ctx, state) {
     ctx.save(); world(view).apply(ctx);
     if (assets.background) drawCover(ctx, assets.background, W, 960);
-    drawLogoSign(ctx, assets, t, { cx: W / 2, cy: 780, w: 220 });
     drawSign(ctx, W / 2, 226, ['Burst the Housing Bubble'], { w: 320, size: 20, post: false });
     drawShed(ctx, assets, 'balloon', 462, 950, 40);
     drawHiddenCamera(ctx, assets, 46, 905, 20);

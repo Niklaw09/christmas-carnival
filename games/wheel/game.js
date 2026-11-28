@@ -1,7 +1,7 @@
 // SANTA'S GOLDEN WHEEL — the Christmas Eve finale.
 // The wheel spins at a steady speed; TAP to stop it under the pointer and bank that value.
 // Stopping is instant and predictable (no luck), and each new spin runs at a set speed/direction.
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105254';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105511';
 
 const C = { x: 258, y: 497, r: 172 };
 const VALUES = [1, 3, 2, 5, 1, 2, 20, 2, 1, 3, 2, 5, 1, 3, 2, 10];   // 20 = the narrow gold wedge
@@ -68,7 +68,6 @@ function create({ view, assets, sound }) {
   function render(ctx, state) {
     ctx.save(); world(view).apply(ctx);
     if (assets.background) drawCover(ctx, assets.background, W, 960);
-    drawLogoSign(ctx, assets, t, { cx: W / 2, cy: 108, w: 210 });
     // the certificate in Santa's office
     ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#5a2a0a';
     ctx.font = '13px Rye, Georgia, serif'; ctx.fillText("NORTH POLE'S", 451, 182); ctx.font = '22px Rye, Georgia, serif'; ctx.fillText('#1 AGENT', 451, 208);

@@ -1,6 +1,6 @@
 // CANDY CANE CLAW — the claw sweeps back and forth; tap to drop it on a prize.
 // Plush toys +1, the golden present +3. Prize layout and refills follow a fixed order.
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105254';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawHiddenCamera } from '../../kit/scenery.js?v=20261128105511';
 const LABELS = { house: 'Starter Home!', drone: 'Drone (Weather Permitting)', camera: 'Pro Camera!', keys: 'Keys at Closing!', agentplush: 'Agent on the Phone', dumpster: 'Fixer Upper!', mansion: 'First-Time Buyer\u2019s Expectations', gold: 'Bonus!' };
 
 const RAIL_Y = 228, REST = 40;            // claw hangs REST px below the rail
@@ -90,7 +90,6 @@ function create({ view, assets, sound }) {
   function render(ctx, state) {
     ctx.save(); world(view).apply(ctx);
     if (assets.background) drawCover(ctx, assets.background, W, 960);
-    drawLogoSign(ctx, assets, t, { cx: W / 2, cy: 112, w: 220 });
     drawHiddenCamera(ctx, assets, 478, 870, 24);
     for (const p of prizes) if (!p.gone) {
       const pop = Math.min(1, p.t / 0.3);

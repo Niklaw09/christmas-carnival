@@ -41,7 +41,7 @@ const SEED = {
 };
 
 // ---- shared boards (Supabase); falls back to the sample boards if offline ----
-import { Cloud } from './cloud.js?v=20261128105254';
+import { Cloud } from './cloud.js?v=20261128105511';
 let phase = null;   // 'practice' | 'contest' | 'closed'
 export async function carnivalStatus() {
   try { const st = await Cloud.rpc('carnival_status'); phase = st.phase; return st; } catch { return null; }
