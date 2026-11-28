@@ -1,8 +1,8 @@
 // The chimney sweep: walks in, scrubs the chimney, gives a thumbs-up and walks off, all in about 4 seconds,
 // before every round of Chimney Challenge. Says one of his lines (no repeats until all are used).
-import { Voice } from './audio.js?v=20261128132357';
-import { drawBubble } from './scenery.js?v=20261128132357';
-import { sponsorFor } from './sponsors.js?v=20261128132357';
+import { Voice } from './audio.js?v=20261128133703';
+import { drawBubble } from './scenery.js?v=20261128133703';
+import { sponsorFor } from './sponsors.js?v=20261128133703';
 
 const LINES = ['Let me get that real quick!', 'Can’t send Santa down THAT!', 'Just a little Christmas cleanup!', 'Hang on! Professional coming through!', 'Santa’s gonna thank me later!',
   'Good grief, when was this last cleaned?', 'A little soot never hurt anybody!', 'One quick sweep and you’re good!', 'There we go! Santa approved!'];
@@ -12,7 +12,7 @@ const F = { 1: { w: 301, h: 353, feet: 351 }, 2: { w: 439, h: 345, feet: 343, ri
 export const SWEEP_TIME = 4.2;
 const base = new URL('../games/chimney/art/sweep/', import.meta.url).href;
 const imgs = {}; for (const k in F) { const i = new Image(); i.src = `${base}s${k}.png`; imgs[k] = i; }
-const clip = (i) => new URL(`./voice/sweep_${i + 1}.mp3`, import.meta.url).href;
+const clip = (i) => new URL(`./voice/sweep_${i + 1}.mp3?v=2`, import.meta.url).href;
 let bag = [];
 const SKIP = [6];   // lines taken out of rotation ('A little soot never hurt anybody!')
 

@@ -1,9 +1,9 @@
 // REINDEER RACEWAY: a miniature electric slot-car track (figure eight) seen from above.
 // Hold anywhere (your red trigger) to accelerate, let go to slow down. Too fast in a corner = spin out.
 // Three laps against three computer reindeer. Score = place bonus + time bonus.
-import { world, makeFx } from '../../kit/scenery.js?v=20261128132357';
-import { CENTER, NORMAL } from './track.js?v=20261128132357';
-import { sponsorFor } from '../../kit/sponsors.js?v=20261128132357';
+import { world, makeFx } from '../../kit/scenery.js?v=20261128133703';
+import { CENTER, NORMAL } from './track.js?v=20261128133703';
+import { sponsorFor } from '../../kit/sponsors.js?v=20261128133703';
 
 const LAPS = 3;
 const VMAX = 370, ACCEL = 720, COAST = 560, GRIP = 1050;   // snappy: speeds up and slows down quickly   // stage px/s, px/s², lateral grip (v² · curvature)
