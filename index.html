@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#141433">
+  <title>12 Days of Christmas Carnival · High Point Perspective</title>
+  <link rel="stylesheet" href="kit/arcade.css">
+  <style>
+    /* VOICE: festive, warm, nostalgic carnival
+       IDEA: the painted carnival map is the calendar; each booth oval is a door
+       PICTURE: the full calendar illustration, edge to edge
+       COLOUR/TYPE: night blue, carnival red & gold; Rye + Press Start 2P (from the games)
+       LAYOUT: one portrait poster, centred; desktop gets a blurred copy behind it */
+    html, body { margin: 0; min-height: 100%; background: #0d0d26; overscroll-behavior: none; color: #fff6e3; font-family: Nunito, system-ui, sans-serif; }
+    [hidden] { display: none !important; }
+    #game { position: fixed; inset: 0; z-index: 10; }
+    #game::before { content: ''; position: absolute; inset: -40px; background: var(--bgimg) center/cover; filter: blur(24px) brightness(.55); }
+    #game .stage { z-index: 1; }
+
+    #cal { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: clip; }
+    #cal::before { content: ''; position: fixed; inset: -40px; background: url(kit/art/cal/base.webp) center/cover; filter: blur(26px) brightness(.45); z-index: 0; }
+    .scene { position: relative; z-index: 1; width: min(100vw, 640px); min-height: 100svh; display: flex; flex-direction: column; box-shadow: 0 0 60px rgba(0,0,0,.6); overflow: hidden;
+      background: var(--bot, #9483d1); }
+    .scene .sky { flex: 18 1 0; min-height: 0; background: linear-gradient(#1e1e5a, var(--top, #4848c7)); }
+    .scene .ground { flex: 82 1 0; min-height: 0; position: relative; background: linear-gradient(var(--bot, #9483d1), #e4e0f6); display: flex; align-items: flex-end; justify-content: center; }
+    .scene .poster { flex: none; }
+    .scene .poster::before, .scene .poster::after { content: ''; position: absolute; left: 0; right: 0; height: 4%; z-index: 2; pointer-events: none; }
+    .scene .poster::before { height: 2%; }
+    .scene .poster::before { top: -1px; background: linear-gradient(var(--top), transparent); }
+    .scene .poster::after { bottom: -1px; background: linear-gradient(transparent, var(--bot)); }
+    .scenesnow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .scene .sky, .scene .ground { position: relative; z-index: 1; }
+    .scene .sky { background-blend-mode: normal; }
+    .poster { position: relative; z-index: 2; width: 100%; flex: none; background: center/100% 100% no-repeat; }
+    .scrollhint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 7; font: 9px 'Press Start 2P', monospace; color: #3a2470; opacity: .75; animation: hint 1.6s ease-in-out infinite; pointer-events: none; }
+    @keyframes hint { 50% { transform: translate(-50%, 4px); } }
+
+    .poster .titlesign { position: absolute; z-index: 4; pointer-events: none; transform-origin: 50% 60%;
+      filter: brightness(1.12) saturate(1.2) drop-shadow(0 0 10px rgba(255,200,90,.85)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); animation: titleglow 3s ease-in-out infinite; }
+    @keyframes titleglow { 0%,100% { transform: scale(1); filter: brightness(1.1) saturate(1.2) drop-shadow(0 0 8px rgba(255,200,90,.7)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); }
+      50% { transform: scale(1.025); filter: brightness(1.22) saturate(1.25) drop-shadow(0 0 18px rgba(255,215,110,1)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); } }
+    @media (prefers-reduced-motion: reduce) { .poster .titlesign { animation: none; } }
+    .poster .fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .poster .doors { position: absolute; inset: 0; z-index: 3; }
+    .door { position: absolute; display: block; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer;
+      transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent; transition: filter .25s; }
+    .door img { filter: drop-shadow(0 2px 4px rgba(20,10,50,.55)) brightness(1.08) saturate(1.15); display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+    .door:focus-visible { outline: 3px solid #f6c453; outline-offset: 2px; border-radius: 10px; }
+    /* a little life: wiggle on hover, bounce-wiggle on tap */
+    @media (hover: hover) { .door:hover { animation: wiggle .55s ease-in-out; filter: brightness(1.12) drop-shadow(0 0 10px rgba(255,214,120,.8)); } }
+    .door.tapped { animation: tapwiggle .5s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes wiggle { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-2.6deg) } 40% { transform: rotate(2.2deg) } 60% { transform: rotate(-1.4deg) } 80% { transform: rotate(.8deg) } }
+    @keyframes tapwiggle { 0% { transform: scale(1) } 25% { transform: scale(.93) rotate(-3deg) } 55% { transform: scale(1.06) rotate(2.5deg) } 80% { transform: scale(.99) rotate(-1deg) } 100% { transform: scale(1) } }
+    .door.today { animation: breathe 1.6s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(255,214,110,.95)); }
+    @keyframes breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.035) } }
+    .door.locked img { filter: grayscale(.6) brightness(.62) contrast(.9); }
+    .door .lock { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); text-align: center; font: 800 clamp(10px, 2.6vw, 15px)/1.15 Nunito, sans-serif; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+    .door .lock b { display: block; font-size: 1.7em; }
+    .tag { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); padding: .35em .6em; border-radius: .45em; white-space: nowrap;
+      font: clamp(7px, 1.7vw, 10px) 'Press Start 2P', monospace; color: #fff; background: #c8102e; border: 2px solid #f6c453; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+    .door.past .tag { background: #1f6b3a; }
+    .door.today .tag { background: #c8102e; animation: none; }
+    .door.sign .tag { display: none; }
+    .yard { position: absolute; pointer-events: none; transform: rotate(-4deg); transform-origin: 20% 100%; }
+    .yard .post { position: absolute; left: 14%; top: 0; width: 7%; height: 100%; background: linear-gradient(90deg, #f4f4f4, #cfcfcf); border-radius: 2px; box-shadow: 1px 1px 2px rgba(0,0,0,.4); }
+    .yard .arm { position: absolute; left: 14%; top: 6%; width: 82%; height: 6%; background: linear-gradient(#f4f4f4, #cfcfcf); border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+    .yard .panel { position: absolute; left: 24%; top: 13%; width: 70%; height: 52%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%;
+      background: #fff; border: 2px solid #c8102e; border-radius: 3px; box-shadow: 0 3px 5px rgba(0,0,0,.45); animation: swing 2.6s ease-in-out infinite; transform-origin: 50% -12%; }
+    .yard .panel::before, .yard .panel::after { content: ''; position: absolute; top: -14%; width: 1px; height: 14%; background: #777; }
+    .yard .panel::before { left: 18%; } .yard .panel::after { right: 18%; }
+    @keyframes swing { 50% { transform: rotate(3deg); } }
+    .yard b { font: 900 clamp(5px, 1.5vw, 9px)/1.05 Nunito, sans-serif; color: #c8102e; text-align: center; letter-spacing: .03em; }
+    .yard i { font: clamp(5px, 1.55vw, 9px)/1 'Press Start 2P', monospace; font-style: normal; color: #ffd84a; background: #1b1208; padding: .35em .4em; border-radius: 2px; text-shadow: 0 0 4px rgba(255,200,60,.9); }
+    .musicbtn:not(.show) { display: none; }
+    .musicbtn { position: fixed; right: 10px; bottom: 10px; z-index: 6; width: 78px; height: 54px; padding: 0; border: 0; background: url(kit/art/boombox_sm.webp) center/contain no-repeat; cursor: pointer; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); transition: opacity .3s, transform .2s; }
+    .musicbtn.off { opacity: .5; filter: grayscale(.7) drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+    .musicbtn.on { animation: bop .45s ease-in-out infinite alternate; }
+    .door.radio { transform-origin: 50% 90%; animation: idle 2.4s ease-in-out infinite; }
+    @keyframes idle { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-2px); } }
+    .door.radio.on { animation: bop .45s ease-in-out infinite alternate; }
+    .door.radio:active { transform: scale(.95); }
+    @keyframes bop { from { transform: translateY(0) rotate(-1deg) scale(1); } to { transform: translateY(-3px) rotate(1deg) scale(1.02); } }
+    .radio .note { position: absolute; font-size: clamp(16px, 5vw, 26px); color: #ffd66b; text-shadow: 0 0 10px rgba(255,200,90,.9); opacity: 0; pointer-events: none; }
+    .radio .note { animation: float 2.4s linear infinite; }
+    .radio.on .note { animation-duration: 1.6s; }
+    .radio .note:nth-child(1) { left: 80%; top: 20%; } .radio .note:nth-child(2) { left: 60%; top: 0; animation-delay: .6s; } .radio .note:nth-child(3) { left: 15%; top: 10%; animation-delay: 1.2s; } .radio .note:nth-child(4) { left: 40%; top: -5%; animation-delay: 1.8s; }
+    @keyframes float { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px) rotate(25deg); } }
+    .nowplaying { text-align: center; font: 10px 'Press Start 2P', monospace; color: #f6c453; min-height: 1.4em; margin: 0 0 12px; letter-spacing: .04em; }
+    .bar { position: relative; z-index: 1; width: min(100vw, 640px); box-sizing: border-box; padding: 14px 16px 90px; background: linear-gradient(#1b1440, #0d0d26); }
+    .msg-line { text-align: center; font: italic 700 16px/1.4 Nunito, sans-serif; margin: 2px 0 12px; color: #f6e7cf; }
+    .hall h2 { font: 400 clamp(26px, 7vw, 36px)/1.05 Rye, Georgia, serif; color: #f6c453; text-align: center; margin: 22px 0 4px; text-shadow: 0 3px 0 #8c0b20, 0 0 18px rgba(246,196,83,.45); }
+    .hall .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .hall .sub { text-align: center; font-size: 14px; opacity: .8; margin: 0 0 10px; }
+    .hall .overall { max-width: 460px; margin: 0 auto; }
+    .hall .note { text-align: center; font-size: 13px; opacity: .7; margin: 6px 0 0; }
+    .boards { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 18px 4px 10px; -webkit-overflow-scrolling: touch; }
+    .boards > .gb { flex: 0 0 min(78vw, 300px); min-width: 0; scroll-snap-align: center; font-size: 15px; }
+    .gb { position: relative; }
+    .artboard { position: relative; width: 100%; aspect-ratio: 1199 / 1312; container-type: inline-size; }
+    .artboard img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; }
+    .artboard .bt { position: absolute; display: grid; place-items: center; text-align: center; font: 400 clamp(12px, 8.4cqw, 30px)/1 Rye, Georgia, serif; color: #8b1a1a; text-shadow: 0 1px 0 rgba(255,240,210,.8); padding: 0 4%; }
+    .artboard .br { position: absolute; transform: translateY(-50%); display: flex; justify-content: space-between; align-items: center; gap: 4%;
+      font: 800 clamp(9px, 4.3cqw, 18px)/1 Nunito, sans-serif; color: #fff6e3; text-shadow: 0 1px 2px rgba(0,0,0,.85); letter-spacing: .02em; }
+    .artboard .br span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artboard .br b { font: clamp(7px, 3.3cqw, 14px) 'Press Start 2P', monospace; color: #ffe08a; text-shadow: 0 0 6px rgba(0,0,0,.8); flex: none; }
+    .gb .banner { display: none; display: block; width: 78%; margin: 0 auto -38px; position: relative; z-index: 2; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+    .gb .xb-title { min-height: .6em; }
+    .gb button.play { display: block; width: 52%; aspect-ratio: 330 / 247; margin: -6px auto 0; border: 0; padding: 0; cursor: pointer; background: url(kit/art/ui/btn_play.webp) center/contain no-repeat; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); transition: transform .15s; }
+    .gb button.play:active { transform: scale(.94); }
+    @media (hover: hover) { .gb button.play:hover { animation: wiggle .55s ease-in-out; } }
+    .hall .lbsign { display: block; width: min(46vw, 200px); margin: 18px auto -6px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.6)); }
+    .nav { display: flex; justify-content: center; gap: 12px; }
+    .nav button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #f6c453; background: rgba(255,255,255,.06); color: #f6c453; font-size: 20px; cursor: pointer; }
+    .toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 7; padding: 12px 18px; border-radius: 12px; background: rgba(0,0,0,.85); font-weight: 700; max-width: 86vw; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="game" hidden></div>
+  <div id="cal" hidden>
+    <div class="scene">
+      <canvas class="scenesnow"></canvas>
+      <div class="sky"></div>
+      <div class="poster" role="img" aria-label="12 Days of Christmas Carnival calendar"><div class="doors"><button class="door radio" aria-label="Play or pause Christmas music"><img src="kit/art/cal/radio.webp" alt=""><span class="note">♪</span><span class="note">♫</span><span class="note">♪</span><span class="note">♫</span></button></div></div>
+      <div class="ground"></div>
+    </div>
+    <div class="bar">
+      <p class="nowplaying"></p>
+      <p class="msg-line">This Christmas, we're not asking for your business.<br>We're thanking you for the business you've already given us.</p>
+      <section class="hall" aria-label="Leaderboards">
+        <h2 class="sr">Carnival Champions</h2>
+        <p class="sub">Overall standings: 5 points for 1st place in any game, down to 1 for 5th</p>
+        <div class="overall"></div>
+        <h2>Game Leaderboards</h2>
+        <p class="sub">Swipe through all 12 games</p>
+        <div class="boards"></div>
+        <div class="nav"><button class="prev" aria-label="Previous game">‹</button><button class="next" aria-label="Next game">›</button></div>
+        <p class="note">Sample names shown until the live boards are connected.</p>
+      </section>
+    </div>
+  </div>
+  <script type="module">
+    import { runArcade, boardHTML } from './kit/arcade.js';
+    import { GAMES, NEW_CLIENT } from './kit/games.js';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js';
+    import { Music, Sound } from './kit/audio.js';
+    import { Leaderboard } from './kit/leaderboard.js';
+    // every game is loaded with the page (the preview viewer blocks loading code on demand)
+    import snowball from './games/snowball/game.js';
+    import ringtoss from './games/ringtoss/game.js';
+    import duckpond from './games/duckpond/game.js';
+    import whack from './games/whack/game.js';
+    import claw from './games/claw/game.js';
+    import bowling from './games/bowling/game.js';
+    import plinko from './games/plinko/game.js';
+    import chimney from './games/chimney/game.js';
+    import balloon from './games/balloon/game.js';
+    import fishing from './games/fishing/game.js';
+    import race from './games/race/game.js';
+    import wheel from './games/wheel/game.js';
+    import newclient from './games/newclient/game.js';
+    {
+      const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, plinko, chimney, balloon, fishing, race, wheel, newclient };
+      const all = [...GAMES, NEW_CLIENT];
+      const gameEl = document.getElementById('game'), calEl = document.getElementById('cal');
+      const poster = calEl.querySelector('.poster'), doors = poster.querySelector('.doors');
+      const MEDLEY = { playlist: ['jingleBells', 'deckHalls', 'weWish', 'joyWorld', 'wenceslas'], inst: 'box' };
+      let current = null, calY = 0;
+
+      const mb = document.createElement('button');
+      mb.className = 'musicbtn'; mb.setAttribute('aria-label', 'Play or pause Christmas music');
+      document.body.appendChild(mb);
+      let heard = false;
+      const radio = calEl.querySelector('.radio'), np = calEl.querySelector('.nowplaying');
+      // music state shown on both boomboxes; "Now playing" follows the medley
+      const sync = () => {
+        const on = heard && Music.on && Music.playing;
+        radio.classList.toggle('on', on); mb.classList.toggle('on', on); mb.classList.toggle('off', !Music.on);
+        np.textContent = on ? '♪ NOW PLAYING: ' + Music.title.toUpperCase() + ' ♪' : 'TAP THE RADIO FOR CHRISTMAS MUSIC';
+      };
+      const toggle = (e) => {
+        e.stopPropagation(); Sound.unlock();
+        if (!heard) { heard = true; Music.use(MEDLEY); if (!Music.on) Music.setOn(true); else Music.start(); sync(); return; }
+        if (Music.on && Music.playing) Music.setOn(false); else { Music.use(MEDLEY); if (!Music.on) Music.setOn(true); else Music.start(); }
+        sync();
+      };
+      radio.onclick = toggle; mb.onclick = toggle;
+      addEventListener('pointerdown', () => { Sound.unlock(); setTimeout(() => { heard = true; if (!current && Music.on) Music.start(); sync(); }, 0); }, { once: true });
+      setInterval(sync, 1000); sync();
+      // corner radio only once the in-scene radio has scrolled away
+      const scene = calEl.querySelector('.scene');
+      const onScroll = () => mb.classList.toggle('show', scrollY > scene.offsetHeight * 0.75);
+      addEventListener('scroll', onScroll, { passive: true }); onScroll();
+      // snow in the extended sky and on the ground around the poster
+      { const c = calEl.querySelector('.scenesnow'), x = c.getContext('2d'); let fl = [], last = 0;
+        const fit = () => { if (!scene.offsetWidth) return; c.width = scene.offsetWidth; c.height = scene.offsetHeight; fl = Array.from({ length: Math.round(c.width * c.height / 5000) }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: 0.8 + Math.random() * 2.4, v: 15 + Math.random() * 40, w: Math.random() * 6 })); };
+        fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(scene);
+        const loop = (ts) => { const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts; x.clearRect(0, 0, c.width, c.height); x.fillStyle = 'rgba(255,255,255,.85)';
+          for (const f of fl) { f.y += f.v * dt; f.x += Math.sin(ts / 1000 + f.w) * 8 * dt; if (f.y > c.height) f.y = -4; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.29); x.fill(); }
+          if (!calEl.hidden) requestAnimationFrame(loop); else requestAnimationFrame(loop); };
+        requestAnimationFrame(loop); }
+
+      async function openGame(id, fromGame = false) {
+        const def = MODS[id]; if (!def) return;
+        if (fromGame) { if (current) { current.destroy(); current = null; } } else calY = scrollY;
+        calEl.hidden = true; mb.hidden = true; gameEl.hidden = false; scrollTo(0, 0);
+        gameEl.style.setProperty('--bgimg', `url(games/${id}/art/background.webp)`);
+        const gi = GAMES.findIndex(g => g.id === id), nxt = gi >= 0 ? GAMES[(gi + 1) % GAMES.length] : null;
+        current = await runArcade(gameEl, def, { onExit: showCalendar, ...(nxt && { onNext: () => openGame(nxt.id, true), nextTitle: nxt.title }) });
+      }
+      function showCalendar() {
+        if (current) { current.destroy(); current = null; }
+        gameEl.hidden = true; calEl.hidden = false; mb.hidden = false;
+        scrollTo(0, calY);
+        Music.use(MEDLEY); if (Music.on) Music.start();
+        renderBoards();
+      }
+
+      // ---- calendar booths (all unlocked for now) ----
+      animatePoster(poster);
+      const place = (el, L) => Object.assign(el.style, { left: pct(L.x, ART.w), top: pct(L.y, ART.h), width: pct(L.w, ART.w), height: pct(L.h, ART.h) });
+      place(radio, RADIO);
+      { const lb = document.createElement('button');
+        lb.className = 'door sign'; place(lb, LEAD); lb.innerHTML = `<img src="kit/art/cal/leader.webp" alt="">`;
+        lb.setAttribute('aria-label', 'See the leaderboards');
+        lb.onclick = () => { tapFx(lb); setTimeout(() => calEl.querySelector('.hall').scrollIntoView({ behavior: 'smooth' }), 250); };
+        doors.appendChild(lb); }
+      const tapFx = (el) => { el.classList.remove('tapped'); void el.offsetWidth; el.classList.add('tapped'); Sound.unlock(); Sound.play('click'); };
+      const go = (el, id) => { tapFx(el); setTimeout(() => openGame(id), 380); };
+      GAMES.forEach((g, i) => {
+        const a = document.createElement('button');
+        a.className = 'door past'; place(a, BOOTHS[i]);
+        a.setAttribute('aria-label', `${g.title}, December ${13 + i}`);
+        a.innerHTML = `<img src="kit/art/cal/booth${i}.webp" alt="">`;
+        a.onclick = () => go(a, g.id);
+        doors.appendChild(a);
+      });
+      const nc = document.createElement('button');
+      nc.className = 'door sign'; place(nc, SIGN);
+      const SX = (v) => ((v - SIGN.x) / SIGN.w * 100) + '%', SY = (v) => ((v - SIGN.y) / SIGN.h * 100) + '%';
+      nc.innerHTML = `<img src="kit/art/cal/realtor.webp" alt="">
+        <span class="yard" style="left:${SX(662)};top:${SY(1286)};width:${(100 / SIGN.w * 100)}%;height:${(100 / SIGN.h * 100)}%">
+          <span class="post"></span><span class="arm"></span>
+          <span class="panel"><b>DAYS ON<br>MARKET</b><i class="domnum">000</i></span></span>`;
+      nc.setAttribute('aria-label', 'The Reluctant Realtor, new clients earn up to $50 credit');
+      nc.onclick = () => go(nc, NEW_CLIENT.id);
+      doors.appendChild(nc);
+      // the listing that never sells: Days on Market climbs forever (same number for everyone)
+      // the digits never stop spinning — nobody wants to know the real number
+      { const el = nc.querySelector('.domnum');
+        setInterval(() => { el.textContent = String(Math.floor(Math.random() * 90000) + 10000).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }, 60); }
+      const nc2 = document.createElement('button');
+      nc2.className = 'door sign'; place(nc2, SIGN2);
+      nc2.innerHTML = `<img src="kit/art/cal/newclients.webp" alt="">`;
+      nc2.setAttribute('aria-label', 'For new clients: The Reluctant Realtor');
+      nc2.onclick = () => go(nc2, NEW_CLIENT.id);
+      doors.appendChild(nc2);
+      // extend the scene above/below the art in its own colours
+      const sc = calEl.querySelector('.scene');
+      sc.style.setProperty('--top', EDGE.top); sc.style.setProperty('--bot', EDGE.bottom);
+
+      // ---- leaderboards ----
+      const boardsEl = calEl.querySelector('.boards'), overallEl = calEl.querySelector('.overall');
+      // painted board art: plate rows + header box, as % of each image
+      const BOARDS = {
+        champions: { rows: [41.6, 50.4, 59.2, 68.0, 77.2], x0: 31, x1: 79 },
+        booth_a: { rows: [44.8, 51.9, 59.0, 66.1, 73.4], x0: 32, x1: 77, head: [24, 15.5, 75, 25] },
+        booth_b: { rows: [43.4, 50.3, 57.2, 64.0, 70.9], x0: 30.5, x1: 77, head: [20, 13.5, 81, 25] },
+        booth_c: { rows: [43.8, 49.9, 55.9, 61.8, 67.6], x0: 32, x1: 76, head: [24, 13, 79, 24.5] },
+      };
+      const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      function artBoard(art, title, rows, fmt) {
+        const B = BOARDS[art];
+        return `<div class="artboard"><img src="kit/art/boards/${art}.webp" alt="">` +
+          (title && B.head ? `<span class="bt" style="left:${B.head[0]}%;top:${B.head[1]}%;width:${B.head[2] - B.head[0]}%;height:${B.head[3] - B.head[1]}%">${esc(title)}</span>` : '') +
+          B.rows.map((y, i) => { const r = rows[i]; return r ? `<span class="br" style="left:${B.x0}%;width:${B.x1 - B.x0}%;top:${y}%"><span>${esc(r.name)}</span><b>${esc(fmt(r.score))}</b></span>` : ''; }).join('') + `</div>`;
+      }
+      async function renderBoards() {
+        const tables = await Promise.all(GAMES.map(g => Leaderboard.top(g.id)));
+        const pts = new Map();
+        tables.forEach(rows => rows.forEach((r, i) => { const k = r.name; pts.set(k, (pts.get(k) || 0) + (5 - i)); }));
+        const overall = [...pts].map(([name, score]) => ({ id: 'o-' + name, name, score })).sort((a, b) => b.score - a.score).slice(0, 5);
+        overallEl.innerHTML = artBoard('champions', null, overall, v => v + ' pts');
+        boardsEl.innerHTML = GAMES.map((g, i) => `<div class="gb">${artBoard(['booth_a', 'booth_b', 'booth_c'][i % 3], g.title, tables[i], v => v)}<button class="play" data-id="${g.id}" aria-label="Play ${g.title}"></button></div>`).join('');
+        boardsEl.querySelectorAll('.play').forEach(b => b.onclick = () => { Sound.unlock(); Sound.play('click'); openGame(b.dataset.id); });
+      }
+      const step = (d) => boardsEl.scrollBy({ left: d * (boardsEl.firstElementChild?.offsetWidth + 14 || 300), behavior: 'smooth' });
+      calEl.querySelector('.prev').onclick = () => step(-1);
+      calEl.querySelector('.next').onclick = () => step(1);
+
+      const startId = location.hash.slice(1);
+      if (MODS[startId]) openGame(startId); else showCalendar();
+    }
+  </script>
+</body>
+</html>

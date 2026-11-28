@@ -1,0 +1,250 @@
+// Procedural festive sound effects (Web Audio). No audio files needed.
+// Swap any effect for a recorded file later via Sound.useFile(name, url).
+
+let ctx = null;
+let master = null;
+let muted = (() => { try { return localStorage.getItem('carnival.muted') === '1'; } catch { return false; } })();
+const files = {};
+
+function ac() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 0.7;
+    master.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+function noiseBuffer(c, secs) {
+  const len = Math.floor(c.sampleRate * secs);
+  const b = c.createBuffer(1, len, c.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+
+function env(c, node, t, a, peak, dec) {
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
+  node.connect(g);
+  g.connect(master);
+  return g;
+}
+
+function tone(freq, { type = 'sine', t = 0, a = 0.005, peak = 0.3, dec = 0.4, slide = 0 } = {}) {
+  const c = ac(); if (!c) return;
+  const now = c.currentTime + t;
+  const o = c.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, now);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), now + a + dec);
+  env(c, o, now, a, peak, dec);
+  o.start(now); o.stop(now + a + dec + 0.05);
+}
+
+function noise({ t = 0, a = 0.005, peak = 0.3, dec = 0.2, type = 'bandpass', f = 1000, f2 = 0, q = 1 } = {}) {
+  const c = ac(); if (!c) return;
+  const now = c.currentTime + t;
+  const s = c.createBufferSource();
+  s.buffer = noiseBuffer(c, a + dec + 0.1);
+  const fl = c.createBiquadFilter();
+  fl.type = type; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, now);
+  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, now + a + dec);
+  s.connect(fl);
+  env(c, fl, now, a, peak, dec);
+  s.start(now); s.stop(now + a + dec + 0.1);
+}
+
+function bell(freq, t = 0, peak = 0.22) {
+  // inharmonic partials = bell-ish
+  [1, 2.01, 2.76, 4.07].forEach((m, i) => tone(freq * m, { t, peak: peak / (i + 1.3), dec: 0.9 / (i * 0.6 + 1) }));
+}
+
+function jingle(t = 0, peak = 0.12) {
+  for (let i = 0; i < 4; i++) noise({ t: t + i * 0.035 + Math.random() * 0.02, peak, dec: 0.12, type: 'highpass', f: 6000, q: 0.7 });
+}
+
+const fx = {
+  unlock() { ac(); },
+  throw() { noise({ peak: 0.18, dec: 0.22, f: 500, f2: 2500, q: 0.8 }); },
+  score(streak = 0) {
+    const scale = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
+    const n = scale[Math.min(streak, scale.length - 1)];
+    bell(784 * Math.pow(2, n / 12));
+    jingle(0.02);
+  },
+  swish() { noise({ peak: 0.14, dec: 0.18, f: 3000, f2: 900, q: 1.2 }); },
+  rim() { tone(140, { peak: 0.35, dec: 0.12, type: 'triangle', slide: 0.6 }); noise({ peak: 0.2, dec: 0.06, f: 1800, q: 2 }); },
+  thud() { noise({ peak: 0.3, dec: 0.18, type: 'lowpass', f: 500, f2: 120, q: 0.5 }); },
+  tick() { tone(1200, { peak: 0.12, dec: 0.05, type: 'square' }); },
+  count() { bell(523, 0, 0.25); },
+  go() { [523, 659, 784, 1047].forEach((f, i) => bell(f, i * 0.04, 0.2)); jingle(0, 0.15); },
+  buzzer() { tone(180, { type: 'sawtooth', peak: 0.18, dec: 0.6, a: 0.01 }); tone(183, { type: 'square', peak: 0.1, dec: 0.6 }); },
+  fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => bell(f, i * 0.11, 0.2)); jingle(0.5); },
+  best() { [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * 0.09, 0.22)); jingle(0.3); jingle(0.5); },
+  santa() {
+    noise({ peak: 0.08, a: 0.6, dec: 1.6, f: 400, f2: 2200, q: 0.6 });
+    for (let i = 0; i < 14; i++) jingle(0.1 + i * 0.16, 0.06 + Math.sin(i / 13 * Math.PI) * 0.08);
+  },
+  click() { tone(900, { peak: 0.1, dec: 0.04, type: 'triangle' }); },
+};
+
+// ---------------- soft background music ----------------
+// Original music-box arrangement of "Jingle Bells" (James Lord Pierpont, 1857 —
+// public domain composition), synthesized live so there is no recording to license.
+import { SONGS } from './songs.js';
+const C5 = 523.25;
+const N = (semi) => C5 * Math.pow(2, semi / 12);
+let song = SONGS.jingleBells, variant = {};
+let musicOn = (() => { try { return localStorage.getItem('carnival.music') !== '0'; } catch { return true; } })();
+let musicBus = null, musicTimer = null, nextNoteTime = 0, noteIdx = 0, barBeat = 0, loopCount = 0;
+
+function musicBox(freq, t, dur, vol) {
+  const c = ctx;
+  [[1, vol], [2, vol * 0.25], [3, vol * 0.08]].forEach(([m, v]) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = freq * m;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(1.6, dur + 0.9) / (m * 0.8));
+    o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 2);
+  });
+}
+// instrument voices for the melody
+function voice(freq, t, dur, vol) {
+  const inst = variant.inst || 'box';
+  if (inst === 'box') return musicBox(freq, t, dur, vol);
+  const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+  o.type = inst === 'organ' ? 'square' : 'triangle'; o.frequency.value = freq;
+  fl.type = 'lowpass'; fl.frequency.value = inst === 'organ' ? 1800 : 3000;
+  const len = inst === 'organ' ? dur * 0.9 : Math.min(0.35, dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * (inst === 'organ' ? 0.35 : 0.9), t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.05);
+  o.connect(fl); fl.connect(g); g.connect(musicBus); o.start(t); o.stop(t + len + 0.1);
+}
+function softPad(freqs, t, dur, vol) {
+  freqs.forEach(f => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.3); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(fl); fl.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + 0.1);
+  });
+}
+
+function scheduleMusic() {
+  while (nextNoteTime < ctx.currentTime + 0.25) {
+    const MELODY = song.melody, BASS = song.bass, CHORDS = song.chords, BAR = song.bar || 4;
+    const beat = 60 / (variant.tempo || song.tempo);
+    const [semi, beats] = MELODY[noteIdx];
+    const oct = loopCount % 2 ? -12 : 0; // every other pass an octave lower, gentler
+    const wob = variant.wobble ? Math.pow(2, ((Math.random() - 0.5) * 0.7) / 12) : 1; // out-of-tune back-lot piano
+    if (semi !== null) voice(N(semi + oct + (song.key || 0)) * wob, nextNoteTime, beats * beat, 0.09);
+    // bar boundaries → bass + chord pad
+    const bar = Math.floor(barBeat / BAR);
+    if (barBeat % BAR === 0) {
+      const root = BASS[bar % BASS.length] + (song.key || 0);
+      const C3 = C5 / 4;
+      softPad(CHORDS[BASS[bar % BASS.length]].map(s => C3 * 2 * Math.pow(2, s / 12)), nextNoteTime, beat * BAR, 0.018);
+      musicBox(C3 * Math.pow(2, root / 12), nextNoteTime, beat * 2, 0.07);
+      musicBox(C3 * Math.pow(2, (root + 7) / 12), nextNoteTime + beat * (BAR === 3 ? 2 : 2), beat, 0.05);
+    }
+    nextNoteTime += beats * beat; barBeat += beats;
+    noteIdx++;
+    if (noteIdx >= MELODY.length) {
+      noteIdx = 0; barBeat = 0; loopCount++; nextNoteTime += beat * 2;
+      // medley: move on to the next carol in the playlist
+      if (variant.playlist) { const pl = variant.playlist, nxt = pl[(pl.indexOf(Object.keys(SONGS).find(k => SONGS[k] === song)) + 1) % pl.length]; song = SONGS[nxt]; loopCount = 0; }
+    }
+  }
+}
+
+export const Music = {
+  get on() { return musicOn; },
+  get title() { return song.title; },
+  get playing() { return !!musicTimer; },
+  // each game passes its own song (see kit/songs.js)
+  use(m) {
+    const v = typeof m === 'string' ? { song: m } : (m || {});
+    if (v.playlist && !v.song) v.song = v.playlist[0];
+    if (!SONGS[v.song]) return;
+    if (SONGS[v.song] !== song || JSON.stringify(v) !== JSON.stringify(variant)) { song = SONGS[v.song]; variant = v; noteIdx = 0; barBeat = 0; loopCount = 0; }
+  },
+  start() {
+    if (!musicOn) return;
+    const c = ac(); if (!c || musicTimer) return;
+    if (!musicBus) { musicBus = c.createGain(); musicBus.gain.value = 0.55; musicBus.connect(c.destination); }
+    musicBus.gain.cancelScheduledValues(c.currentTime);
+    musicBus.gain.setValueAtTime(0.0001, c.currentTime);
+    musicBus.gain.exponentialRampToValueAtTime(0.55, c.currentTime + 1.5);
+    nextNoteTime = c.currentTime + 0.1;
+    musicTimer = setInterval(scheduleMusic, 60);
+  },
+  stop() {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    if (musicBus && ctx) musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2);
+  },
+  duck(on) { if (musicBus && ctx) musicBus.gain.setTargetAtTime(on ? 0.3 : 0.55, ctx.currentTime, 0.3); },
+  setOn(v) {
+    musicOn = v;
+    try { localStorage.setItem('carnival.music', v ? '1' : '0'); } catch {}
+    v ? this.start() : this.stop();
+  },
+};
+
+export const Sound = {
+  play(name, ...args) {
+    if (muted) return;
+    try {
+      if (files[name]) { const a = files[name].cloneNode(); a.play().catch(() => {}); return; }
+      fx[name] && fx[name](...args);
+    } catch (e) { /* never let audio break the game */ }
+  },
+  unlock() { fx.unlock(); },
+  useFile(name, url) { const a = new Audio(url); a.preload = 'auto'; files[name] = a; },
+  get muted() { return muted; },
+  setMuted(m) {
+    muted = m;
+    try { localStorage.setItem('carnival.muted', m ? '1' : '0'); } catch {}
+    if (master) master.gain.value = m ? 0 : 0.7;
+  },
+};
+
+// ---- character voices: recorded clips, one speaker at a time, music dips underneath ----
+const voiceBufs = {}; let voiceSrc = null;
+function loadVoice(url) {
+  if (voiceBufs[url]) return voiceBufs[url];
+  const c = ac(); if (!c) return null;
+  voiceBufs[url] = fetch(url).then(r => r.arrayBuffer())
+    .then(b => new Promise((res, rej) => { const p = c.decodeAudioData(b, res, rej); if (p && p.then) p.then(res, rej); }))
+    .then(buf => (voiceBufs[url] = buf)).catch(() => (voiceBufs[url] = null));
+  return voiceBufs[url];
+}
+export const Voice = {
+  preload(urls) { for (const u of urls) loadVoice(u); },
+  get busy() { return !!voiceSrc; },
+  // plays only if nobody else is talking and the clip is ready; never waits or blocks the game
+  say(url, force = false) {
+    if (force && voiceSrc) Voice.stop();
+    if (muted || voiceSrc) return false;
+    const buf = voiceBufs[url];
+    if (!buf || typeof buf.then === 'function') { loadVoice(url); return false; }
+    try {
+      const c = ac(); if (!c || c.state !== 'running') return false;   // audio not unlocked yet
+      const src = c.createBufferSource(), g = c.createGain();
+      g.gain.value = 1.25; src.buffer = buf; src.connect(g); g.connect(master);
+      voiceSrc = src; Music.duck(true);
+      src.onended = () => { if (voiceSrc === src) { voiceSrc = null; Music.duck(false); } };
+      src.start();
+      setTimeout(() => { if (voiceSrc === src) { voiceSrc = null; Music.duck(false); } }, buf.duration * 1000 + 600);  // never get stuck
+      return buf.duration;
+    } catch { voiceSrc = null; return false; }
+  },
+  stop() { if (voiceSrc) { try { voiceSrc.stop(); } catch {} voiceSrc = null; Music.duck(false); } },
+};
