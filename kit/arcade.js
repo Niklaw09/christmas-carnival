@@ -111,7 +111,10 @@ export async function runArcade(mount, gameDef, opts = {}) {
     const paintAcct = () => {
       acct.innerHTML = Cloud.email
         ? `<small>Playing as <b>${esc(Cloud.email)}</b> · <a href="#" class="so">sign out</a></small>`
-        : `<button class="btn gold signin">SIGN IN TO PLAY FOR PRIZES</button><small>or tap PLAY to practice without posting scores</small>`;
+        : `<button class="btn gold signin">SIGN IN TO PLAY FOR PRIZES</button>${gameDef.id === 'newclient' ? '' : '<button class="btn ghost guestbtn">PLAY AS GUEST</button><small>Guests post 3 initials for 24 hours · no prizes</small>'}`;
+      card.querySelector('.primary').textContent = Cloud.email || gameDef.id === 'newclient' ? 'PLAY' : 'PLAY AS GUEST';
+      card.querySelector('.primary').classList.toggle('hidden', !Cloud.email && gameDef.id !== 'newclient');
+      acct.querySelector('.guestbtn')?.addEventListener('click', () => card.querySelector('.primary').onclick());
       acct.querySelector('.so')?.addEventListener('click', (e) => { e.preventDefault(); Cloud.signOut(); paintAcct(); });
       acct.querySelector('.signin')?.addEventListener('click', async () => { Sound.play('click'); await signIn(); paintAcct(); });
     };
@@ -145,7 +148,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
   }
 
   async function showResults(s, made, round) {
-    const canPost = !!(round && Cloud.email && s.score > 0);
+    const canPost = !!(round && s.score > 0), guest = !!round?.guest;
     const toBeat = await Leaderboard.toBeat(gameDef.id);
     const card = $(`
       <div class="card results">
@@ -155,13 +158,15 @@ export async function runArcade(mount, gameDef, opts = {}) {
         <div class="statline">${gameDef.statLine ? gameDef.statLine(s) : ''}</div>
         ${canPost ? `
         <form class="entry" autocomplete="off">
-          <small class="lbl">${made ? 'YOU MADE THE TOP 5! ' : ''}ENTER YOUR NAME OR TEAM TO POST</small>
-          <input class="name" type="text" maxlength="${NAME_MAX}" placeholder="YOUR NAME" value="${esc(lastName)}" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">
+          <small class="lbl">${made ? 'YOU MADE THE TOP 5! ' : ''}${guest ? 'GUEST: ENTER 3 INITIALS' : 'ENTER YOUR NAME OR TEAM TO POST'}</small>
+          <input class="name ${guest ? 'ini' : ''}" type="text" maxlength="${guest ? 3 : NAME_MAX}" placeholder="${guest ? 'ABC' : 'YOUR NAME'}" value="${esc(guest ? lastName.replace(/[^A-Z0-9]/g, '').slice(0, 3) : lastName)}" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">
+          ${guest ? '<small class="guestnote">Guest scores show for 24 hours and can’t win prizes.</small>' : ''}
           <button class="btn gold submit" type="submit">POST MY SCORE</button>
           <div class="msg"></div>
         </form>` : `
         <div class="statline dim tobeat">${toBeat > 1 ? `Score <b>${toBeat}</b> to make the Top 5!` : ''}</div>
-        ${Cloud.email ? '' : '<button class="btn gold signin">SIGN IN SO YOUR NEXT SCORE COUNTS</button>'}`}
+        `}
+        ${Cloud.email ? '' : '<button class="btn gold signin">SIGN IN TO PLAY FOR PRIZES</button>'}
         <button class="btn primary again">PLAY AGAIN</button>
         <div class="row">
           <button class="btn ghost lb">TOP 5</button>
@@ -172,16 +177,17 @@ export async function runArcade(mount, gameDef, opts = {}) {
     card.querySelector('.signin')?.addEventListener('click', async () => { Sound.play('click'); if (await signIn()) card.querySelector('.signin').remove(); });
     if (canPost) {
       const form = card.querySelector('.entry'), input = form.querySelector('.name'), msg = form.querySelector('.msg'), submit = form.querySelector('.submit');
-      input.addEventListener('input', () => { const c = cleanName(input.value); if (c !== input.value.toUpperCase().trim()) input.value = c; msg.textContent = ''; });
+      input.addEventListener('input', () => { const c = guest ? input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) : cleanName(input.value); if (c !== input.value.toUpperCase().trim()) input.value = c; msg.textContent = ''; });
       form.onsubmit = async (e) => {
         e.preventDefault();
-        const name = cleanName(input.value);
-        if (name.length < 2) { msg.textContent = 'Type at least 2 letters'; return; }
-        if (!nameAllowed(name)) { msg.textContent = 'Let’s keep it merry \u{1F385} try another name'; return; }
+        const name = guest ? input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) : cleanName(input.value);
+        if (guest && !name) { msg.textContent = 'Type your initials'; return; }
+        if (!guest && name.length < 2) { msg.textContent = 'Type at least 2 letters'; return; }
+        if (!guest && !nameAllowed(name)) { msg.textContent = 'Let’s keep it merry \u{1F385} try another name'; return; }
         submit.disabled = true; input.blur();
         try {
           lastName = name; const { rank, row } = await Leaderboard.submit(gameDef.id, { name, score: s.score, round });
-          form.innerHTML = rank ? `<div class="posted">\u{1F384} <b>${esc(name)}</b> is <b>#${rank}</b> on the board!</div>` : `<div class="posted">\u{1F384} Score posted! It counts toward today’s prizes.</div>`;
+          form.innerHTML = rank ? `<div class="posted">\u{1F384} <b>${esc(name)}</b> is <b>#${rank}</b> on the board!</div>` : `<div class="posted">\u{1F384} Score posted!${guest ? '' : ' It counts toward today’s prizes.'}</div>`;
           Sound.play('click');
           if (rank) setTimeout(() => showLeaderboard(row.id), 450);
         } catch (err) { msg.textContent = err.message; submit.disabled = false; }
@@ -273,9 +279,9 @@ const ORN = ['gold', 'silver', 'bronze', 'red', 'green'];
 export function boardHTML(rows, highlightId, compact = false, title = null, scoreFmt = (v) => v) {
   const bulbs = Array.from({ length: 11 }, (_, i) => `<i style="--d:${(i * 0.37) % 1.4}s"></i>`).join('');
   const line = (r, i) => `
-    <div class="xr ${r.id === highlightId ? 'me' : ''}">
+    <div class="xr ${r.id === highlightId ? 'me' : ''} ${r.guest ? 'guest' : ''}">
       <span class="orn ${ORN[i] || 'red'}">${i + 1}</span>
-      <span class="in">${esc(r.name)}</span>
+      <span class="in">${esc(r.name)}${r.guest ? '<em>GUEST</em>' : ''}</span>
       <span class="dots"></span>
       <span class="sc">${esc(scoreFmt(r.score))}</span>
     </div>`;

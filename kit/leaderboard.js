@@ -52,7 +52,7 @@ const seed = (game) => (SEED[game] || []).map(([name, score], i) => ({ id: 'seed
 export const Leaderboard = {
   online: true,
   async top(game) {
-    try { const rows = await Cloud.rpc('game_board', { p_game: game }); this.online = true; return rows.map((r, i) => ({ id: 'r' + i, name: r.name, score: r.score })); }
+    try { const rows = await Cloud.rpc('game_board', { p_game: game }); this.online = true; return rows.map((r, i) => ({ id: 'r' + i, name: r.name, score: r.score, guest: !!r.guest })); }
     catch { this.online = false; return seed(game); }
   },
   async champions() {
@@ -69,12 +69,24 @@ export const Leaderboard = {
     return rows.length < BOARD_SIZE ? 1 : rows[rows.length - 1].score + 1;
   },
   // rounds are opened on the server so a score can only be posted for a round that really happened
-  async startRound(game) { if (!Cloud.email) return null; const r = await Cloud.rpc('start_round', { p_game: game }); return r.round; },
+  async startRound(game) {
+    if (Cloud.email) return { id: (await Cloud.rpc('start_round', { p_game: game })).round, guest: false };
+    if (game === 'newclient') return null;                       // credit needs a real sign-in
+    return { id: (await Cloud.rpc('start_guest_round', { p_game: game })).round, guest: true };
+  },
   async submit(game, { name, score, round }) {
+    if (!round) throw new Error('Sign in before your round to post scores');
+    if (round.guest) {
+      const ini = String(name || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+      if (!ini) throw new Error('Enter your initials');
+      if (!nameAllowed(ini.padEnd(2, ini))) throw new Error('Let’s keep it merry — try other initials');
+      await Cloud.rpc('submit_guest_score', { p_round: round.id, p_score: score, p_initials: ini });
+      const rows = await this.top(game), i = rows.findIndex(r => r.guest && r.name === ini && r.score === score);
+      return { rank: i + 1, row: { id: 'r' + i, name: ini, score }, made: i >= 0 };
+    }
     name = cleanName(name);
     if (!nameAllowed(name)) throw new Error('Let’s keep it merry — try another name');
-    if (!round) throw new Error('Sign in before your round to post scores');
-    const r = await Cloud.rpc('submit_score', { p_round: round, p_score: score, p_name: name });
+    const r = await Cloud.rpc('submit_score', { p_round: round.id, p_score: score, p_name: name });
     const rank = r.rank <= BOARD_SIZE ? r.rank : 0;
     return { rank, row: { id: 'r' + (rank - 1), name, score }, made: rank > 0 };
   },

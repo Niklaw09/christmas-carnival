@@ -103,6 +103,8 @@
     .artboard .br { position: absolute; transform: translateY(-50%); display: flex; justify-content: space-between; align-items: center; gap: 4%;
       font: 800 clamp(9px, 4.3cqw, 18px)/1 Nunito, sans-serif; color: #fff6e3; text-shadow: 0 1px 2px rgba(0,0,0,.85); letter-spacing: .02em; }
     .artboard .br span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artboard .br.guest span, .artboard .br.guest b { color: #9fdcff; }
+    .artboard .br i { font: 700 .6em sans-serif; font-style: normal; background: #2f7fb5; color: #fff; padding: .1em .3em; border-radius: .3em; }
     .artboard .br b { font: clamp(7px, 3.3cqw, 14px) 'Press Start 2P', monospace; color: #ffe08a; text-shadow: 0 0 6px rgba(0,0,0,.8); flex: none; }
     .gb .banner { display: none; display: block; width: 78%; margin: 0 auto -38px; position: relative; z-index: 2; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
     .gb .xb-title { min-height: .6em; }
@@ -273,12 +275,12 @@
         const B = BOARDS[art];
         return `<div class="artboard"><img src="kit/art/boards/${art}.webp" alt="">` +
           (title && B.head ? `<span class="bt" style="left:${B.head[0]}%;top:${B.head[1]}%;width:${B.head[2] - B.head[0]}%;height:${B.head[3] - B.head[1]}%">${esc(title)}</span>` : '') +
-          B.rows.map((y, i) => { const r = rows[i]; return r ? `<span class="br" style="left:${B.x0}%;width:${B.x1 - B.x0}%;top:${y}%"><span>${esc(r.name)}</span><b>${esc(fmt(r.score))}</b></span>` : ''; }).join('') + `</div>`;
+          B.rows.map((y, i) => { const r = rows[i]; return r ? `<span class="br${r.guest ? ' guest' : ''}" style="left:${B.x0}%;width:${B.x1 - B.x0}%;top:${y}%"><span>${esc(r.name)}${r.guest ? ' <i>GUEST</i>' : ''}</span><b>${esc(fmt(r.score))}</b></span>` : ''; }).join('') + `</div>`;
       }
       async function renderBoards() {
         const tables = await Promise.all(GAMES.map(g => Leaderboard.top(g.id)));
         const pts = new Map();
-        tables.forEach(rows => rows.forEach((r, i) => { const k = r.name; pts.set(k, (pts.get(k) || 0) + (5 - i)); }));
+        tables.forEach(rows => rows.filter(r => !r.guest).forEach((r, i) => { const k = r.name; pts.set(k, (pts.get(k) || 0) + (5 - i)); }));
         const overall = [...pts].map(([name, score]) => ({ id: 'o-' + name, name, score })).sort((a, b) => b.score - a.score).slice(0, 5);
         overallEl.innerHTML = artBoard('champions', null, overall, v => v + ' pts');
         boardsEl.innerHTML = GAMES.map((g, i) => `<div class="gb">${artBoard(['booth_a', 'booth_b', 'booth_c'][i % 3], g.title, tables[i], v => v)}<button class="play" data-id="${g.id}" aria-label="Play ${g.title}"></button></div>`).join('');

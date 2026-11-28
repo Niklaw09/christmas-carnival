@@ -197,3 +197,11 @@
 .card .acct small { display: block; font-size: .6em; opacity: .85; margin-top: .35em; }
 .card .acct a { color: #f6c453; }
 .card .acct .btn.gold, .card .btn.gold.signin { width: 100%; font-size: .7em; margin-top: .4em; }
+
+.xr.guest { color: #bfe8ff; }
+.xr.guest .in { color: #9fdcff; }
+.xr.guest .sc { color: #9fdcff; text-shadow: 0 0 .4em rgba(140,210,255,.5); }
+.xr.guest .in em { font-style: normal; font-size: .62em; letter-spacing: .08em; margin-left: .5em; padding: .1em .35em; border-radius: .3em; background: #2f7fb5; color: #fff; vertical-align: .15em; }
+.card .guestnote { display: block; color: #9fdcff; font-size: .8em; margin: .2em 0 .4em; }
+.card .acct .guestbtn { margin-top: .4em; }
+.card input.name.ini { letter-spacing: .5em; text-align: center; }
