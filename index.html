@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261128120657">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261128123918">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -62,7 +62,7 @@
     @keyframes twinkle { to { opacity: .35; } }
     #intro .i-start { position: relative; text-align: center; padding: 24px; display: grid; gap: 14px; justify-items: center; animation: popin .6s cubic-bezier(.3,1.5,.5,1) both; }
     @keyframes popin { from { transform: scale(.6); opacity: 0; } }
-    #intro .i-logo { width: min(62vw, 300px); filter: drop-shadow(0 4px 12px rgba(0,0,0,.5)); }
+    #intro .i-logo { width: min(74vw, 360px); aspect-ratio: 640 / 300; margin: -6% 0 -4%; }
     #intro h1 { margin: 0; font: 400 clamp(28px, 8vw, 44px)/1.05 Rye, Georgia, serif; color: #f6c453; text-shadow: 0 3px 0 #8c0b20, 0 0 22px rgba(246,196,83,.45); }
     #intro .i-music { margin-top: 10px; font: 800 20px/1 Nunito, sans-serif; color: #fff4d6; background: linear-gradient(#d2203a, #93091f); border: 3px solid #f6c453; border-radius: 40px; padding: 16px 28px; cursor: pointer;
       box-shadow: 0 8px 24px rgba(0,0,0,.45); animation: ipulse 1.6s ease-in-out infinite; }
@@ -235,7 +235,7 @@
   <div id="intro" hidden aria-live="polite">
     <div class="i-stars"></div>
     <div class="i-start">
-      <img class="i-logo" src="kit/art/logo.webp" alt="High Point Perspective">
+      <canvas class="i-logo" width="640" height="300" role="img" aria-label="High Point Perspective"></canvas>
       <h1>12 Days of<br>Christmas Carnival</h1>
       <button class="i-music">🎵 Turn on the music</button>
       <button class="i-quiet">Continue without sound</button>
@@ -285,26 +285,27 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128120657';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128120657';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128120657';
-    import { Music, Sound, Voice } from './kit/audio.js?v=20261128120657';
-    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261128120657';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128120657';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128123918';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128123918';
+    import { drawLogoSign } from './kit/scenery.js?v=20261128123918';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128123918';
+    import { Music, Sound, Voice } from './kit/audio.js?v=20261128123918';
+    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261128123918';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128123918';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261128120657';
-    import ringtoss from './games/ringtoss/game.js?v=20261128120657';
-    import duckpond from './games/duckpond/game.js?v=20261128120657';
-    import whack from './games/whack/game.js?v=20261128120657';
-    import claw from './games/claw/game.js?v=20261128120657';
-    import bowling from './games/bowling/game.js?v=20261128120657';
-    import plinko from './games/plinko/game.js?v=20261128120657';
-    import chimney from './games/chimney/game.js?v=20261128120657';
-    import balloon from './games/balloon/game.js?v=20261128120657';
-    import fishing from './games/fishing/game.js?v=20261128120657';
-    import race from './games/race/game.js?v=20261128120657';
-    import wheel from './games/wheel/game.js?v=20261128120657';
-    import newclient from './games/newclient/game.js?v=20261128120657';
+    import snowball from './games/snowball/game.js?v=20261128123918';
+    import ringtoss from './games/ringtoss/game.js?v=20261128123918';
+    import duckpond from './games/duckpond/game.js?v=20261128123918';
+    import whack from './games/whack/game.js?v=20261128123918';
+    import claw from './games/claw/game.js?v=20261128123918';
+    import bowling from './games/bowling/game.js?v=20261128123918';
+    import plinko from './games/plinko/game.js?v=20261128123918';
+    import chimney from './games/chimney/game.js?v=20261128123918';
+    import balloon from './games/balloon/game.js?v=20261128123918';
+    import fishing from './games/fishing/game.js?v=20261128123918';
+    import race from './games/race/game.js?v=20261128123918';
+    import wheel from './games/wheel/game.js?v=20261128123918';
+    import newclient from './games/newclient/game.js?v=20261128123918';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, plinko, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -494,6 +495,15 @@
         setTimeout(() => Music.setLevel?.(0.28), shedAt * 1000 + 1400);
       }
       const intro = document.getElementById('intro');
+      // opening logo: the Christmas version (Santa hat + blinking lights), same as in the games
+      { const cv = intro.querySelector('canvas.i-logo'), c = cv.getContext('2d');
+        const ld = (src) => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+        Promise.all([ld('kit/art/logo.webp'), ld('kit/art/hat.webp')]).then(([logo, hat]) => {
+          c.fillRect = () => {};    // skip the dark glow box behind it
+          const tick = (now) => { if (!cv.isConnected || intro.hidden) return; c.clearRect(0, 0, cv.width, cv.height);
+            drawLogoSign(c, { logo, hat }, now / 1000, { cx: 320, cy: 172, w: 520 }); requestAnimationFrame(tick); };
+          requestAnimationFrame(tick);
+        }); }
       let introSeen = false; try { introSeen = sessionStorage.getItem('carnival.intro') === '1'; } catch {}
       if (!MODS[startId] && !introSeen) {
         try { sessionStorage.setItem('carnival.intro', '1'); } catch {}

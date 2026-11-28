@@ -1,8 +1,8 @@
 // ELF WHACK-A-MOLE — bonk the elves popping out of the presents. Don't bonk Santa!
 // The pop-up pattern is fixed (same for every player) and gets quicker as the round goes on.
-import { makeBlocker } from '../../kit/blocker.js?v=20261128120657';
-import { Voice } from '../../kit/audio.js?v=20261128120657';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawBubble, drawProp, drawHiddenCamera } from '../../kit/scenery.js?v=20261128120657';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128123918';
+import { Voice } from '../../kit/audio.js?v=20261128123918';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawBubble, drawProp, drawHiddenCamera } from '../../kit/scenery.js?v=20261128123918';
 // Things elves say on shoot day (only from the top row, so they never cover a target)
 const LINES = ['Can we get the photos tonight? We want them for Christmas morning!', 'My cousin got a drone for Christmas.', 'Can you Photoshop the Christmas lights off the house?', 'Can you make the living room fit a 20-foot Christmas tree?', 'The house isn’t quite ready. They’re still unwrapping presents.', 'Can you remove the neighbor’s inflatable Santa?', 'It’s only a quick shoot! You’ll be home before Christmas dinner!', 'The seller forgot we were coming. They’re still in their Christmas pajamas.', 'Can you make it look like July? And leave the Christmas lights?', 'My cousin has a drone. And a reindeer.', 'Can you make the gingerbread house look bigger?', 'The workshop isn’t quite ready.', 'Can you make it look like it’s not snowing?'];
 const ELF_VOICE = (i) => new URL(`../../kit/voice/elf_${i + 1}.mp3`, import.meta.url).href;
