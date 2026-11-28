@@ -2,7 +2,7 @@
 // Tap the water to drop your hook to that depth; any fish that swims into it is caught.
 // Small fish +1, big fish +2, golden fish +5; the boot and tin can are worth nothing.
 // The fish schedule is fixed, so every player sees the same fish at the same time.
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawSign, drawBubble, drawHiddenCamera } from '../../kit/scenery.js?v=20261128131106';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawSign, drawBubble, drawHiddenCamera } from '../../kit/scenery.js?v=20261128131651';
 
 const ICE_Y = 218;                 // water level in the ice hole (stage px)
 const HOLE_X = 270;

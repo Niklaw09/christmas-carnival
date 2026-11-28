@@ -12,6 +12,11 @@ export const SPONSORS = {
     card: '',            // gift-card style tag at the bottom right
     url: '',             // their website (opens in a new tab)
   },
+  chimney: {
+    enabled: false,
+    name: '',            // shows as "Chimney swept by ___" while the sweep works, and on the results button
+    url: '',
+  },
 };
 // what the signs say while no business is featured
 export const DEFAULTS = {
@@ -22,6 +27,7 @@ export const DEFAULTS = {
     subline: 'Too fast in a corner and you’ll spin out!',
     card: 'Merry Christmas!',
   },
+  chimney: { name: '' },
 };
 export function sponsorFor(id) {
   const s = SPONSORS[id], d = DEFAULTS[id] || {};

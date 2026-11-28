@@ -1,10 +1,10 @@
 // Carnival arcade runner: shared by all 12 games.
 // Handles the stage, game loop, 3-2-1-GO, timer, buzzer beaters,
 // results screen, arcade name entry and the top-5 leaderboard.
-import { world, drawLogoSign } from './scenery.js?v=20261128131106';
-import { Sound, Music, Voice } from './audio.js?v=20261128131106';
-import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTitle } from './leaderboard.js?v=20261128131106';
-import { Cloud, signIn } from './cloud.js?v=20261128131106';
+import { world, drawLogoSign } from './scenery.js?v=20261128131651';
+import { Sound, Music, Voice } from './audio.js?v=20261128131651';
+import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTitle } from './leaderboard.js?v=20261128131651';
+import { Cloud, signIn } from './cloud.js?v=20261128131651';
 let lastName = '';   // remembered for this visit only, never saved on the phone
 
 const CLIENT_SIGN = `<div class="clientsign"><small>\u2605 CLIENT APPRECIATION \u2605</small><b>For every High Point client, past &amp; present</b></div>`;
@@ -91,6 +91,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
   const toStage = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * view.H, t: performance.now() / 1000 }; };
   canvas.addEventListener('pointerdown', (e) => {
     Sound.unlock();
+    if (state === 'preroll') { skipPre = true; return; }   // tap skips the little intro scene
     if (state !== 'play') return;
     canvas.setPointerCapture(e.pointerId);
     game.pointerDown?.(toStage(e));
@@ -145,10 +146,11 @@ export async function runArcade(mount, gameDef, opts = {}) {
   }
 
   let roundP = null;
+  let skipPre = false;
   function startCountdown() {
     roundP = gameDef.noBoard && !gameDef.serverRounds ? null : Leaderboard.startRound(gameDef.id).catch((e) => { flashToast(e.message); return null; });
     game.reset();
-    state = 'countdown'; t = 0; timeLeft = ROUND; lastShown = -1; lastScore = 0; overtime = 0;
+    state = gameDef.preroll ? 'preroll' : 'countdown'; skipPre = false; t = 0; timeLeft = ROUND; lastShown = -1; lastScore = 0; overtime = 0;
     scoreEl.textContent = '0'; timeEl.textContent = ROUND;
     if (gameDef.hud !== false) hud.classList.remove('hidden'); timePlate.classList.remove('hurry');
   }
@@ -244,7 +246,9 @@ export async function runArcade(mount, gameDef, opts = {}) {
     const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
     t += dt;
 
-    if (state === 'countdown') {
+    if (state === 'preroll') {           // a short scene before the countdown (e.g. the chimney sweep)
+      if (t >= gameDef.preroll || skipPre) { state = 'countdown'; t = 0; game.prerollDone?.(); }
+    } else if (state === 'countdown') {
       const n = 3 - Math.floor(t / 0.75);
       if (n !== lastShown) {
         lastShown = n;
