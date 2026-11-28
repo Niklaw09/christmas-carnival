@@ -116,6 +116,7 @@
     .boards { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 18px 4px 10px; -webkit-overflow-scrolling: touch; }
     .boards > .gb { flex: 0 0 min(78vw, 300px); min-width: 0; scroll-snap-align: center; font-size: 15px; }
     .gb { position: relative; }
+    .boards .artboard { cursor: pointer; }
     .artboard { position: relative; width: 100%; aspect-ratio: 1199 / 1312; container-type: inline-size; }
     .artboard img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; }
     .artboard .bt { position: absolute; display: grid; place-items: center; text-align: center; overflow: hidden; text-wrap: balance; font: 400 7.4cqw/1.02 Rye, Georgia, serif; color: #8b1a1a; text-shadow: 0 1px 0 rgba(255,240,210,.8); padding: 0 4%; }
@@ -336,6 +337,11 @@
         boardsEl.insertAdjacentHTML('beforeend', `<div class="gb">${artBoard('newclient', null, ncRows, v => v)}<button class="play" data-id="${NEW_CLIENT.id}" aria-label="Play The Reluctant Realtor, the New Client Challenge"></button></div>`);
         fitTitles(boardsEl);
         boardsEl.querySelectorAll('.play').forEach(b => b.onclick = () => { Sound.unlock(); Sound.play('click'); openGame(b.dataset.id); });
+        // tapping the board picture plays that game too
+        boardsEl.querySelectorAll('.gb').forEach(gb => { const pb = gb.querySelector('.play'), art = gb.querySelector('.artboard');
+          art.setAttribute('role', 'button'); art.setAttribute('aria-label', pb.getAttribute('aria-label')); art.tabIndex = 0;
+          art.onclick = () => pb.onclick();
+          art.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pb.onclick(); } }; });
       }
       const step = (d) => boardsEl.scrollBy({ left: d * (boardsEl.firstElementChild?.offsetWidth + 14 || 300), behavior: 'smooth' });
       calEl.querySelector('.prev').onclick = () => step(-1);
