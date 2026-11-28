@@ -118,19 +118,27 @@ export async function runArcade(mount, gameDef, opts = {}) {
     card.querySelector('.back')?.addEventListener('click', () => { Sound.play('click'); opts.onExit(); });
     card.querySelector('.primary').onclick = () => { Sound.unlock(); Music.use(gameDef.music); Music.start(); Sound.play('click'); card.remove(); startCountdown(); };
     const acct = card.querySelector('.acct');
+    let st = null;   // carnival status: phase, today's featured game, and whether this player is a client
+    const clientNote = () => {
+      if (!Cloud.email || gameDef.id === 'newclient' || !st?.me || st.me.is_client) return '';
+      return `<small class="notclient">This email isn’t on our client list, so scores are just for fun. Ordered from us under a different email? Sign in with that one, or email nick@highpointperspective.com. New to High Point? <a href="#newclient">Play The Reluctant Realtor</a> for up to $50 credit.</small>`;
+    };
     const paintAcct = () => {
       acct.innerHTML = Cloud.email
-        ? `<small>Playing as <b>${esc(Cloud.email)}</b> · <a href="#" class="so">sign out</a></small>`
+        ? `<small>Playing as <b>${esc(Cloud.email)}</b> · <a href="#" class="so">sign out</a></small>${clientNote()}`
         : `<button class="btn gold signin">${gameDef.id === 'newclient' ? 'SIGN IN TO EARN YOUR CREDIT' : 'SIGN IN TO PLAY FOR PRIZES'}</button>${gameDef.id === 'newclient' ? '' : '<button class="btn ghost guestbtn">PLAY AS GUEST</button><small>Prizes go to High Point clients who sign in · guests post 3 initials for 24 hours</small>'}`;
       card.querySelector('.primary').textContent = Cloud.email || gameDef.id === 'newclient' ? 'PLAY' : 'PLAY AS GUEST';
       card.querySelector('.primary').classList.toggle('hidden', !Cloud.email && gameDef.id !== 'newclient');
       acct.querySelector('.guestbtn')?.addEventListener('click', () => card.querySelector('.primary').onclick());
       acct.querySelector('.so')?.addEventListener('click', (e) => { e.preventDefault(); Cloud.signOut(); paintAcct(); });
-      acct.querySelector('.signin')?.addEventListener('click', async () => { Sound.play('click'); await signIn(); paintAcct(); });
+      acct.querySelector('.signin')?.addEventListener('click', async () => { Sound.play('click'); await signIn(); st = await carnivalStatus(); paintAcct(); });
     };
     paintAcct();
     ui.appendChild(card);
-    await carnivalStatus();
+    st = await carnivalStatus();
+    if (st?.phase === 'contest' && st.featured === gameDef.id)
+      card.querySelector('.marquee').insertAdjacentHTML('afterend', `<div class="featbadge">\u2B50 TODAY’S FEATURED GAME \u00B7 TOP 3 WIN CREDIT \u2B50</div>`);
+    paintAcct();
     if (!gameDef.noBoard) card.querySelector('.mini-board').innerHTML = boardHTML(await Leaderboard.top(gameDef.id), null, true, boardTitle().replace('TOP 5', 'TOP 5 TO BEAT'));
   }
 

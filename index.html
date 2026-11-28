@@ -97,6 +97,13 @@
     .radio.on .note { animation-duration: 1.6s; }
     .radio .note:nth-child(1) { left: 80%; top: 20%; } .radio .note:nth-child(2) { left: 60%; top: 0; animation-delay: .6s; } .radio .note:nth-child(3) { left: 15%; top: 10%; animation-delay: 1.2s; } .radio .note:nth-child(4) { left: 40%; top: -5%; animation-delay: 1.8s; }
     @keyframes float { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px) rotate(25deg); } }
+    .featured-banner { display: flex; justify-content: center; margin: 0 12px 14px; }
+    .featured-banner .fbtn, .featured-banner .fnote { display: block; max-width: 460px; width: 100%; text-align: center; border-radius: 14px; padding: 10px 14px;
+      background: linear-gradient(#c8102e, #93091f); border: 2px solid #f6c453; color: #fff4d6; font: 10px/1.6 'Press Start 2P', monospace; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+    .featured-banner .fbtn { cursor: pointer; animation: breathe 1.6s ease-in-out infinite; }
+    .featured-banner b { display: block; font: 400 24px/1.2 Rye, Georgia, serif; color: #f6c453; margin: 4px 0; }
+    .featured-banner small { display: block; font: 700 13px/1.35 Nunito, sans-serif; opacity: .9; }
+    .featured-banner .fnote { background: rgba(255,255,255,.06); }
     .nowplaying { text-align: center; font: 10px 'Press Start 2P', monospace; color: #f6c453; min-height: 1.4em; margin: 0 0 12px; letter-spacing: .04em; }
     .bar { position: relative; z-index: 1; width: min(100vw, 640px); box-sizing: border-box; padding: 14px 16px 90px; background: linear-gradient(#1b1440, #0d0d26); }
     .msg-line { text-align: center; font: italic 700 16px/1.4 Nunito, sans-serif; margin: 2px 0 12px; color: #f6e7cf; }
@@ -140,6 +147,7 @@
     </div>
     <div class="bar">
       <p class="nowplaying"></p>
+      <div class="featured-banner"></div>
       <p class="msg-line">This Christmas, we're not asking for your business.<br>We're thanking you for the business you've already given us.</p>
       <section class="hall" aria-label="Leaderboards">
         <h2 class="sr">Carnival Champions</h2>
@@ -158,7 +166,7 @@
     import { GAMES, NEW_CLIENT } from './kit/games.js';
     import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js';
     import { Music, Sound } from './kit/audio.js';
-    import { Leaderboard } from './kit/leaderboard.js';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
     import snowball from './games/snowball/game.js';
     import ringtoss from './games/ringtoss/game.js';
@@ -250,6 +258,20 @@
         a.innerHTML = `<img src="kit/art/cal/booth${i}.webp" alt="">`;
         a.onclick = () => go(a, g.id);
         doors.appendChild(a);
+      });
+      // today's featured game: glowing booth + banner (contest), or a practice/closed notice
+      carnivalStatus().then((st) => {
+        const fb = calEl.querySelector('.featured-banner'); if (!st || !fb) return;
+        if (st.phase === 'contest' && st.featured) {
+          const i = GAMES.findIndex(g => g.id === st.featured), g = GAMES[i];
+          doors.querySelectorAll('.door.past')[i]?.classList.add('today');
+          fb.innerHTML = `<button class="fbtn">\u2B50 TODAY’S FEATURED GAME \u2B50<b>${g.title}</b><small>Top 3 scores today win HD Photo Hub credit \u25B8</small></button>`;
+          fb.querySelector('.fbtn').onclick = () => { Sound.unlock(); Sound.play('click'); openGame(g.id); };
+        } else if (st.phase === 'practice') {
+          fb.innerHTML = `<div class="fnote">\u{1F3AA} PRACTICE WEEK \u{1F3AA}<small>Every game is open. The contest and daily prizes start Sunday, December 13.</small></div>`;
+        } else if (st.phase === 'closed') {
+          fb.innerHTML = `<div class="fnote">\u{1F384} THE CARNIVAL HAS CLOSED \u{1F384}<small>Thank you for playing, and Merry Christmas!</small></div>`;
+        }
       });
       const nc = document.createElement('button');
       nc.className = 'door sign'; place(nc, SIGN);

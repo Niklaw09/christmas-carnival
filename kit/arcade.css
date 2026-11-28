@@ -221,3 +221,9 @@
 /* comfortable thumb targets on small phones */
 .card .btn { min-height: 38px; }
 .card .row .btn { min-height: 36px; }
+
+.card .featbadge { margin: .3em auto .2em; width: fit-content; padding: .3em .8em; border-radius: 1em; background: #f6c453; color: #5a0a14;
+  font-family: var(--pixel); font-size: .5em; letter-spacing: .06em; animation: featpulse 1.4s ease-in-out infinite; }
+@keyframes featpulse { 50% { box-shadow: 0 0 1em rgba(246,196,83,.9); } }
+.card .acct .notclient { display: block; margin-top: .5em; color: #ffd9a0; font-size: .78em; line-height: 1.35; }
+.card .acct .notclient a { color: #f6c453; pointer-events: auto; }

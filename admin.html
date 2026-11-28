@@ -30,7 +30,7 @@
     <section><h2>New clients to review</h2><p class="hint">Check the card, set up their HD Photo Hub profile, then approve. Credit only counts once approved.</p><div id="nc"></div></section>
     <section><h2>Daily winners</h2><p class="hint">Top 3 verified clients on each day’s featured game. Apply these as HD Photo Hub credit.</p><div id="daily"></div></section>
     <section><h2>Grand prize standings</h2><p class="hint">Carnival Champion points from the contest (Dec 13–24). #1 wins the Settlers Inn gift card.</p><div id="grand"></div></section>
-    <section><h2>Everyone who signed in</h2><p class="hint">“Hide” removes all of a player’s scores from every board (cheating or a bad name). You can undo it.</p><div id="players"></div></section>
+    <section><h2>Everyone who signed in</h2><p class="hint">“Hide” removes all of a player’s scores from every board (cheating or a bad name). You can undo it. Everyone marked “Yes” gets the $25 thank-you credit. If a past client (ordered on or before Nov 28) signed in with a different email, use “Mark as client” so they can win.</p><div id="players"></div></section>
   </div>
 </main>
 <script type="module">
@@ -60,7 +60,7 @@ async function load() {
   ], r.new_clients);
   $('#daily').innerHTML = table([['Day', d => esc(d.day)], ['Game', d => esc(d.game)], ['Place', d => '#' + d.place], ['Name', d => esc(d.display_name)], ['Email', d => esc(d.email)], ['Score', d => d.score], ['Credit', d => '$' + d.credit_dollars]], r.daily);
   $('#grand').innerHTML = table([['#', (g) => r.grand.indexOf(g) + 1], ['Name', g => esc(g.name)], ['Email', g => esc(g.email)], ['Points', g => g.points]], r.grand);
-  $('#players').innerHTML = table([['Email', p => esc(p.email)], ['Client?', p => p.is_client ? '<span class="yes">Yes</span>' : 'No'], ['Signed up', p => fmt(p.signed_up)], ['Rounds', p => p.rounds_posted],
+  $('#players').innerHTML = table([['Email', p => esc(p.email)], ['Client?', p => p.is_client ? `<span class="yes">Yes</span> <button data-client="${esc(p.email)}" data-v="0">Undo</button>` : `No <button data-client="${esc(p.email)}" data-v="1">Mark as client</button>`], ['Signed up', p => fmt(p.signed_up)], ['Rounds', p => p.rounds_posted],
     ['', p => `<button data-hide="${esc(p.email)}">Hide</button> <button data-unhide="${esc(p.email)}">Unhide</button>`]], r.players);
   for (const img of document.querySelectorAll('img[data-path]')) {
     Cloud.cardUrl(img.dataset.path).then(u => { img.src = u; img.onclick = () => open(u, '_blank'); }).catch(() => img.alt = 'card unavailable');
@@ -71,6 +71,7 @@ document.addEventListener('click', async (e) => {
   try {
     if (b.dataset.u) { await Cloud.rpc('admin_review_new_client', { p_user: b.dataset.u, p_status: b.dataset.s }); load(); }
     else if (b.dataset.hide && confirmHide(b.dataset.hide)) { await Cloud.rpc('admin_hide_player', { p_email: b.dataset.hide, p_hidden: true }); load(); }
+    else if (b.dataset.client) { await Cloud.rpc('admin_set_client', { p_email: b.dataset.client, p_is_client: b.dataset.v === '1' }); load(); }
     else if (b.dataset.unhide) { await Cloud.rpc('admin_hide_player', { p_email: b.dataset.unhide, p_hidden: false }); load(); }
   } catch (x) { alertBox(x.message); }
 });
