@@ -1,14 +1,15 @@
 // Animated calendar poster (booth art): snow falls behind the booths, the Ferris wheel
 // turns, lights twinkle, the High Point sign wears its Santa hat and lights, and Santa's
 // sleigh flies over every 30 seconds. Booths are real buttons that wiggle.
-import { ART, WHEEL, LOGO, TITLE, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, LIGHTS } from './calendar-data.js?v=20261128113832';
-import { drawLogoSign } from './scenery.js?v=20261128113832';
+import { ART, WHEEL, LOGO, TITLE, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, LIGHTS } from './calendar-data.js?v=20261128113940';
+import { drawLogoSign } from './scenery.js?v=20261128113940';
 
-const SANTA_EVERY = 24, SANTA_DUR = 7.5;   // slower flight so the towed banner can be read
+const SANTA_EVERY = 24, SANTA_DUR = 9;   // slower flight so the towed banner can be read
 export const pct = (v, total) => (v / total * 100) + '%';
 export { BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART };
 
-import { SERVICES, BOOK_URL } from './services.js?v=20261128113832';
+import { makeFlag } from './flag-banner.js?v=20261128113940';
+import { SERVICES, BOOK_URL } from './services.js?v=20261128113940';
 export function animatePoster(poster) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   poster.style.backgroundImage = 'url(kit/art/cal/base.webp)';
@@ -23,7 +24,7 @@ export function animatePoster(poster) {
   poster.appendChild(sky);
 
   // Santa tows a banner with one of High Point's services; tap it to book
-  let svc = Math.floor(Math.random() * SERVICES.length), lastFlight = -1, bannerBox = null;
+  let svc = Math.floor(Math.random() * SERVICES.length), lastFlight = -1, bannerBox = null; const flag = makeFlag();
   const bannerBtn = document.createElement('a');
   bannerBtn.className = 'flyby'; bannerBtn.href = BOOK_URL; bannerBtn.target = '_blank'; bannerBtn.rel = 'noopener';
   bannerBtn.style.display = 'none'; poster.appendChild(bannerBtn);
@@ -64,7 +65,7 @@ export function animatePoster(poster) {
     const st = (t + SANTA_EVERY - 4) % SANTA_EVERY, flight = Math.floor((t + SANTA_EVERY - 4) / SANTA_EVERY);
     if (flight !== lastFlight) { lastFlight = flight; svc = (svc + 1) % SERVICES.length; }
     bannerBox = null;
-    if (!reduce && st < SANTA_DUR && santa.naturalWidth) drawSanta(k, st / SANTA_DUR);
+    if (!reduce && st < SANTA_DUR && santa.naturalWidth) drawSanta(k, st / SANTA_DUR, dt);
     if (bannerBox) Object.assign(bannerBtn.style, { display: 'block', left: (bannerBox.x / ART.w * 100) + '%', top: (bannerBox.y / ART.h * 100) + '%', width: (bannerBox.w / ART.w * 100) + '%', height: (bannerBox.h / ART.h * 100) + '%' });
     else bannerBtn.style.display = 'none';
     bannerBtn.setAttribute('aria-label', `${SERVICES[svc].title}: book High Point Perspective`);
@@ -209,28 +210,13 @@ export function animatePoster(poster) {
     }
     ctx.restore();
   }
-  function drawSanta(ctx, u) {
+  function drawSanta(ctx, u, fdt = 0.016) {
     const w = 380, h = w * santa.naturalHeight / santa.naturalWidth;
-    const x = -w - 40 + u * (ART.w + w + 80), y = 230 - u * 190 + Math.sin(u * Math.PI * 3) * 10;
+    const x = -w - 40 + u * (ART.w + w + 80 + 450), y = 230 - u * 190 + Math.sin(u * Math.PI * 3) * 10;
     ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(-0.16); ctx.globalAlpha = 0.9;
     ctx.shadowColor = 'rgba(255,220,150,.5)'; ctx.shadowBlur = 8; ctx.drawImage(santa, -w / 2, -h / 2, w, h); ctx.restore();
-    // the towed banner: rope from the sleigh, then a cream banner with the service and a joke
-    const S = SERVICES[svc]; ctx.save();
-    ctx.font = '800 30px Nunito, sans-serif'; const w1 = ctx.measureText(S.title).width;
-    ctx.font = '700 22px Nunito, sans-serif'; const w2 = ctx.measureText(S.joke + '  · tap to book ▸').width;
-    const bw = Math.max(w1, w2) + 44, bh = 78, sway = Math.sin(t * 3) * 4;
-    const sx = x + w * 0.06, sy = y + h * 0.62;                       // back of the sleigh
-    const bx = sx - 70 - bw, by = sy - bh / 2 + 14 + sway;
-    ctx.strokeStyle = 'rgba(255,240,210,.9)'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx - 35, sy + 14, bx + bw, by + 12); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx - 35, sy + 20, bx + bw, by + bh - 12); ctx.stroke();
-    ctx.shadowColor = 'rgba(20,10,50,.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
-    ctx.fillStyle = '#fff6e3'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill();
-    ctx.shadowColor = 'transparent'; ctx.strokeStyle = '#c8102e'; ctx.lineWidth = 4; ctx.stroke();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#b3121f'; ctx.font = '800 30px Nunito, sans-serif'; ctx.fillText(S.title, bx + bw / 2, by + 28);
-    ctx.fillStyle = '#4a2410'; ctx.font = '700 22px Nunito, sans-serif'; ctx.fillText(S.joke + '  · tap to book ▸', bx + bw / 2, by + 56);
-    ctx.restore();
-    bannerBox = { x: bx, y: by, w: bw, h: bh };
+    // the towed banner: starry-night cloth waving behind the sleigh
+    bannerBox = flag.draw(ctx, x + w * 0.06, y + h * 0.62, SERVICES[svc], fdt, { width: 380, rope: 70 });
     for (let i = 0; i < 3; i++) dust.push({ x: x + w * 0.08 + (Math.random() - 0.5) * 18, y: y + h * 0.6 + (Math.random() - 0.5) * 10, vx: -30 - Math.random() * 40, vy: 10 + Math.random() * 40, t: 0, life: 0.8 + Math.random() * 1.2, r: 1.2 + Math.random() * 2.4 });
   }
   function drawDust(ctx, dt) {
