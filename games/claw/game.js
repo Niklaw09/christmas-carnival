@@ -16,7 +16,7 @@ export default {
   base: new URL('./', import.meta.url).href,
   title: 'Candy Cane Claw',
   howTo: 'The claw slides back and forth. <b>Tap to drop it</b> right on top of a prize! Plush toys <b>+1</b>, the gold-star present <b>+3</b>.',
-  duration: 10, overtime: 2.5, music: { song: 'jingleBells', inst: 'pluck', tempo: 118 },
+  duration: 20, overtime: 2.5, music: { song: 'jingleBells', inst: 'pluck', tempo: 118 },
   scoreLabel: 'PRIZE POINTS',
   statLine: (s) => `${s.made} prizes grabbed from ${s.thrown} drops`,
   assets: {
@@ -55,7 +55,7 @@ function create({ view, assets, sound }) {
     const c = claw; c.t += dt;
     const dropLen = prizeTop() - RAIL_Y - CLAW_H + 30;
     if (c.mode === 'sweep' && state !== 'results') {
-      const v = 175 + playT * 9;
+      const v = 175 + playT * 4.5;
       c.x += c.dir * v * dt;
       if (c.x > X_MAX) { c.x = X_MAX; c.dir = -1; } if (c.x < X_MIN) { c.x = X_MIN; c.dir = 1; }
     } else if (c.mode === 'drop') {

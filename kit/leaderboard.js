@@ -47,7 +47,7 @@ export async function carnivalStatus() {
   try { const st = await Cloud.rpc('carnival_status'); phase = st.phase; return st; } catch { return null; }
 }
 export const boardTitle = () => phase === 'practice' ? 'PRACTICE TOP 5' : 'TOP 5';
-const seed = (game) => (SEED[game] || []).map(([name, score], i) => ({ id: 'seed' + i, name, score }));
+const seed = () => [];   // no sample names: show an empty board if the server can't be reached
 
 export const Leaderboard = {
   online: true,
@@ -70,18 +70,17 @@ export const Leaderboard = {
   },
   // rounds are opened on the server so a score can only be posted for a round that really happened
   async startRound(game) {
-    if (Cloud.email) return { id: (await Cloud.rpc('start_round', { p_game: game })).round, guest: false };
-    if (game === 'newclient') return null;                       // credit needs a real sign-in
+    // open play: everyone plays the same way, no sign-in (prize rounds are on hold)
     return { id: (await Cloud.rpc('start_guest_round', { p_game: game })).round, guest: true };
   },
   async submit(game, { name, score, round }) {
     if (!round) throw new Error('Sign in before your round to post scores');
     if (round.guest) {
-      const ini = String(name || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
-      if (!ini) throw new Error('Enter your initials');
-      if (!nameAllowed(ini.padEnd(2, ini))) throw new Error('Let’s keep it merry — try other initials');
+      const ini = cleanName(name);
+      if (ini.length < 2) throw new Error('Type at least 2 letters');
+      if (!nameAllowed(ini)) throw new Error('Let’s keep it merry — try another name');
       await Cloud.rpc('submit_guest_score', { p_round: round.id, p_score: score, p_initials: ini });
-      const rows = await this.top(game), i = rows.findIndex(r => r.guest && r.name === ini && r.score === score);
+      const rows = await this.top(game), i = rows.findIndex(r => r.name === ini && r.score === score);
       return { rank: i + 1, row: { id: 'r' + i, name: ini, score }, made: i >= 0 };
     }
     name = cleanName(name);

@@ -105,7 +105,6 @@ export async function runArcade(mount, gameDef, opts = {}) {
     state = 'intro';
     const card = $(`
       <div class="card intro">
-        ${gameDef.id === 'newclient' ? '' : CLIENT_SIGN}
         <div class="marquee">${gameDef.title}</div>
         <p>${gameDef.howTo}</p>
         <div class="mini-board"></div>
@@ -124,11 +123,12 @@ export async function runArcade(mount, gameDef, opts = {}) {
       return `<small class="notclient">This email isn’t on our client list, so scores are just for fun. Ordered from us under a different email? Sign in with that one, or email nick@highpointperspective.com. New to High Point? <a href="#newclient">Play The Reluctant Realtor</a> for up to $50 credit.</small>`;
     };
     const paintAcct = () => {
-      acct.innerHTML = Cloud.email
+      acct.innerHTML = '';   // open play: no sign-in (the prize contest is on hold)
+      if (false) acct.innerHTML = Cloud.email
         ? `<small>Playing as <b>${esc(Cloud.email)}</b> · <a href="#" class="so">sign out</a></small>${clientNote()}`
         : `<button class="btn gold signin">${gameDef.id === 'newclient' ? 'SIGN IN TO EARN YOUR CREDIT' : 'SIGN IN TO PLAY FOR PRIZES'}</button>${gameDef.id === 'newclient' ? '' : '<button class="btn ghost guestbtn">PLAY AS GUEST</button><small>Prizes go to High Point clients who sign in · guests post 3 initials for 24 hours</small>'}`;
-      card.querySelector('.primary').textContent = Cloud.email || gameDef.id === 'newclient' ? 'PLAY' : 'PLAY AS GUEST';
-      card.querySelector('.primary').classList.toggle('hidden', !Cloud.email && gameDef.id !== 'newclient');
+      card.querySelector('.primary').textContent = 'PLAY';
+      card.querySelector('.primary').classList.remove('hidden');
       acct.querySelector('.guestbtn')?.addEventListener('click', () => card.querySelector('.primary').onclick());
       acct.querySelector('.so')?.addEventListener('click', (e) => { e.preventDefault(); Cloud.signOut(); paintAcct(); });
       acct.querySelector('.signin')?.addEventListener('click', async () => { Sound.play('click'); await signIn(); st = await carnivalStatus(); paintAcct(); });
@@ -136,7 +136,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
     paintAcct();
     ui.appendChild(card);
     st = await carnivalStatus();
-    if (st?.phase === 'contest' && st.featured === gameDef.id)
+    if (false && st?.phase === 'contest' && st.featured === gameDef.id)
       card.querySelector('.marquee').insertAdjacentHTML('afterend', `<div class="featbadge">\u2B50 TODAY’S FEATURED GAME \u00B7 TOP 3 WIN CREDIT \u2B50</div>`);
     paintAcct();
     if (!gameDef.noBoard) card.querySelector('.mini-board').innerHTML = boardHTML(await Leaderboard.top(gameDef.id), null, true, boardTitle().replace('TOP 5', 'TOP 5 TO BEAT'));
@@ -166,7 +166,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
   }
 
   async function showResults(s, made, round) {
-    const canPost = !!(round && s.score > 0), guest = !!round?.guest;
+    const canPost = !!(round && s.score > 0), guest = false;   // everyone posts a name now
     const toBeat = await Leaderboard.toBeat(gameDef.id);
     const card = $(`
       <div class="card results">
@@ -182,9 +182,9 @@ export async function runArcade(mount, gameDef, opts = {}) {
           <button class="btn gold submit" type="submit">POST MY SCORE</button>
           <div class="msg"></div>
         </form>` : `
-        <div class="statline dim tobeat">${made ? 'That’s a Top 5 score! Sign in so your next one counts.' : toBeat > 1 ? `Score <b>${toBeat}</b> to make the Top 5!` : ''}</div>
+        <div class="statline dim tobeat">${made ? 'That’s a Top 5 score!' : toBeat > 1 ? `Score <b>${toBeat}</b> to make the Top 5!` : ''}</div>
         `}
-        ${Cloud.email ? '' : '<button class="btn gold signin">SIGN IN TO PLAY FOR PRIZES</button>'}
+
         <button class="btn primary again">PLAY AGAIN</button>
         <div class="row">
           <button class="btn ghost lb">TOP 5</button>
@@ -205,7 +205,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
         submit.disabled = true; input.blur();
         try {
           lastName = name; const { rank, row } = await Leaderboard.submit(gameDef.id, { name, score: s.score, round });
-          form.innerHTML = rank ? `<div class="posted">\u{1F384} <b>${esc(name)}</b> is <b>#${rank}</b> on the board!</div>` : `<div class="posted">\u{1F384} Score posted!${guest ? '' : ' It counts toward today’s prizes.'}</div>`;
+          form.innerHTML = rank ? `<div class="posted">\u{1F384} <b>${esc(name)}</b> is <b>#${rank}</b> on the board!</div>` : `<div class="posted">\u{1F384} Score posted!</div>`;
           Sound.play('click');
           if (rank) setTimeout(() => showLeaderboard(row.id), 450);
         } catch (err) { msg.textContent = err.message; submit.disabled = false; }

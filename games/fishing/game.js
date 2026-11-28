@@ -22,7 +22,7 @@ export default {
   base: new URL('./', import.meta.url).href,
   title: 'Penguin Ice Fishing',
   howTo: '<i>Fishing for Leads.</i> <b>Tap the water</b> to drop your hook to that depth, and time it so a fish swims right into it. Golden fish are worth <b>+5</b>!',
-  duration: 10, overtime: 1.2, music: { song: 'deckHalls', tempo: 108 },
+  duration: 20, overtime: 1.2, music: { song: 'deckHalls', tempo: 108 },
   scoreLabel: 'LEADS CAUGHT',
   statLine: (s) => `${s.made} catches from ${s.thrown} casts${s.gold ? ` · ${s.gold} golden!` : ''}`,
   assets: {
@@ -64,7 +64,7 @@ function create({ view, assets, sound }) {
   function update(dt, state) {
     t += dt; snow.update(dt, t, 1000); fx.update(dt);
     if (state === 'play' || state === 'overtime') playT += dt;
-    if (state === 'play') { spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = Math.max(0.45, 0.8 - playT * 0.03); } }
+    if (state === 'play') { spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = Math.max(0.45, 0.8 - playT * 0.015); } }
     for (const f of fish) if (!f.caught) { f.x += f.v * dt; }
     fish = fish.filter(f => f.caught || (f.x > -120 && f.x < W + 120));
     if (Math.random() < 0.1) bubbles.push({ x: 40 + Math.random() * 460, y: WATER_BOT, t: 0 });

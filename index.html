@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <meta name="theme-color" content="#141433">
   <title>12 Days of Christmas Carnival · High Point Perspective</title>
-  <meta name="description" content="Play free Christmas carnival games and win daily prizes from High Point Perspective, December 13–24.">
+  <meta name="description" content="Free Christmas carnival games with a real estate twist from High Point Perspective. Open all December.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://christmascarnival.highpointperspective.com/">
   <meta property="og:title" content="12 Days of Christmas Carnival · High Point Perspective">
-  <meta property="og:description" content="Play free carnival games · Win daily prizes · December 13–24">
-  <meta property="og:image" content="https://christmascarnival.highpointperspective.com/kit/art/share.jpg">
+  <meta property="og:description" content="Free carnival games with a real estate twist · Open all December">
+  <meta property="og:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective, December 13–24">
+  <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share.jpg">
+  <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
   <link rel="stylesheet" href="kit/arcade.css">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
@@ -65,6 +65,9 @@
     @keyframes tapwiggle { 0% { transform: scale(1) } 25% { transform: scale(.93) rotate(-3deg) } 55% { transform: scale(1.06) rotate(2.5deg) } 80% { transform: scale(.99) rotate(-1deg) } 100% { transform: scale(1) } }
     .door.today { animation: breathe 1.6s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(255,214,110,.95)); }
     @keyframes breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.035) } }
+    .door .nowopen { position: absolute; left: 31%; top: 73.5%; width: 43%; height: 23%; display: grid; place-items: center; box-sizing: border-box; border-radius: 12%/22%;
+      background: linear-gradient(#2f8a3c, #1d6a2a); border: .5cqw solid #f6c453; color: #fff4d6; font: 400 2.7cqw/1 Rye, Georgia, serif; text-align: center; text-shadow: 0 .2cqw 0 #0b3a14;
+      box-shadow: 0 0 1.5cqw rgba(255,214,110,.7); pointer-events: none; white-space: nowrap; }
     .door .datesign { position: absolute; inset: 0; display: none; clip-path: inset(74% 25% 2% 31% round 8%); }
     .door.dark img:first-child { filter: drop-shadow(0 2px 4px rgba(20,10,50,.55)) brightness(.36) saturate(.55); }
     .door.dark .datesign { display: block; filter: brightness(1.15) saturate(1.2) drop-shadow(0 0 6px rgba(255,214,110,.75)); }
@@ -170,7 +173,7 @@
         <p class="sub">Swipe through all 12 games, plus the New Client Challenge</p>
         <div class="boards"></div>
         <div class="nav"><button class="prev" aria-label="Previous game">‹</button><button class="next" aria-label="Next game">›</button></div>
-        <p class="note"><a href="rules.html">Official Rules &amp; Privacy</a> · Questions? <a href="mailto:nick@highpointperspective.com">nick@highpointperspective.com</a></p>
+        <p class="note"><a href="rules.html">About &amp; Privacy</a> · Questions? <a href="mailto:nick@highpointperspective.com">nick@highpointperspective.com</a></p>
       </section>
     </div>
   </div>
@@ -266,29 +269,21 @@
       const go = (el, id) => { tapFx(el); setTimeout(() => openGame(id), 380); };
       GAMES.forEach((g, i) => {
         const a = document.createElement('button');
-        a.className = 'door past dark'; place(a, BOOTHS[i]);
-        a.setAttribute('aria-label', `${g.title}, December ${13 + i}`);
+        a.className = 'door past'; place(a, BOOTHS[i]);
+        a.setAttribute('aria-label', `Play ${g.title}`);
         // second copy of the art, clipped to the green "Opens on" sign, stays lit while the booth is dark
-        a.innerHTML = `<img src="kit/art/cal/booth${i}.webp" alt=""><img class="datesign" src="kit/art/cal/booth${i}.webp" alt="">`;
+        a.innerHTML = `<img src="kit/art/cal/booth${i}.webp" alt=""><span class="nowopen">Now<br>Open!</span>`;   // covers the painted "Opens on Dec __" sign
         a.onclick = () => go(a, g.id);
         doors.appendChild(a);
       });
       // today's featured game: glowing booth + banner (contest), or a practice/closed notice
       carnivalStatus().then((st) => {
-        // booths light up on their day (Dec 13 + i); all lit once the carnival closes
-        const today = st?.today || new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-        doors.querySelectorAll('.door.past').forEach((d, i) => {
-          const day = `2026-12-${String(13 + i).padStart(2, '0')}`;
-          d.classList.toggle('dark', st?.phase !== 'closed' && today < day);
-        });
         const fb = calEl.querySelector('.featured-banner'); if (!st || !fb) return;
-        if (st.phase === 'contest' && st.featured) {
+        if (false && st.phase === 'contest' && st.featured) {   // daily featured-game contest is on hold
           const i = GAMES.findIndex(g => g.id === st.featured), g = GAMES[i];
           doors.querySelectorAll('.door.past')[i]?.classList.add('today');
           fb.innerHTML = `<button class="fbtn">\u2B50 TODAY’S FEATURED GAME \u2B50<b>${g.title}</b><small>Top 3 scores today win HD Photo Hub credit \u25B8</small></button>`;
           fb.querySelector('.fbtn').onclick = () => { Sound.unlock(); Sound.play('click'); openGame(g.id); };
-        } else if (st.phase === 'practice') {
-          fb.innerHTML = `<div class="fnote">\u{1F3AA} PRACTICE WEEK \u{1F3AA}<small>Every game is open. The contest and daily prizes start Sunday, December 13.</small></div>`;
         } else if (st.phase === 'closed') {
           fb.innerHTML = `<div class="fnote">\u{1F384} THE CARNIVAL HAS CLOSED \u{1F384}<small>Thank you for playing, and Merry Christmas!</small></div>`;
         }
@@ -297,17 +292,17 @@
       nc.className = 'door sign'; place(nc, { x: 64, y: 1262, w: SIGN.w * 0.42, h: SIGN.h * 0.42 });   // half size, tucked in the bottom-left corner
       // where the shed used to stand: how it works + thank you
       { const how = document.createElement('div'); how.className = 'howto'; place(how, { x: 300, y: 1112, w: 466, h: 284 });
-        how.innerHTML = `<h3>Thank You! \u{1F384}</h3>
-          <p>Tap any booth to play. Every game takes 10 seconds.</p>
-          <p><b>Dec 13–24:</b> top 3 on each day’s featured game win HD Photo Hub credit.</p>
-          <p><b>Clients:</b> sign in for a $25 credit and a shot at a night at The Settlers Inn!</p>`;
+        how.innerHTML = `<h3>Merry Christmas! \u{1F384}</h3>
+          <p>13 carnival games with a real estate twist. Tap any booth to play. Each one takes 20 seconds.</p>
+          <p>Post your name on the leaderboards for bragging rights. <b>Open all December!</b></p>
+          <p>Thank you for a great year. <b>— High Point Perspective</b></p>`;
         poster.appendChild(how); }   // on the poster itself so it sits above the twinkle-light layer
       const SX = (v) => ((v - SIGN.x) / SIGN.w * 100) + '%', SY = (v) => ((v - SIGN.y) / SIGN.h * 100) + '%';
       nc.innerHTML = `<img src="kit/art/cal/realtor.webp" alt="">
         <span class="yard" style="left:${SX(662)};top:${SY(1286)};width:${(100 / SIGN.w * 100)}%;height:${(100 / SIGN.h * 100)}%">
           <span class="post"></span><span class="arm"></span>
           <span class="panel"><b>DAYS ON<br>MARKET</b><i class="domnum">000</i></span></span>`;
-      nc.setAttribute('aria-label', 'The Reluctant Realtor, new clients earn up to $50 credit');
+      nc.setAttribute('aria-label', 'Play The Reluctant Realtor');
       nc.onclick = () => go(nc, NEW_CLIENT.id);
       doors.appendChild(nc);
       // the listing that never sells: Days on Market climbs forever (same number for everyone)
@@ -359,8 +354,8 @@
         overallEl.innerHTML = artBoard('champions', null, overall, v => v + ' pts');
         boardsEl.innerHTML = GAMES.map((g, i) => `<div class="gb">${artBoard(['booth_a', 'booth_b', 'booth_c'][i % 3], g.title, tables[i], v => v)}<button class="play" data-id="${g.id}" aria-label="Play ${g.title}"></button></div>`).join('');
         // last card: the New Client Challenge (The Reluctant Realtor), shown as an offer rather than a score board
-        const ncRows = ['UP TO $50', '$1 A BASKET', 'NEW CLIENTS', 'ENDS DEC 31', 'TAP PLAY!'].map((name, i) => ({ id: 'nc' + i, name, score: '' }));
-        boardsEl.insertAdjacentHTML('beforeend', `<div class="gb">${artBoard('newclient', null, ncRows, v => v)}<button class="play" data-id="${NEW_CLIENT.id}" aria-label="Play The Reluctant Realtor, the New Client Challenge"></button></div>`);
+        const ncRows = await Leaderboard.top(NEW_CLIENT.id);
+        boardsEl.insertAdjacentHTML('beforeend', `<div class="gb">${artBoard('newclient', null, ncRows, v => v)}<button class="play" data-id="${NEW_CLIENT.id}" aria-label="Play The Reluctant Realtor"></button></div>`);
         fitTitles(boardsEl);
         boardsEl.querySelectorAll('.play').forEach(b => b.onclick = () => { Sound.unlock(); Sound.play('click'); openGame(b.dataset.id); });
         // tapping the board picture plays that game too

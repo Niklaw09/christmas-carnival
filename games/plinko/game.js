@@ -25,7 +25,7 @@ export default {
   base: new URL('./', import.meta.url).href,
   title: 'Christmas Plinko',
   howTo: 'Tap along the top to drop ornaments. Land them in high slots, and chase the glowing <b>★10</b> slot as it moves!',
-  duration: 10, overtime: 2.5, music: { song: 'wenceslas', inst: 'pluck', tempo: 132 },
+  duration: 20, overtime: 2.5, music: { song: 'wenceslas', inst: 'pluck', tempo: 132 },
   scoreLabel: 'PLINKO POINTS',
   statLine: (s) => `${s.thrown} ornaments dropped${s.tens ? ` · ${s.tens}× ★10!` : ''}`,
   assets: {

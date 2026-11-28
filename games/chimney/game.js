@@ -106,8 +106,8 @@ export default {
   id: 'chimney',
   base: new URL('./', import.meta.url).href,
   title: 'Chimney Challenge',
-  howTo: 'Swipe up to toss presents into the chimney. You have <b>10 seconds</b> — deliver as many as you can!',
-  duration: 10,
+  howTo: 'Swipe up to toss presents into the chimney. You have <b>20 seconds</b> — deliver as many as you can!',
+  duration: 20,
   overtime: 2.2,
   music: 'jingleBells', // kit/songs.js
   scoreLabel: 'PRESENTS DELIVERED',

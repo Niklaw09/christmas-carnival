@@ -19,7 +19,7 @@ export default {
   base: new URL('./', import.meta.url).href,
   title: 'Elf Whack-a-Mole',
   howTo: 'Bonk the cheeky elves as they pop out of the presents: <b>+1</b> each. But <b>don’t bonk Santa</b> (−2)!',
-  duration: 10, overtime: 0.2, music: { song: 'deckHalls', tempo: 172 },
+  duration: 20, overtime: 0.2, music: { song: 'deckHalls', tempo: 172 },
   scoreLabel: 'ELVES BONKED',
   statLine: (s) => `${s.made} elves bonked · ${s.missed} got away${s.santa ? ` · bonked Santa ${s.santa}×!` : ''}`,
   assets: {
@@ -47,7 +47,7 @@ function create({ view, assets, sound }) {
     if (!free.length) return;
     const hole = free[Math.floor(rand() * free.length)];
     const isSanta = rand() < 0.16;
-    const stay = Math.max(0.5, 1.0 - playT * 0.05);
+    const stay = Math.max(0.5, 1.0 - playT * 0.025);
     const p = { hole, kind: isSanta ? 'santa' : ['elf1', 'elf2', 'elf3'][Math.floor(rand() * 3)], t: 0, stay, hit: false, hitT: 0 };
     if (hole < 3 && !isSanta && !pops.some(q => q.line) && rand() < 0.45) p.li = Math.floor(rand() * LINES.length); p.line = LINES[p.li];
     pops.push(p);
@@ -93,7 +93,7 @@ function create({ view, assets, sound }) {
     t += dt; snow.update(dt, t, 1000); fx.update(dt);
     if (state === 'play') {
       playT += dt; nextPop -= dt;
-      if (nextPop <= 0) { spawn(); if (playT > 4 && rand() < 0.35) spawn(); nextPop = Math.max(0.28, 0.55 - playT * 0.025); }
+      if (nextPop <= 0) { spawn(); if (playT > 4 && rand() < 0.35) spawn(); nextPop = Math.max(0.28, 0.55 - playT * 0.0125); }
     }
     for (const p of pops) { p.t += dt; if (p.hit) p.hitT += dt; }
     for (const p of pops) if (!p.hit && p.t >= p.stay && p.kind !== 'santa') { missed++; streak = 0; }

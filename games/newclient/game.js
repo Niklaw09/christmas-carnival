@@ -59,14 +59,11 @@ export default {
   id: 'newclient',
   base: new URL('./', import.meta.url).href,
   title: 'The Reluctant Realtor',
-  howTo: 'Welcome to the back lot! Swipe up to shoot. <b>Every basket earns $1</b> in High Point Perspective credit (up to $50). Fair warning: the rim is bent.',
-  duration: 10, overtime: 2.2, music: { song: 'jingleBells', tempo: 104, wobble: true },
+  howTo: 'Welcome to the back lot! Swipe up to shoot. The rim is bent, the net is ripped, and the Grumpy Old Salesman has opinions. <b>How many can you sink in 20 seconds?</b>',
+  duration: 20, overtime: 2.2, music: { song: 'jingleBells', tempo: 104, wobble: true },
   scoreLabel: 'BASKETS',
-  noBoard: true,
-  serverRounds: true,
   assets: { background: 'art/background.webp', hoop: 'art/hoop.webp', ball: 'art/ball.webp' },
   create,
-  resultsPanel,
 };
 
 function create({ view, assets, sound }) {
@@ -75,7 +72,7 @@ function create({ view, assets, sound }) {
   const blocker = makeBlocker(assets, sound, fx, { who: ['fil', 'seller', 'inspector', 'lender', 'agent', 'cash', 'looking'], at: 4.0, x: 270, y: 760, h: 260, from: 'right', stay: 2.4 });
   // the Grumpy Old Salesman is posted up by the stand, heckling the whole time
   const heckler = makeHeckler(assets, { key: 'photog', x: 478, y: 612, h: 175, every: 5, flip: true });
-  function reset() { refreshBank(); heckler.reset(); balls = []; held = { pop: 0 }; drag = null; nextIn = 0; score = 0; thrown = 0; fx.clear(); blocker.reset(); }
+  function reset() { heckler.reset(); balls = []; held = { pop: 0 }; drag = null; nextIn = 0; score = 0; thrown = 0; fx.clear(); blocker.reset(); }
   reset();
   for (let i = 0; i < 14; i++) flicker.push({ x: 40 + i * 34, y: 40 + (i % 2) * 6, dead: i % 3 === 1, ph: Math.random() * 6 });
 
@@ -102,9 +99,9 @@ function create({ view, assets, sound }) {
       for (let i = 0; i < 3; i++) for (const e of step(b, dt / 3)) {
         const s = proj(b.x, b.y, b.z);
         if (e === 'score') {
-          if (score < room()) score++;
+          score++;
           sound.play('score', Math.min(8, score % 8)); fx.burst(s.x, s.y, 16, ['#7be495', '#ffffff', '#ffd66b']);
-          fx.text(bank + score < MAX_CREDIT || score <= room() ? '+$1' : 'MAXED!', s.x, s.y - 40, { size: 40, color: '#9cf2a8' });
+          fx.text('SWISH!', s.x, s.y - 40, { size: 34, color: '#9cf2a8' });
           if (!b.rims && Math.random() < 0.3) fx.text('Professional-ish!', 270, 250, { size: 26, color: '#fff6e3' });
         } else if (e === 'rim') sound.play('rim');
         else if (e === 'board') { sound.play('thud'); }
@@ -147,9 +144,6 @@ function create({ view, assets, sound }) {
     }
     fx.draw(ctx);
     if (state === 'countdown' || (state === 'play' && !threw)) drawHint(ctx, t, 270, 740, 'SWIPE UP TO SHOOT');
-    // running credit counter
-    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.roundRect(140, 880, 260, 44, 10); ctx.fill();
-    ctx.fillStyle = '#9cf2a8'; ctx.font = '16px "Press Start 2P", monospace'; ctx.textAlign = 'center'; ctx.fillText(`CREDIT $${Math.min(MAX_CREDIT, bank + score)} / $50`, 270, 910); ctx.restore();
     ctx.restore();
   }
   function drawHoop(ctx, part) {

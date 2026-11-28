@@ -16,7 +16,7 @@ export default {
   base: new URL('./', import.meta.url).href,
   title: 'Reindeer Ring Toss',
   howTo: 'Flick rings onto the <b>reindeer antlers</b>! The reindeer slide along, so lead your throw. Too soft falls short, too hard sails over.',
-  duration: 10, overtime: 0.8, music: { song: 'deckHalls', inst: 'pluck' },
+  duration: 20, overtime: 0.8, music: { song: 'deckHalls', inst: 'pluck' },
   scoreLabel: 'RINGERS',
   statLine: (s) => `${s.made} ringers from ${s.thrown} rings${s.thrown ? ` · ${Math.round(s.made / s.thrown * 100)}%` : ''}`,
   assets: {
@@ -65,7 +65,7 @@ function create({ view, assets, sound }) {
   function update(dt, state) {
     t += dt; sync(); snow.update(dt, t, H + 40); fx.update(dt); blocker.update(dt, state);
     if (state === 'play' || state === 'overtime') playT += dt;
-    const speed = 70 + playT * 7;              // px/s, speeds up over the round
+    const speed = 70 + playT * 3.5;              // px/s, speeds up over the round
     if (state !== 'results') beltPos -= speed * dt;
     if (!held && state === 'play') { nextIn -= dt; if (nextIn <= 0) held = { pop: 0, kind: thrown % 2 }; }
     if (held) held.pop = Math.min(1, held.pop + dt * 6);

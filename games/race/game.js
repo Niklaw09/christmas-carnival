@@ -1,13 +1,13 @@
 // REINDEER RACING — tap the bottom of the screen in a steady rhythm to gallop,
-// swipe up anywhere to jump the candy-cane hurdles. Score = metres run in 10 s.
+// swipe up anywhere to jump the candy-cane hurdles. Score = metres run in 20 s.
 // Rivals run fixed pace profiles, and hurdles sit at fixed distances (same for everyone).
 import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawProp, drawHiddenCamera } from '../../kit/scenery.js';
 
 const LANES = [585, 665, 750, 850];          // ground line for each lane (player = last)
 const PLAYER_X = 170;                         // where the player's reindeer stays on screen
 const PX_PER_M = 14;                          // scroll scale
-const FINISH = 120;                           // "Race to Closing" line, metres
-const HURDLES = [18, 34, 47, 63, 76, 90, 104, 116];
+const FINISH = 240;                           // "Race to Closing" line, metres
+const HURDLES = [18, 34, 47, 63, 76, 90, 104, 116, 132, 145, 160, 174, 188, 203, 217, 232];
 const MAX_V = 16, TAP_V = 2.6, DRAG = 0.55;   // m/s — every tap counts, speed fades gently
 const SPONSORS = [
   ['SNOW & ASSOCIATES REALTY', 'We Close in Any Weather'],
@@ -25,8 +25,8 @@ export default {
   id: 'race',
   base: new URL('./', import.meta.url).href,
   title: 'Reindeer Racing',
-  howTo: '<b>Tap anywhere</b>, fast, to gallop. <b>Swipe up</b> to jump the candy-cane hurdles. How far can you run in 10 seconds?',
-  duration: 10, overtime: 0, music: { song: 'jingleBells', inst: 'pluck', tempo: 196 },
+  howTo: '<b>Tap anywhere</b>, fast, to gallop. <b>Swipe up</b> to jump the candy-cane hurdles. How far can you run in 20 seconds?',
+  duration: 20, overtime: 0, music: { song: 'jingleBells', inst: 'pluck', tempo: 196 },
   scoreLabel: 'METRES RUN',
   statLine: (s) => `${s.place === 1 ? '1st place!' : s.place === 2 ? '2nd place' : s.place === 3 ? '3rd place' : '4th place'}${s.finished ? ' · Clear to Close!' : ''} · ${s.clears}/${s.hurdles} hurdles cleared`,
   assets: {
@@ -48,8 +48,8 @@ function create({ view, assets, sound }) {
     // rival pace profiles (m/s): steady, fast starter, late surger
     rivals = [
       { d: 0, pace: (s) => 10.4, frame: 0.3, hue: 0 },
-      { d: 0, pace: (s) => (s < 4 ? 12.5 : 9.2), frame: 0.6, hue: 0 },
-      { d: 0, pace: (s) => (s < 6 ? 8.6 : 13), frame: 0.1, hue: 0 },
+      { d: 0, pace: (s) => (s < 8 ? 12.5 : 9.2), frame: 0.6, hue: 0 },
+      { d: 0, pace: (s) => (s < 12 ? 8.6 : 13), frame: 0.1, hue: 0 },
     ];
   }
   reset();

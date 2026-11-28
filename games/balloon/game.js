@@ -17,7 +17,7 @@ export default {
   base: new URL('./', import.meta.url).href,
   title: 'Holiday Balloon Pop',
   howTo: 'Flick darts at the balloons! Aim with your swipe, and <b>flick faster to throw higher</b>. Gold balloons are worth <b>+3</b>.',
-  duration: 10, overtime: 0.5, music: { song: 'jingleBells', inst: 'organ', tempo: 150 },
+  duration: 20, overtime: 0.5, music: { song: 'jingleBells', inst: 'organ', tempo: 150 },
   scoreLabel: 'BALLOONS POPPED',
   statLine: (s) => `${s.made} pops from ${s.thrown} darts${s.thrown ? ` · ${Math.round(s.made / s.thrown * 100)}%` : ''}`,
   assets: {

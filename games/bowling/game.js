@@ -19,7 +19,7 @@ export default {
   base: new URL('./', import.meta.url).href,
   title: 'Snowman Bowling',
   howTo: 'Touch the lane where you want to start, then <b>flick toward the pins</b>. Knock down all 6 for a <b>STRIKE</b> (+4 bonus). The gold pin is worth 2!',
-  duration: 10, overtime: 1.6, music: { song: 'weWish', inst: 'organ', tempo: 138 },
+  duration: 20, overtime: 1.6, music: { song: 'weWish', inst: 'organ', tempo: 138 },
   scoreLabel: 'PINS DOWN',
   statLine: (s) => `${s.rolls} rolls${s.strikes ? ` · ${s.strikes} strike${s.strikes > 1 ? 's' : ''}!` : ''}`,
   assets: {

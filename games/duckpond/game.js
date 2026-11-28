@@ -17,7 +17,7 @@ export default {
   base: new URL('./', import.meta.url).href,
   title: 'Christmas Duck Pond',
   howTo: 'Tap the ducks to scoop them up! Every duck <b>+1</b> (yes, even the Father-in-Law), the golden <b>Unicorn Client +3</b>, but the <b>coal duck −2</b>. Missed taps splash and slow you down.',
-  duration: 10, overtime: 0.3, music: { song: 'wenceslas', tempo: 116 },
+  duration: 20, overtime: 0.3, music: { song: 'wenceslas', tempo: 116 },
   scoreLabel: 'DUCK POINTS',
   statLine: (s) => `${s.made} ducks scooped${s.gold ? ` · ${s.gold} golden` : ''}${s.coal ? ` · ${s.coal} coal` : ''}`,
   assets: {
@@ -83,7 +83,7 @@ function create({ view, assets, sound }) {
     t += dt; sync(); snow.update(dt, t, H + 40); fx.update(dt);
     cooldown = Math.max(0, cooldown - dt);
     if (state === 'play' || state === 'overtime') playT += dt;
-    const omega = -(0.5 + playT * 0.07);
+    const omega = -(0.5 + playT * 0.035);
     if (state !== 'results') phase += omega * dt;
     for (const d of ducks) {
       d.t += dt;

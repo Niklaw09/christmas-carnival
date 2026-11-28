@@ -15,7 +15,7 @@ export default {
   base: new URL('./', import.meta.url).href,
   title: "Santa's Golden Wheel",
   howTo: 'The wheel never stops on its own. <b>Tap to stop it</b> and bank the value under the pointer. Each spin gets faster. Can you hit the <b>golden 20</b>?',
-  duration: 10, overtime: 0.8, music: { song: 'joyWorld', inst: 'organ' },
+  duration: 20, overtime: 0.8, music: { song: 'joyWorld', inst: 'organ' },
   scoreLabel: 'WHEEL POINTS',
   statLine: (s) => `${s.thrown} stops${s.gold ? ` · ${s.gold}× GOLDEN 20!` : ''}`,
   assets: { background: 'art/background.webp', santa: 'art/santa.webp', mrs: 'art/mrs.webp' },

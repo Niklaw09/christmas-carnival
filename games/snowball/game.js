@@ -29,7 +29,7 @@ export default {
   base: new URL('./', import.meta.url).href,
   title: 'Snowball Knockdown',
   howTo: 'Flick snowballs at the cans. Swipe <b>faster to throw higher</b>, and aim left or right. Hit the bottom cans to topple the whole stack!',
-  duration: 10, overtime: 0.8, music: { song: 'weWish', tempo: 150 },
+  duration: 20, overtime: 0.8, music: { song: 'weWish', tempo: 150 },
   scoreLabel: 'CANS KNOCKED DOWN',
   statLine: (s) => `${s.made} hits from ${s.thrown} snowballs`,
   assets: {
