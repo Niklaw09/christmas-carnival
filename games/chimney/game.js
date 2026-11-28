@@ -1,8 +1,8 @@
 // CHIMNEY CHALLENGE — throw presents into the chimney.
-import { makeBlocker } from '../../kit/blocker.js?v=20261128131651';
-import { makeSweep, SWEEP_TIME } from '../../kit/sweep.js?v=20261128131651';
-import { sponsorFor } from '../../kit/sponsors.js?v=20261128131651';
-import { world, drawSign, drawProp, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128131651';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128131948';
+import { makeSweep, SWEEP_TIME } from '../../kit/sweep.js?v=20261128131948';
+import { sponsorFor } from '../../kit/sponsors.js?v=20261128131948';
+import { world, drawSign, drawProp, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128131948';
 const QUIPS = ['Measurements Not Guaranteed', 'Chimney Sold As-Is', 'Buyer to Verify Square Footage', 'Cozy Entrance!', 'Open Concept!', 'Some Assembly Required'];
 // Gameplay logic only; all artwork comes from ./assets (see manifest below)
 // and falls back to drawn shapes if an image is missing.
@@ -153,7 +153,7 @@ function create({ view, assets, sound }) {
   function newHeld() { return { kind: (kindSeq++ * 5 + Math.floor(Math.random() * 3)) % NP, pop: 0, ox: 0, oy: 0 }; }
 
   let blocker = null;
-  const sweep = makeSweep({ rimX: 178, rimY: 446, s: 0.62 });
+  const sweep = makeSweep({ rimX: 222, rimY: 450, s: 0.82 });
   function reset() {
     sweep.start();
     blocker ||= makeBlocker(assets, sound, { puff: (x, y, n, c, l) => puff(x, y, n, c, l), text: (text, x, y, o = {}) => texts.push({ text, x, y, t: 0, life: o.life || 0.9, size: o.size || 40, color: o.color || '#ffe08a' }) }, { who: ['seller', 'inspector', 'photog', 'lender', 'agent', 'cash', 'looking', 'fil'], at: 4.6, x: 270, y: 790, h: 250, from: 'left', stay: 2.2 });

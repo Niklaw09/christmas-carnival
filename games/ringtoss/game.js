@@ -1,8 +1,8 @@
 // REINDEER RING TOSS — toss rope rings onto the antlers of sliding reindeer targets.
 // Aim left/right with the swipe angle, and flick at the right speed to reach the antlers.
 // Reindeer slide along the platform at a fixed, gradually increasing speed (same for everyone).
-import { makeBlocker } from '../../kit/blocker.js?v=20261128131651';
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128131651';
+import { makeBlocker } from '../../kit/blocker.js?v=20261128131948';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, drawSign, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261128131948';
 const NAMES = ['ESCROW', 'EQUITY', 'CLOSING', 'COMMISSION', 'COMP', 'CASH'];
 
 const PLAT_Y = 523;            // top of the painted platform

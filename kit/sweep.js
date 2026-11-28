@@ -1,8 +1,8 @@
 // The chimney sweep: walks in, scrubs the chimney, gives a thumbs-up and walks off, all in about 4 seconds,
 // before every round of Chimney Challenge. Says one of his lines (no repeats until all are used).
-import { Voice } from './audio.js?v=20261128131651';
-import { drawBubble } from './scenery.js?v=20261128131651';
-import { sponsorFor } from './sponsors.js?v=20261128131651';
+import { Voice } from './audio.js?v=20261128131948';
+import { drawBubble } from './scenery.js?v=20261128131948';
+import { sponsorFor } from './sponsors.js?v=20261128131948';
 
 const LINES = ['Let me get that real quick!', 'Can’t send Santa down THAT!', 'Just a little Christmas cleanup!', 'Hang on! Professional coming through!', 'Santa’s gonna thank me later!',
   'Good grief, when was this last cleaned?', 'A little soot never hurt anybody!', 'One quick sweep and you’re good!', 'There we go! Santa approved!'];
@@ -43,7 +43,7 @@ export function makeSweep({ rimX = 150, rimY = 500, s = 0.7 } = {}) {
       if (mirror) { ctx.translate(left + w / 2, 0); ctx.scale(-1, 1); ctx.translate(-(left + w / 2), 0); }
       ctx.drawImage(img, left, top, w, h); ctx.restore();
       // speech bubble while he talks
-      if (said && t < 3.3) drawBubble(ctx, Math.max(130, standX + 40), feetY - 250 * s - 6, LINES[line], Math.min(1, (t - 0.55) * 4), { size: 14, maxW: 190 });
+      if (said && t < 3.3) drawBubble(ctx, Math.max(150, standX + 60), feetY - 330 * s - 6, LINES[line], Math.min(1, (t - 0.55) * 4), { size: 14, maxW: 190 });
       // configurable business credit (off until a local business approves; see kit/sponsors.js)
       const sp = sponsorFor('chimney');
       if (sp.active && sp.name && t > 1.0 && t < 3.6) {
