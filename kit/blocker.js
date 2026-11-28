@@ -1,8 +1,8 @@
 // "Interloper" — once per round a real-estate character walks into the shot path,
 // blocks anything that hits them for a couple of seconds, says a line, and leaves.
 // Timing and position are fixed per game, so every player faces the same obstacle.
-import { drawBubble } from './scenery.js?v=20261128140116';
-import { Voice } from './audio.js?v=20261128140116';
+import { drawBubble } from './scenery.js?v=20261128141746';
+import { Voice } from './audio.js?v=20261128141746';
 
 export const CAST = {
   fil: { img: 'b_fil', name: 'The Father-in-Law', lines: ['I would’ve offered less.', 'I bought my first house for $32,000.', 'That’s a $20 fix. I know a guy.', 'You don’t need an inspector. You’ve got me.', 'I’d wait until the market crashes.'] },

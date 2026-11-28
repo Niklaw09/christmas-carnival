@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261128140116">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261128141746">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -52,6 +52,7 @@
     @keyframes titleglow { 0%,100% { transform: scale(1); filter: brightness(1.1) saturate(1.2) drop-shadow(0 0 8px rgba(255,200,90,.7)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); }
       50% { transform: scale(1.025); filter: brightness(1.22) saturate(1.25) drop-shadow(0 0 18px rgba(255,215,110,1)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); } }
     @media (prefers-reduced-motion: reduce) { .poster .titlesign { animation: none; } }
+    .poster .shopsign { position: absolute; z-index: 4; pointer-events: none; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255,200,90,.55)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); }
     /* ---------- opening: music prompt → drone delivers a present → unwrap → booths light up ---------- */
     #intro { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; color: #fff4d6; font-family: Nunito, sans-serif;
       background: radial-gradient(ellipse at 50% 30%, #2a2f7a 0%, #141640 55%, #0b0c26 100%); transition: opacity .7s ease; }
@@ -285,27 +286,27 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128140116';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128140116';
-    import { drawLogoSign } from './kit/scenery.js?v=20261128140116';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128140116';
-    import { Music, Sound, Voice } from './kit/audio.js?v=20261128140116';
-    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261128140116';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128140116';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128141746';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128141746';
+    import { drawLogoSign } from './kit/scenery.js?v=20261128141746';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128141746';
+    import { Music, Sound, Voice } from './kit/audio.js?v=20261128141746';
+    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261128141746';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128141746';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261128140116';
-    import ringtoss from './games/ringtoss/game.js?v=20261128140116';
-    import duckpond from './games/duckpond/game.js?v=20261128140116';
-    import whack from './games/whack/game.js?v=20261128140116';
-    import claw from './games/claw/game.js?v=20261128140116';
-    import bowling from './games/bowling/game.js?v=20261128140116';
-    import junk from './games/junk/game.js?v=20261128140116';
-    import chimney from './games/chimney/game.js?v=20261128140116';
-    import balloon from './games/balloon/game.js?v=20261128140116';
-    import fishing from './games/fishing/game.js?v=20261128140116';
-    import race from './games/race/game.js?v=20261128140116';
-    import wheel from './games/wheel/game.js?v=20261128140116';
-    import newclient from './games/newclient/game.js?v=20261128140116';
+    import snowball from './games/snowball/game.js?v=20261128141746';
+    import ringtoss from './games/ringtoss/game.js?v=20261128141746';
+    import duckpond from './games/duckpond/game.js?v=20261128141746';
+    import whack from './games/whack/game.js?v=20261128141746';
+    import claw from './games/claw/game.js?v=20261128141746';
+    import bowling from './games/bowling/game.js?v=20261128141746';
+    import junk from './games/junk/game.js?v=20261128141746';
+    import chimney from './games/chimney/game.js?v=20261128141746';
+    import balloon from './games/balloon/game.js?v=20261128141746';
+    import fishing from './games/fishing/game.js?v=20261128141746';
+    import race from './games/race/game.js?v=20261128141746';
+    import wheel from './games/wheel/game.js?v=20261128141746';
+    import newclient from './games/newclient/game.js?v=20261128141746';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, junk, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -371,7 +372,7 @@
       const place = (el, L) => Object.assign(el.style, { left: pct(L.x, ART.w), top: pct(L.y, ART.h), width: pct(L.w, ART.w), height: pct(L.h, ART.h) });
       place(radio, RADIO);
       { const lb = document.createElement('button');
-        lb.className = 'door sign'; place(lb, { x: 229, y: 1158, w: 502, h: 169 }); lb.innerHTML = `<img src="kit/art/cal/leader.webp" alt="">`;
+        lb.className = 'door sign'; place(lb, { x: 229, y: 1408, w: 502, h: 169 }); lb.innerHTML = `<img src="kit/art/cal/leader.webp" alt="">`;
         lb.setAttribute('aria-label', 'See the leaderboards');
         lb.onclick = () => { tapFx(lb); setTimeout(() => calEl.querySelector('.hall').scrollIntoView({ behavior: 'smooth' }), 250); };
         doors.appendChild(lb); }
@@ -399,7 +400,7 @@
         }
       });
       const nc = document.createElement('button');
-      nc.className = 'door sign'; place(nc, { x: 226, y: 1352, w: SIGN.w * 0.5, h: SIGN.h * 0.5 });   // the shed and its "For NEW Clients!" sign sit side by side
+      nc.className = 'door sign'; place(nc, { x: 226, y: 1602, w: SIGN.w * 0.5, h: SIGN.h * 0.5 });   // the shed and its "For NEW Clients!" sign sit side by side
       const SX = (v) => ((v - SIGN.x) / SIGN.w * 100) + '%', SY = (v) => ((v - SIGN.y) / SIGN.h * 100) + '%';
       nc.innerHTML = `<img src="kit/art/cal/realtor.webp" alt="">
         <span class="yard" style="left:${SX(662)};top:${SY(1286)};width:${(100 / SIGN.w * 100)}%;height:${(100 / SIGN.h * 100)}%">
@@ -413,7 +414,7 @@
       { const el = nc.querySelector('.domnum');
         setInterval(() => { el.textContent = String(Math.floor(Math.random() * 90000) + 10000).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }, 60); }
       const nc2 = document.createElement('button');
-      nc2.className = 'door sign'; place(nc2, { x: 504, y: 1362, w: 160, h: 144 });
+      nc2.className = 'door sign'; place(nc2, { x: 504, y: 1612, w: 160, h: 144 });
       nc2.innerHTML = `<img src="kit/art/cal/newclients.webp" alt="">`;
       nc2.setAttribute('aria-label', 'For new clients: The Reluctant Realtor');
       nc2.onclick = () => go(nc2, NEW_CLIENT.id, ['sour']);

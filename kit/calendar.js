@@ -1,15 +1,15 @@
 // Animated calendar poster (booth art): snow falls behind the booths, the Ferris wheel
 // turns, lights twinkle, the High Point sign wears its Santa hat and lights, and Santa's
 // sleigh flies over every 30 seconds. Booths are real buttons that wiggle.
-import { ART, WHEEL, LOGO, TITLE, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, LIGHTS } from './calendar-data.js?v=20261128140116';
-import { drawLogoSign } from './scenery.js?v=20261128140116';
+import { ART, WHEEL, LOGO, TITLE, SHOP, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, LIGHTS } from './calendar-data.js?v=20261128141746';
+import { drawLogoSign } from './scenery.js?v=20261128141746';
 
 const SANTA_EVERY = 24, SANTA_DUR = 9;   // slower flight so the towed banner can be read
 export const pct = (v, total) => (v / total * 100) + '%';
 export { BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART };
 
-import { makeFlag } from './flag-banner.js?v=20261128140116';
-import { SERVICES, BOOK_URL } from './services.js?v=20261128140116';
+import { makeFlag } from './flag-banner.js?v=20261128141746';
+import { SERVICES, BOOK_URL } from './services.js?v=20261128141746';
 export function animatePoster(poster) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   poster.style.backgroundImage = 'url(kit/art/cal/base.webp)';
@@ -21,6 +21,11 @@ export function animatePoster(poster) {
   title.src = 'kit/art/cal/title.webp'; title.alt = ''; title.className = 'titlesign';
   Object.assign(title.style, { left: pct(TITLE.x, ART.w), top: pct(TITLE.y, ART.h), width: pct(TITLE.w, ART.w), height: pct(TITLE.h, ART.h) });
   poster.appendChild(title);
+  // "Shop Local! Support Our Community" sign between the title and the booths
+  const shop = document.createElement('img');
+  shop.src = 'kit/art/cal/shoplocal.webp'; shop.alt = 'Shop Local! Support Our Community'; shop.className = 'shopsign';
+  Object.assign(shop.style, { left: pct(SHOP.x, ART.w), top: pct(SHOP.y, ART.h), width: pct(SHOP.w, ART.w), height: pct(SHOP.h, ART.h) });
+  poster.appendChild(shop);
   poster.appendChild(sky);
 
   // Santa tows a banner with one of High Point's services; tap it to book
