@@ -64,6 +64,11 @@ export async function runArcade(mount, gameDef, opts = {}) {
   const muteBtn = $(`<button class="mute" aria-label="Sound">${Sound.muted ? '🔇' : '🔊'}</button>`);
   muteBtn.onclick = (e) => { e.stopPropagation(); Sound.setMuted(!Sound.muted); muteBtn.textContent = Sound.muted ? '🔇' : '🔊'; };
   ui.appendChild(muteBtn);
+  if (opts.onExit) {                                   // always-visible way back to the calendar
+    const homeBtn = $(`<button class="mute home" aria-label="Back to all games">\u{1F3E0}</button>`);
+    homeBtn.onclick = (e) => { e.stopPropagation(); Sound.play('click'); opts.onExit(); };
+    ui.appendChild(homeBtn);
+  }
   const musicBtn = $(`<button class="mute music ${Music.on ? '' : 'off'}" aria-label="Music">🎵</button>`);
   musicBtn.onclick = (e) => { e.stopPropagation(); Sound.unlock(); Music.setOn(!Music.on); musicBtn.classList.toggle('off', !Music.on); };
   ui.appendChild(musicBtn);
@@ -103,9 +108,11 @@ export async function runArcade(mount, gameDef, opts = {}) {
         <div class="mini-board"></div>
         <button class="btn primary">PLAY</button>
         <div class="acct"></div>
+        ${opts.onExit ? '<button class="btn ghost back">◀ ALL GAMES</button>' : ''}
         ${opts.onNext ? `<button class="btn ghost next">SKIP TO ${esc(opts.nextTitle || 'NEXT GAME').toUpperCase()} ▶</button>` : ''}
       </div>`);
     card.querySelector('.next')?.addEventListener('click', () => { Sound.play('click'); opts.onNext(); });
+    card.querySelector('.back')?.addEventListener('click', () => { Sound.play('click'); opts.onExit(); });
     card.querySelector('.primary').onclick = () => { Sound.unlock(); Music.use(gameDef.music); Music.start(); Sound.play('click'); card.remove(); startCountdown(); };
     const acct = card.querySelector('.acct');
     const paintAcct = () => {
@@ -170,7 +177,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
         <button class="btn primary again">PLAY AGAIN</button>
         <div class="row">
           <button class="btn ghost lb">TOP 5</button>
-          <button class="btn ghost cal">CALENDAR</button>
+          <button class="btn ghost cal">ALL GAMES</button>
         </div>
         ${opts.onNext ? `<button class="btn ghost next">NEXT: ${esc(opts.nextTitle || 'GAME').toUpperCase()} ▶</button>` : ''}
       </div>`);

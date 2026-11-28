@@ -223,8 +223,8 @@ function resultsPanel(s, { again, el, esc, round }) {
     if (credit > 0) { $('.showclaim').classList.remove('hidden'); $('.showclaim').textContent = `CLAIM MY $${credit} CREDIT`; $('.amt').textContent = '$' + credit; }
   };
   (async () => {
-    if (round && Cloud.email) {
-      try { if (s.score > 0) await Cloud.rpc('submit_score', { p_round: round, p_score: s.score, p_name: 'NEW CLIENT' }); }
+    if (round && !round.guest && Cloud.email) {
+      try { if (s.score > 0) await Cloud.rpc('submit_score', { p_round: round.id, p_score: s.score, p_name: 'NEW CLIENT' }); }
       catch (e) { $('.note').textContent = e.message; }
       await refreshBank(); show(bank, true);
     } else {

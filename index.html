@@ -204,14 +204,16 @@
 
       async function openGame(id, fromGame = false) {
         const def = MODS[id]; if (!def) return;
-        if (fromGame) { if (current) { current.destroy(); current = null; } } else calY = scrollY;
+        if (fromGame) { if (current) { current.destroy(); current = null; } history.replaceState({ game: id }, '', '#' + id); }
+        else { calY = scrollY; if (location.hash.slice(1) !== id) history.pushState({ game: id }, '', '#' + id); else history.replaceState({ game: id }, '', '#' + id); }
         calEl.hidden = true; mb.hidden = true; gameEl.hidden = false; scrollTo(0, 0);
         gameEl.style.setProperty('--bgimg', `url(games/${id}/art/background.webp)`);
         const gi = GAMES.findIndex(g => g.id === id), nxt = gi >= 0 ? GAMES[(gi + 1) % GAMES.length] : null;
         current = await runArcade(gameEl, def, { onExit: showCalendar, ...(nxt && { onNext: () => openGame(nxt.id, true), nextTitle: nxt.title }) });
       }
-      function showCalendar() {
+      function showCalendar(fromPop = false) {
         if (current) { current.destroy(); current = null; }
+        if (fromPop !== true && location.hash) { if (history.state?.game && history.length > 1 && !openedDirect) history.back(); else { history.replaceState(null, '', location.pathname + location.search); openedDirect = false; } }
         gameEl.hidden = true; calEl.hidden = false; mb.hidden = false;
         scrollTo(0, calY);
         Music.use(MEDLEY); if (Music.on) Music.start();
@@ -290,8 +292,10 @@
       calEl.querySelector('.prev').onclick = () => step(-1);
       calEl.querySelector('.next').onclick = () => step(1);
 
+      addEventListener('popstate', () => { const id = location.hash.slice(1); if (MODS[id]) openGame(id, !!current); else if (!gameEl.hidden) showCalendar(true); });
       const startId = location.hash.slice(1);
-      if (MODS[startId]) openGame(startId); else showCalendar();
+      var openedDirect = !!MODS[startId];
+      if (MODS[startId]) openGame(startId); else showCalendar(true);
     }
   </script>
 </body>

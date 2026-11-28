@@ -205,3 +205,6 @@
 .card .guestnote { display: block; color: #9fdcff; font-size: .8em; margin: .2em 0 .4em; }
 .card .acct .guestbtn { margin-top: .4em; }
 .card input.name.ini { letter-spacing: .5em; text-align: center; }
+
+.mute.home { right: auto; left: 3%; }
+.card .btn.back { margin-top: .4em; }
