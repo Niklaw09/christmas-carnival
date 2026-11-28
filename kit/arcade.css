@@ -208,3 +208,16 @@
 
 .mute.home { right: auto; left: 3%; }
 .card .btn.back { margin-top: .4em; }
+
+.clientsign { position: relative; isolation: isolate; margin: .5em auto -.1em; width: fit-content; max-width: 92%; padding: .45em 1.6em .5em; text-align: center;
+  background: linear-gradient(#c8102e, #93091f); color: #fff4d6; border-top: .12em solid #f6c453; border-bottom: .12em solid #f6c453;
+  box-shadow: 0 .25em .6em rgba(0,0,0,.4); }
+.clientsign::before, .clientsign::after { content: ''; position: absolute; top: .35em; bottom: -.35em; width: 1.1em; background: #7d0719; z-index: -1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 45% 50%); }
+.clientsign::before { left: -.8em; } .clientsign::after { right: -.8em; transform: scaleX(-1); }
+.clientsign small { display: block; font-family: var(--pixel); font-size: .5em; letter-spacing: .14em; color: #ffe08a; margin-bottom: .3em; }
+.clientsign b { display: block; font-family: var(--body); font-weight: 800; font-size: .92em; line-height: 1.2; }
+
+/* comfortable thumb targets on small phones */
+.card .btn { min-height: 38px; }
+.card .row .btn { min-height: 36px; }

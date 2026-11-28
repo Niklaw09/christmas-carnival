@@ -6,6 +6,8 @@ import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTit
 import { Cloud, signIn } from './cloud.js';
 let lastName = '';   // remembered for this visit only, never saved on the phone
 
+const CLIENT_SIGN = `<div class="clientsign"><small>\u2605 CLIENT APPRECIATION \u2605</small><b>For every High Point client, past &amp; present</b></div>`;
+
 export const W = 540, BASE_H = 960; // logical portrait stage (taller phones get extra height)
 
 const $ = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
@@ -103,6 +105,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
     state = 'intro';
     const card = $(`
       <div class="card intro">
+        ${gameDef.id === 'newclient' ? '' : CLIENT_SIGN}
         <div class="marquee">${gameDef.title}</div>
         <p>${gameDef.howTo}</p>
         <div class="mini-board"></div>
@@ -118,7 +121,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
     const paintAcct = () => {
       acct.innerHTML = Cloud.email
         ? `<small>Playing as <b>${esc(Cloud.email)}</b> · <a href="#" class="so">sign out</a></small>`
-        : `<button class="btn gold signin">SIGN IN TO PLAY FOR PRIZES</button>${gameDef.id === 'newclient' ? '' : '<button class="btn ghost guestbtn">PLAY AS GUEST</button><small>Guests post 3 initials for 24 hours · no prizes</small>'}`;
+        : `<button class="btn gold signin">${gameDef.id === 'newclient' ? 'SIGN IN TO EARN YOUR CREDIT' : 'SIGN IN TO PLAY FOR PRIZES'}</button>${gameDef.id === 'newclient' ? '' : '<button class="btn ghost guestbtn">PLAY AS GUEST</button><small>Prizes go to High Point clients who sign in · guests post 3 initials for 24 hours</small>'}`;
       card.querySelector('.primary').textContent = Cloud.email || gameDef.id === 'newclient' ? 'PLAY' : 'PLAY AS GUEST';
       card.querySelector('.primary').classList.toggle('hidden', !Cloud.email && gameDef.id !== 'newclient');
       acct.querySelector('.guestbtn')?.addEventListener('click', () => card.querySelector('.primary').onclick());
@@ -171,7 +174,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
           <button class="btn gold submit" type="submit">POST MY SCORE</button>
           <div class="msg"></div>
         </form>` : `
-        <div class="statline dim tobeat">${toBeat > 1 ? `Score <b>${toBeat}</b> to make the Top 5!` : ''}</div>
+        <div class="statline dim tobeat">${made ? 'That’s a Top 5 score! Sign in so your next one counts.' : toBeat > 1 ? `Score <b>${toBeat}</b> to make the Top 5!` : ''}</div>
         `}
         ${Cloud.email ? '' : '<button class="btn gold signin">SIGN IN TO PLAY FOR PRIZES</button>'}
         <button class="btn primary again">PLAY AGAIN</button>
