@@ -1,7 +1,7 @@
 // CANDY CANE CLAW — the claw sweeps back and forth; tap to drop it on a prize.
-// Plush toys +1, the golden present +3. Prize layout and refills follow a fixed order.
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawHiddenCamera } from '../../kit/scenery.js?v=20261128143321';
-const LABELS = { house: 'Starter Home!', drone: 'Drone (Weather Permitting)', camera: 'Pro Camera!', keys: 'Keys at Closing!', agentplush: 'Agent on the Phone', dumpster: 'Fixer Upper!', mansion: 'First-Time Buyer\u2019s Expectations', gold: 'Bonus!' };
+// Christmas cookies & sweets +1, the golden gingerbread house +3. Prize layout and refills follow a fixed order.
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawHiddenCamera } from '../../kit/scenery.js?v=20261128200227';
+const LABELS = { cane: 'Candy Cane!', treecookie: 'Christmas Tree Cookie!', peppermint: 'Peppermint Swirl!', snowflake: 'Snowflake Cookie!', lollipop: 'Swirl Lollipop!', cocoa: 'Hot Cocoa!', fudge: 'Homemade Fudge!', snowcookie: 'Snowman Cookie!', gumdrops: 'Gumdrops!', ginger: 'Gingerbread Man!', gold: 'Golden Gingerbread House: Move-In Ready!' };
 
 const RAIL_Y = 228, REST = 40;            // claw hangs REST px below the rail
 const CLAW_H = 120;
@@ -15,15 +15,15 @@ export default {
   id: 'claw',
   base: new URL('./', import.meta.url).href,
   title: 'Candy Cane Claw',
-  howTo: 'The claw slides back and forth. <b>Tap to drop it</b> right on top of a prize! Plush toys <b>+1</b>, the gold-star present <b>+3</b>.',
+  howTo: 'The claw slides back and forth. <b>Tap to drop it</b> right on top of a prize! Cookies &amp; sweets <b>+1</b>, the golden gingerbread house <b>+3</b>.',
   duration: 20, overtime: 2.5, music: { song: 'jingleBells', inst: 'pluck', tempo: 118 },
   scoreLabel: 'PRIZE POINTS',
-  statLine: (s) => `${s.made} prizes grabbed from ${s.thrown} drops`,
+  statLine: (s) => `${s.made} sweets grabbed from ${s.thrown} drops`,
   assets: {
     background: 'art/background.webp', clawOpen: 'art/claw_open.webp', clawClosed: 'art/claw_closed.webp',
-    bear: 'art/bear.webp', penguin: 'art/penguin.webp', snowman: 'art/snowman.webp', ginger: 'art/ginger.webp',
-    gold: 'art/goldgift.webp',
-    house: 'art/house.webp', drone: 'art/drone.webp', camera: 'art/camera.webp', keys: 'art/keys.webp', agentplush: 'art/agentplush.webp', dumpster: 'art/dumpster.webp', mansion: 'art/mansion.webp',
+    cane: 'art/cane.webp', treecookie: 'art/treecookie.webp', peppermint: 'art/peppermint.webp', snowflake: 'art/snowflake.webp', lollipop: 'art/lollipop.webp',
+    cocoa: 'art/cocoa.webp', fudge: 'art/fudge.webp', snowcookie: 'art/snowcookie.webp', gumdrops: 'art/gumdrops.webp', ginger: 'art/ginger.webp',
+    gold: 'art/ginghouse.webp',
   },
   create,
 };
@@ -32,12 +32,13 @@ function create({ view, assets, sound }) {
   const W = view.W;
   const snow = makeSnow(W, [40, 20, 5]); const fx = makeFx();
   let t = 0, playT, rand, claw, prizes, falling, score, made, drops, tapped = false;
-  const KINDS = ['house', 'drone', 'camera', 'keys', 'agentplush', 'dumpster', 'mansion', 'bear', 'penguin'];
+  const KINDS = ['cane', 'treecookie', 'peppermint', 'snowflake', 'lollipop', 'cocoa', 'fudge', 'snowcookie', 'gumdrops', 'ginger'];
 
   const nextKind = () => (rand() < 0.14 ? 'gold' : KINDS[Math.floor(rand() * KINDS.length)]);
   function reset() {
     rand = rng(1217); playT = 0; score = 0; made = 0; drops = 0; falling = []; fx.clear();
-    prizes = SLOTS.map((x, i) => ({ x, kind: i === 2 ? 'gold' : nextKind(), t: 1, gone: false, wob: rand() * 6 }));
+    const start = ['cane', 'treecookie', 'gold', 'cocoa', 'peppermint', 'snowcookie'];   // one golden house to start
+    prizes = SLOTS.map((x, i) => ({ x, kind: start[i], t: 1, gone: false, wob: rand() * 6 }));
     claw = { x: X_MIN, dir: 1, len: REST, mode: 'sweep', t: 0, carry: null, closed: false };
   }
   reset();
@@ -112,7 +113,7 @@ function create({ view, assets, sound }) {
   }
   function drawPrize(ctx, kind, x, base, h) {
     const img = assets[kind];
-    if (img) { const w = h * img.width / img.height; ctx.drawImage(img, x - w / 2, base - h, w, h); }
+    if (img) { const k = Math.min(h / img.height, h * 0.92 / img.width), w = img.width * k, hh = img.height * k; ctx.drawImage(img, x - w / 2, base - hh, w, hh); }
     else { ctx.fillStyle = kind === 'gold' ? '#f6c453' : '#b07a4a'; ctx.beginPath(); ctx.arc(x, base - h / 2, h / 2.4, 0, 6.29); ctx.fill(); }
   }
 
