@@ -2,10 +2,10 @@
 // A beat-up basketball hoop with a bent rim and a ripped net. Every basket = $1 in
 // High Point Perspective credit (up to $50). Afterwards: send us your business card and
 // we set up your whole profile.
-import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261128200227';
-import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261128200227';
-import { makeDrone } from '../../kit/drone.js?v=20261128200227';
-import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261128200227';
+import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261212214922';
+import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261212214922';
+import { makeDrone } from '../../kit/drone.js?v=20261212214922';
+import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261212214922';
 
 const CAM = { F: 927, H: 2.2, CX: 270, HY: 420 };
 const RIM = { z: 5.0, y: 2.55, r: 0.24 };      // hoop
@@ -17,7 +17,7 @@ const START = { x: 0, y: 1.4, z: 2.0 };
 const G = 9.8, MAX_CREDIT = 50;
 // Credit rolls over between rounds until the $50 cap. The running total lives on the
 // server (tied to the signed-in email); every new client is reviewed before credit is applied.
-import { Cloud, signIn } from '../../kit/cloud.js?v=20261128200227';
+import { Cloud, signIn } from '../../kit/cloud.js?v=20261212214922';
 let bank = 0;                                   // credit already banked on the server
 const room = () => MAX_CREDIT - bank;
 const refreshBank = async () => { if (!Cloud.email) { bank = 0; return; } try { bank = await Cloud.rpc('my_new_client_credit'); } catch {} };
@@ -63,7 +63,7 @@ export default {
   title: 'The Reluctant Realtor',
   // the one real-world link in the carnival: High Point Perspective's online booking
   cta: { label: 'BOOK REAL LISTING PHOTOS \u25B8', url: 'https://highpointperspective.hd.pics/order' },
-  howTo: 'Welcome to the back lot! Swipe up to shoot. The rim is bent, the net is ripped, and the Grumpy Old Salesman has opinions. <b>How many can you sink in 20 seconds?</b>',
+  howTo: 'Welcome to the back lot! Swipe up to shoot. The rim is bent, the net is ripped, and the Grumpy Old Salesman has opinions. <b>How many can you sink in 20 seconds?</b><br><small>\u{1F3C6} Top 3 on Dec 24 win $100 / $50 / $25 in High Point credit</small>',
   duration: 20, overtime: 2.2, music: { song: 'jingleBells', tempo: 104, wobble: true },
   scoreLabel: 'BASKETS',
   assets: { background: 'art/background.webp', hoop: 'art/hoop.webp', ball: 'art/ball.webp' },

@@ -1,6 +1,6 @@
 // CANDY CANE CLAW — the claw sweeps back and forth; tap to drop it on a prize.
 // Christmas cookies & sweets +1, the golden gingerbread house +3. Prize layout and refills follow a fixed order.
-import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawHiddenCamera } from '../../kit/scenery.js?v=20261128200227';
+import { world, drawCover, drawLogoSign, makeSnow, makeFx, drawHint, rng, drawHiddenCamera } from '../../kit/scenery.js?v=20261212214922';
 const LABELS = { cane: 'Candy Cane!', treecookie: 'Christmas Tree Cookie!', peppermint: 'Peppermint Swirl!', snowflake: 'Snowflake Cookie!', lollipop: 'Swirl Lollipop!', cocoa: 'Hot Cocoa!', fudge: 'Homemade Fudge!', snowcookie: 'Snowman Cookie!', gumdrops: 'Gumdrops!', ginger: 'Gingerbread Man!', gold: 'Golden Gingerbread House: Move-In Ready!' };
 
 const RAIL_Y = 228, REST = 40;            // claw hangs REST px below the rail

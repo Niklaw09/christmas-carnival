@@ -7,6 +7,9 @@ let muted = (() => { try { return localStorage.getItem('carnival.muted') === '1'
 const files = {};
 
 function ac() {
+  // iPhone: play through the ringer/silent switch like a video does (Safari 16.4+).
+  // Without this, a phone on silent plays no game sound at all.
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {}
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -15,7 +18,8 @@ function ac() {
     master.gain.value = muted ? 0 : 0.7;
     master.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  // iPhones also report 'interrupted' after a call or switching apps; wake it up either way
+  if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch?.(() => {});
   return ctx;
 }
 
@@ -135,7 +139,7 @@ const fx = {
 // ---------------- soft background music ----------------
 // Original music-box arrangement of "Jingle Bells" (James Lord Pierpont, 1857 —
 // public domain composition), synthesized live so there is no recording to license.
-import { SONGS } from './songs.js?v=20261128200227';
+import { SONGS } from './songs.js?v=20261212214922';
 const C5 = 523.25;
 const N = (semi) => C5 * Math.pow(2, semi / 12);
 let song = SONGS.jingleBells, variant = {};
@@ -326,3 +330,6 @@ export const Voice = {
   },
   stop() { if (voiceSrc) { try { voiceSrc.stop(); } catch {} voiceSrc = null; Music.duck(false); } },
 };
+
+// coming back to the page after switching apps: wake the audio back up
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume().catch?.(() => {}); });

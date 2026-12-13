@@ -4,57 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <meta name="theme-color" content="#141433">
-  <title>12 Days of Christmas Carnival · High Point Perspective</title>
-  <meta name="description" content="Free Christmas carnival games with a real estate twist from High Point Perspective. Open all December.">
+  <title>The Reluctant Realtor · High Point Perspective Holiday Challenge</title>
+  <meta name="description" content="Free holiday basketball game from High Point Perspective. Top 3 on December 24 win up to $100 in listing photo credit.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://christmascarnival.highpointperspective.com/">
-  <meta property="og:title" content="12 Days of Christmas Carnival · High Point Perspective">
-  <meta property="og:description" content="Free carnival games with a real estate twist · Open all December">
+  <meta property="og:title" content="The Reluctant Realtor · High Point Perspective">
+  <meta property="og:description" content="Free holiday basketball game · Top 3 win $100 / $50 / $25 in credit · Ends Dec 24">
   <meta property="og:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261128200227">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261212214922">
   <style>
-    /* VOICE: festive, warm, nostalgic carnival
-       IDEA: the painted carnival map is the calendar; each booth oval is a door
-       PICTURE: the full calendar illustration, edge to edge
-       COLOUR/TYPE: night blue, carnival red & gold; Rye + Press Start 2P (from the games)
-       LAYOUT: one portrait poster, centred; desktop gets a blurred copy behind it */
+    /* The full 12-game carnival is parked in git (tag: full-carnival). This page is the one-game version:
+       open the present → The Reluctant Realtor → a High Point promo page with the Top 5 and links. */
     html, body { margin: 0; min-height: 100%; background: #0d0d26; overscroll-behavior: none; color: #fff6e3; font-family: Nunito, system-ui, sans-serif; }
     [hidden] { display: none !important; }
     #game { position: fixed; inset: 0; z-index: 10; }
     #game::before { content: ''; position: absolute; inset: -40px; background: var(--bgimg) center/cover; filter: blur(24px) brightness(.55); }
     #game .stage { z-index: 1; }
-
-    #cal { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: clip; }
-    #cal::before { content: ''; position: fixed; inset: -40px; background: url(kit/art/cal/base.webp) center/cover; filter: blur(26px) brightness(.45); z-index: 0; }
-    .scene { position: relative; z-index: 1; width: min(100vw, 640px); min-height: 100svh; display: flex; flex-direction: column; box-shadow: 0 0 60px rgba(0,0,0,.6); overflow: hidden;
-      background: var(--bot, #9483d1); }
-    .scene .sky { flex: 18 1 0; min-height: 0; background: linear-gradient(#1e1e5a, var(--top, #4848c7)); }
-    .scene .ground { flex: 82 1 0; min-height: 0; position: relative; background: linear-gradient(var(--bot, #9483d1), #e4e0f6); display: flex; align-items: flex-end; justify-content: center; }
-    .scene .poster { flex: none; }
-    .scene .poster::before, .scene .poster::after { content: ''; position: absolute; left: 0; right: 0; height: 4%; z-index: 2; pointer-events: none; }
-    .scene .poster::before { height: 2%; }
-    .scene .poster::before { top: -1px; background: linear-gradient(var(--top), transparent); }
-    .scene .poster::after { bottom: -1px; background: linear-gradient(transparent, var(--bot)); }
-    .scenesnow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-    .scene .sky, .scene .ground { position: relative; z-index: 1; }
-    .scene .sky { background-blend-mode: normal; }
-    .poster { position: relative; z-index: 2; width: 100%; flex: none; background: center/100% 100% no-repeat; }
-    .scrollhint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 7; font: 9px 'Press Start 2P', monospace; color: #3a2470; opacity: .75; animation: hint 1.6s ease-in-out infinite; pointer-events: none; }
-    @keyframes hint { 50% { transform: translate(-50%, 4px); } }
-
-    .poster .titlesign { position: absolute; z-index: 4; pointer-events: none; transform-origin: 50% 60%;
-      filter: brightness(1.12) saturate(1.2) drop-shadow(0 0 10px rgba(255,200,90,.85)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); animation: titleglow 3s ease-in-out infinite; }
-    @keyframes titleglow { 0%,100% { transform: scale(1); filter: brightness(1.1) saturate(1.2) drop-shadow(0 0 8px rgba(255,200,90,.7)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); }
-      50% { transform: scale(1.025); filter: brightness(1.22) saturate(1.25) drop-shadow(0 0 18px rgba(255,215,110,1)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); } }
-    @media (prefers-reduced-motion: reduce) { .poster .titlesign { animation: none; } }
-    .poster .nepasign { position: absolute; z-index: 4; pointer-events: none; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255,200,90,.5)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); }
-    .poster .shopsign { position: absolute; z-index: 4; pointer-events: none; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255,200,90,.55)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); }
-    /* ---------- opening: music prompt → drone delivers a present → unwrap → booths light up ---------- */
+    /* ---------- opening: music prompt → drone delivers a present → unwrap → straight into the game ---------- */
     #intro { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; color: #fff4d6; font-family: Nunito, sans-serif;
       background: radial-gradient(ellipse at 50% 30%, #2a2f7a 0%, #141640 55%, #0b0c26 100%); transition: opacity .7s ease; }
     #intro[hidden] { display: none; }
@@ -116,122 +86,37 @@
     #intro .c-plus { display: block; width: 100%; margin: 2px 0 8px; height: auto; filter: drop-shadow(0 3px 4px rgba(60,20,10,.25)); }
     #intro .c-fine { display: block; font: 700 11px Nunito, sans-serif; opacity: .7; margin-bottom: 12px; }
     #intro .c-go { font: 800 16px Nunito, sans-serif; color: #fff4d6; background: linear-gradient(#d2203a, #93091f); border: 2px solid #f6c453; border-radius: 30px; padding: 10px 20px; cursor: pointer; }
-    /* booths light up one by one after the reveal; the shed's bulb is burnt out */
-    .door .nowopen { transition: filter .12s ease; }
-    .door.dark .nowopen { filter: brightness(.35) saturate(.5); }
-    .door.lightup { animation: lightup .45s cubic-bezier(.3,1.6,.5,1); }
-    @keyframes lightup { 0% { transform: scale(.94); filter: brightness(2.2) drop-shadow(0 0 18px #ffd66e); } 100% { transform: none; filter: none; } }
-    .door.burnt img:first-child { animation: burnt 7s steps(1) infinite; }
-    @keyframes burnt { 0%, 60%, 64%, 66%, 100% { filter: none; } 61%, 65% { filter: brightness(.45) saturate(.6); } }
-    .poster .fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .poster .flyby { position: absolute; z-index: 9; cursor: pointer; border-radius: 8px; -webkit-tap-highlight-color: transparent; }
-    .poster .doors { position: absolute; inset: 0; z-index: 3; }
-    .door { position: absolute; display: block; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer;
-      transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent; transition: filter .25s; }
-    .door img { filter: drop-shadow(0 2px 4px rgba(20,10,50,.55)) brightness(1.08) saturate(1.15); display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-    .door:focus-visible { outline: 3px solid #f6c453; outline-offset: 2px; border-radius: 10px; }
-    /* a little life: wiggle on hover, bounce-wiggle on tap */
-    @media (hover: hover) { .door:hover { animation: wiggle .55s ease-in-out; filter: brightness(1.12) drop-shadow(0 0 10px rgba(255,214,120,.8)); } }
-    .door.tapped { animation: tapwiggle .5s cubic-bezier(.3,1.6,.5,1); }
-    @keyframes wiggle { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-2.6deg) } 40% { transform: rotate(2.2deg) } 60% { transform: rotate(-1.4deg) } 80% { transform: rotate(.8deg) } }
-    @keyframes tapwiggle { 0% { transform: scale(1) } 25% { transform: scale(.93) rotate(-3deg) } 55% { transform: scale(1.06) rotate(2.5deg) } 80% { transform: scale(.99) rotate(-1deg) } 100% { transform: scale(1) } }
-    .door.today { animation: breathe 1.6s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(255,214,110,.95)); }
-    @keyframes breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.035) } }
-    .door .nowopen { position: absolute; left: 31%; top: 73.5%; width: 43%; height: 23%; display: grid; place-items: center; box-sizing: border-box; border-radius: 12%/22%;
-      background: linear-gradient(#2f8a3c, #1d6a2a); border: .5cqw solid #f6c453; color: #fff4d6; font: 400 2.25cqw/.98 Rye, Georgia, serif; text-align: center; text-shadow: 0 .2cqw 0 #0b3a14;
-      box-shadow: 0 0 1.5cqw rgba(255,214,110,.7); pointer-events: none; white-space: nowrap; }
-    .door .datesign { position: absolute; inset: 0; display: none; clip-path: inset(74% 25% 2% 31% round 8%); }
-    .door.dark img:first-child { filter: drop-shadow(0 2px 4px rgba(20,10,50,.55)) brightness(.36) saturate(.55); }
-    .door.dark .datesign { display: block; filter: brightness(1.15) saturate(1.2) drop-shadow(0 0 6px rgba(255,214,110,.75)); }
-    @media (hover: hover) { .door.dark:hover img:first-child { filter: brightness(.6) saturate(.8); } }
-    .door.locked img { filter: grayscale(.6) brightness(.62) contrast(.9); }
-    .door .lock { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); text-align: center; font: 800 clamp(10px, 2.6vw, 15px)/1.15 Nunito, sans-serif; text-shadow: 0 1px 3px #000; white-space: nowrap; }
-    .door .lock b { display: block; font-size: 1.7em; }
-    .tag { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); padding: .35em .6em; border-radius: .45em; white-space: nowrap;
-      font: clamp(7px, 1.7vw, 10px) 'Press Start 2P', monospace; color: #fff; background: #c8102e; border: 2px solid #f6c453; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
-    .door.past .tag { background: #1f6b3a; }
-    .door.today .tag { background: #c8102e; animation: none; }
-    .door.sign .tag { display: none; }
-    .scene .poster { container-type: inline-size; }
-    .howto { position: absolute; z-index: 6; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: .35em; padding: 2.2cqw 3cqw; text-align: center;
-      background: linear-gradient(#fff8ea, #f3e4c4); border: .7cqw solid #b8862f; border-radius: 2.4cqw; color: #4a2410;
-      box-shadow: 0 1.2cqw 3cqw rgba(30,10,60,.45), inset 0 0 0 .4cqw #fff3d6; font: 700 2.15cqw/1.2 Nunito, sans-serif; }
-    .howto::before { content: ''; position: absolute; left: -1.2cqw; right: -1.2cqw; top: -1.6cqw; height: 3cqw; border-radius: 3cqw;
-      background: radial-gradient(ellipse at 50% 100%, #fff 55%, #e9efff 75%, transparent 76%); filter: drop-shadow(0 .3cqw .3cqw rgba(60,60,120,.25)); }
-    .howto h3 { margin: 0 0 .1em; white-space: nowrap; font: 400 3.5cqw/1 Rye, Georgia, serif; color: #b3121f; text-shadow: 0 .2cqw 0 #f6c453; }
-    .howto p { margin: 0; } .howto b { color: #b3121f; }
-    .yard { position: absolute; pointer-events: none; transform: rotate(-4deg); transform-origin: 20% 100%; }
-    .yard .post { position: absolute; left: 14%; top: 0; width: 7%; height: 100%; background: linear-gradient(90deg, #f4f4f4, #cfcfcf); border-radius: 2px; box-shadow: 1px 1px 2px rgba(0,0,0,.4); }
-    .yard .arm { position: absolute; left: 14%; top: 6%; width: 82%; height: 6%; background: linear-gradient(#f4f4f4, #cfcfcf); border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
-    .yard .panel { position: absolute; left: 24%; top: 13%; width: 70%; height: 52%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%;
-      background: #fff; border: 2px solid #c8102e; border-radius: 3px; box-shadow: 0 3px 5px rgba(0,0,0,.45); animation: swing 2.6s ease-in-out infinite; transform-origin: 50% -12%; }
-    .yard .panel::before, .yard .panel::after { content: ''; position: absolute; top: -14%; width: 1px; height: 14%; background: #777; }
-    .yard .panel::before { left: 18%; } .yard .panel::after { right: 18%; }
-    @keyframes swing { 50% { transform: rotate(3deg); } }
-    .yard b { font: 900 clamp(5px, 1.5vw, 9px)/1.05 Nunito, sans-serif; color: #c8102e; text-align: center; letter-spacing: .03em; }
-    .yard i { font: clamp(5px, 1.55vw, 9px)/1 'Press Start 2P', monospace; font-style: normal; color: #ffd84a; background: #1b1208; padding: .35em .4em; border-radius: 2px; text-shadow: 0 0 4px rgba(255,200,60,.9); }
-    .musicbtn:not(.show) { display: none; }
-    /* calendar pop-ins: a character peeks up from a bottom corner with a speech bubble */
-    .popin { position: fixed; bottom: 0; z-index: 7; width: min(34vw, 170px); pointer-events: none; transition: transform .45s cubic-bezier(.3,1.4,.5,1), opacity .3s; opacity: 0; }
-    .popin.left { left: 4px; transform: translate(-30%, 105%) rotate(-8deg); } .popin.right { right: 4px; transform: translate(30%, 105%) rotate(8deg); }
-    .popin.show { opacity: 1; transform: translate(0, 8%) rotate(0); }
-    .popin img { display: block; width: 100%; filter: drop-shadow(0 6px 12px rgba(0,0,0,.5)); }
-    .popin.right img { transform: scaleX(-1); }
-    .popin .pb { position: absolute; bottom: 92%; width: min(58vw, 240px); box-sizing: border-box; padding: 8px 11px; background: #fff8ea; color: #3a1d0c; border: 2px solid #b8862f; border-radius: 14px;
-      font: 700 14px/1.3 Nunito, sans-serif; box-shadow: 0 6px 16px rgba(0,0,0,.4); }
-    .popin.left .pb { left: 40%; } .popin.right .pb { right: 40%; }
-    .popin .pb b { display: block; font: 400 12px/1.2 Rye, Georgia, serif; color: #b3121f; margin-bottom: 2px; }
-    .musicbtn { position: fixed; right: 10px; bottom: 10px; z-index: 6; width: 78px; height: 54px; padding: 0; border: 0; background: url(kit/art/boombox_sm.webp) center/contain no-repeat; cursor: pointer; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); transition: opacity .3s, transform .2s; }
-    .musicbtn.off { opacity: .5; filter: grayscale(.7) drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
-    .musicbtn.on { animation: bop .45s ease-in-out infinite alternate; }
-    .door.radio { transform-origin: 50% 90%; animation: idle 2.4s ease-in-out infinite; }
-    @keyframes idle { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-2px); } }
-    .door.radio.on { animation: bop .45s ease-in-out infinite alternate; }
-    .door.radio:active { transform: scale(.95); }
-    @keyframes bop { from { transform: translateY(0) rotate(-1deg) scale(1); } to { transform: translateY(-3px) rotate(1deg) scale(1.02); } }
-    .radio .note { position: absolute; font-size: clamp(16px, 5vw, 26px); color: #ffd66b; text-shadow: 0 0 10px rgba(255,200,90,.9); opacity: 0; pointer-events: none; }
-    .radio .note { animation: float 2.4s linear infinite; }
-    .radio.on .note { animation-duration: 1.6s; }
-    .radio .note:nth-child(1) { left: 80%; top: 20%; } .radio .note:nth-child(2) { left: 60%; top: 0; animation-delay: .6s; } .radio .note:nth-child(3) { left: 15%; top: 10%; animation-delay: 1.2s; } .radio .note:nth-child(4) { left: 40%; top: -5%; animation-delay: 1.8s; }
-    @keyframes float { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px) rotate(25deg); } }
-    .featured-banner { display: flex; justify-content: center; margin: 0 12px 14px; }
-    .featured-banner .fbtn, .featured-banner .fnote { display: block; max-width: 460px; width: 100%; text-align: center; border-radius: 14px; padding: 10px 14px;
-      background: linear-gradient(#c8102e, #93091f); border: 2px solid #f6c453; color: #fff4d6; font: 10px/1.6 'Press Start 2P', monospace; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-    .featured-banner .fbtn { cursor: pointer; animation: breathe 1.6s ease-in-out infinite; }
-    .featured-banner b { display: block; font: 400 24px/1.2 Rye, Georgia, serif; color: #f6c453; margin: 4px 0; }
-    .featured-banner small { display: block; font: 700 13px/1.35 Nunito, sans-serif; opacity: .9; }
-    .featured-banner .fnote { background: rgba(255,255,255,.06); }
-    .nowplaying { text-align: center; font: 10px 'Press Start 2P', monospace; color: #f6c453; min-height: 1.4em; margin: 0 0 12px; letter-spacing: .04em; }
-    .bar { position: relative; z-index: 1; width: min(100vw, 640px); box-sizing: border-box; padding: 14px 16px 90px; background: linear-gradient(#1b1440, #0d0d26); }
-    .msg-line { text-align: center; font: italic 700 16px/1.4 Nunito, sans-serif; margin: 2px 0 12px; color: #f6e7cf; }
-    .hall h2 { font: 400 clamp(26px, 7vw, 36px)/1.05 Rye, Georgia, serif; color: #f6c453; text-align: center; margin: 22px 0 4px; text-shadow: 0 3px 0 #8c0b20, 0 0 18px rgba(246,196,83,.45); }
-    .hall .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .hall .note a { color: #f6c453; }
-    .hall .sub { text-align: center; font-size: 14px; opacity: .8; margin: 0 0 10px; }
-    .hall .overall { max-width: 460px; margin: 0 auto; }
-    .hall .note { text-align: center; font-size: 13px; opacity: .7; margin: 6px 0 0; }
-    .boards { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 18px 4px 10px; -webkit-overflow-scrolling: touch; }
-    .boards > .gb { flex: 0 0 min(78vw, 300px); min-width: 0; scroll-snap-align: center; font-size: 15px; }
-    .gb { position: relative; }
-    .boards .artboard { cursor: pointer; }
-    .artboard { position: relative; width: 100%; aspect-ratio: 1199 / 1312; container-type: inline-size; }
-    .artboard img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; }
-    .artboard .bt { position: absolute; display: grid; place-items: center; text-align: center; overflow: hidden; text-wrap: balance; font: 400 7.4cqw/1.02 Rye, Georgia, serif; color: #8b1a1a; text-shadow: 0 1px 0 rgba(255,240,210,.8); padding: 0 4%; }
-    .artboard .br { position: absolute; transform: translateY(-50%); display: flex; justify-content: space-between; align-items: center; gap: 4%;
-      font: 800 clamp(9px, 4.3cqw, 18px)/1 Nunito, sans-serif; color: #fff6e3; text-shadow: 0 1px 2px rgba(0,0,0,.85); letter-spacing: .02em; }
-    .artboard .br span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .artboard .br.guest span, .artboard .br.guest b { color: #9fdcff; }
-    .artboard .br i { font: 700 .6em sans-serif; font-style: normal; background: #2f7fb5; color: #fff; padding: .1em .3em; border-radius: .3em; }
-    .artboard .br b { font: clamp(7px, 3.3cqw, 14px) 'Press Start 2P', monospace; color: #ffe08a; text-shadow: 0 0 6px rgba(0,0,0,.8); flex: none; }
-    .gb .banner { display: none; display: block; width: 78%; margin: 0 auto -38px; position: relative; z-index: 2; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
-    .gb .xb-title { min-height: .6em; }
-    .gb button.play { display: block; width: 52%; aspect-ratio: 330 / 247; margin: -6px auto 0; border: 0; padding: 0; cursor: pointer; background: url(kit/art/ui/btn_play.webp) center/contain no-repeat; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); transition: transform .15s; }
-    .gb button.play:active { transform: scale(.94); }
-    @media (hover: hover) { .gb button.play:hover { animation: wiggle .55s ease-in-out; } }
-    .hall .lbsign { display: block; width: min(46vw, 200px); margin: 18px auto -6px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.6)); }
-    .nav { display: flex; justify-content: center; gap: 12px; }
-    .nav button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #f6c453; background: rgba(255,255,255,.06); color: #f6c453; font-size: 20px; cursor: pointer; }
-    .toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 7; padding: 12px 18px; border-radius: 12px; background: rgba(0,0,0,.85); font-weight: 700; max-width: 86vw; text-align: center; }
+    /* ---------- promo page ---------- */
+    #promo { min-height: 100svh; box-sizing: border-box; padding: 18px 16px 40px; display: flex; flex-direction: column; align-items: center;
+      background: radial-gradient(ellipse at 50% 0%, #2a2f7a 0%, #141640 55%, #0b0c26 100%); }
+    #promo > * { width: 100%; max-width: 460px; }
+    .p-logo { display: block; width: min(80vw, 380px); aspect-ratio: 640 / 300; margin: 0 auto -10px; }
+    .p-hero { position: relative; border-radius: 18px; overflow: hidden; border: 3px solid #f6c453; box-shadow: 0 10px 30px rgba(0,0,0,.5); cursor: pointer; aspect-ratio: 16 / 10;
+      background: url(games/newclient/art/background.webp) center 62%/cover; }
+    .p-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(10,8,30,.85)); }
+    .p-hero h1 { position: absolute; left: 0; right: 0; bottom: 50px; z-index: 1; margin: 0; text-align: center; font: 400 clamp(28px, 8vw, 40px)/1 Rye, Georgia, serif; color: #f6c453; text-shadow: 0 3px 0 #8c0b20, 0 0 18px rgba(0,0,0,.6); }
+    .p-hero small { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 1; text-align: center; font: 800 14px Nunito, sans-serif; }
+    .p-play { margin: 14px 0 4px; font: 800 22px/1 Nunito, sans-serif; color: #fff4d6; background: linear-gradient(#d2203a, #93091f); border: 3px solid #f6c453; border-radius: 40px; padding: 16px; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,.45); animation: ipulse 1.6s ease-in-out infinite; }
+    .p-prize { margin: 16px 0 0; padding: 16px 16px 14px; border-radius: 16px; text-align: center; color: #4a2410; background: linear-gradient(#fff8ea, #f3e4c4); border: 3px solid #b8862f; box-sizing: border-box; }
+    .p-prize h2 { margin: 0 0 8px; font: 400 22px/1.1 Rye, Georgia, serif; color: #b3121f; }
+    .p-prize .tiers { display: flex; gap: 8px; justify-content: center; margin: 4px 0 10px; }
+    .p-prize .tiers div { flex: 1; padding: 8px 4px; border-radius: 10px; background: #fff; border: 2px solid #e8d3a8; font: 800 12px/1.2 Nunito, sans-serif; }
+    .p-prize .tiers b { display: block; font: 400 26px/1.1 Rye, Georgia, serif; color: #d79b1f; text-shadow: 0 2px 0 #8c5a0b; }
+    .p-prize p { margin: 6px 0 0; font: 700 14px/1.4 Nunito, sans-serif; }
+    .p-prize small { display: block; margin-top: 8px; font: 700 12px/1.35 Nunito, sans-serif; opacity: .75; }
+    .p-prize a { color: #b3121f; }
+    .p-board { margin: 26px 0 0; font-size: 16px; }
+    .p-closed { margin: 14px 0 0; padding: 12px; text-align: center; border-radius: 12px; background: rgba(255,255,255,.08); font: 800 15px Nunito, sans-serif; }
+    .p-about { margin: 26px 0 0; text-align: center; }
+    .p-about h2 { margin: 0 0 6px; font: 400 26px/1.1 Rye, Georgia, serif; color: #f6c453; text-shadow: 0 3px 0 #8c0b20; }
+    .p-about p { margin: 0 auto 12px; max-width: 34ch; font: 700 15px/1.45 Nunito, sans-serif; opacity: .92; }
+    .p-links { display: grid; gap: 10px; margin-top: 6px; }
+    .p-links a { display: block; text-align: center; text-decoration: none; border-radius: 14px; padding: 14px; font: 800 16px Nunito, sans-serif; }
+    .p-links .book { color: #3a2205; background: linear-gradient(#ffd877, #c9971f); box-shadow: 0 4px 0 #6d4b10; }
+    .p-links .site { color: #fff4d6; background: rgba(255,255,255,.08); border: 2px solid rgba(246,196,83,.6); }
+    .p-foot { margin-top: 26px; text-align: center; font: 700 13px Nunito, sans-serif; opacity: .7; }
+    .p-foot a { color: #f6c453; }
   </style>
 </head>
 <body>
@@ -239,7 +124,7 @@
     <div class="i-stars"></div>
     <div class="i-start">
       <canvas class="i-logo" width="640" height="300" role="img" aria-label="High Point Perspective"></canvas>
-      <h1>12 Days of<br>Christmas Carnival</h1>
+      <h1>Happy Holidays<br>from High Point</h1>
       <button class="i-music">🎵 Turn on the music</button>
       <button class="i-quiet">Continue without sound</button>
     </div>
@@ -260,270 +145,91 @@
         <p class="c-msg" data-v="local">If you’ve ordered photography with us, <b>a $25 gift credit has already been added to your High Point Perspective account.</b> There’s nothing you need to do. It will be applied automatically to your next order.</p>
         <img class="c-plus" data-v="local" src="kit/art/intro/plus_local.webp" alt="Plus! Find 12 local favorites for great gift ideas and gift certificates!">
         <small class="c-fine">One per client · No cash value · Expires Dec 31, 2027</small>
-        <button class="c-go">Enter the carnival ▸</button>
+        <button class="c-go">🏀 Play The Reluctant Realtor ▸</button>
       </div>
     </div>
     <canvas class="i-burst"></canvas>
     <button class="i-skip">Skip</button>
   </div>
   <div id="game" hidden></div>
-  <div id="cal" hidden>
-    <div class="scene">
-      <canvas class="scenesnow"></canvas>
-      <div class="sky"></div>
-      <div class="poster" role="img" aria-label="12 Days of Christmas Carnival calendar"><div class="doors"><button class="door radio" aria-label="Play or pause Christmas music"><img src="kit/art/cal/radio.webp" alt=""><span class="note">♪</span><span class="note">♫</span><span class="note">♪</span><span class="note">♫</span></button></div></div>
-      <div class="ground"></div>
-    </div>
-    <div class="bar">
-      <p class="nowplaying"></p>
-      <div class="featured-banner"></div>
-      <p class="msg-line">This Christmas, we're not asking for your business.<br>We're thanking you for the business you've already given us.</p>
-      <section class="hall" aria-label="Leaderboards">
-        <h2 class="sr">Carnival Champions</h2>
-        <p class="sub">Overall standings: 5 points for 1st place in any game, down to 1 for 5th</p>
-        <div class="overall"></div>
-        <h2>Game Leaderboards</h2>
-        <p class="sub">Swipe through all 12 games, plus the New Client Challenge</p>
-        <div class="boards"></div>
-        <div class="nav"><button class="prev" aria-label="Previous game">‹</button><button class="next" aria-label="Next game">›</button></div>
-        <p class="note"><a href="rules.html">About &amp; Privacy</a> · Questions? <a href="mailto:nick@highpointperspective.com">nick@highpointperspective.com</a></p>
-      </section>
-    </div>
-  </div>
+  <main id="promo" hidden>
+    <canvas class="p-logo" width="640" height="300" role="img" aria-label="High Point Perspective"></canvas>
+    <div class="p-hero" role="button" tabindex="0" aria-label="Play The Reluctant Realtor"><h1>The Reluctant Realtor</h1><small>Holiday basketball · 20 seconds · bent rim included</small></div>
+    <button class="p-play">🏀 PLAY NOW</button>
+    <div class="p-closed" hidden></div>
+    <section class="p-prize">
+      <h2>🎄 Top 3 Win Listing Credit 🎄</h2>
+      <div class="tiers"><div><b>$100</b>1st place</div><div><b>$50</b>2nd place</div><div><b>$25</b>3rd place</div></div>
+      <p>Whoever holds the top 3 spots when the contest ends <b>at 11:59 PM on December 24</b> wins High Point Perspective credit.</p>
+      <p>Made the board? <b>Screenshot your claim code</b> and email it with your board name to <a href="mailto:nick@highpointperspective.com?subject=Reluctant%20Realtor%20winner">nick@highpointperspective.com</a>.</p>
+      <small>Free to play, no purchase needed · 18+ · Credit goes on a High Point Perspective account, no cash value, expires Dec 31, 2027 · One prize per person · <a href="rules.html">Full rules</a></small>
+    </section>
+    <div class="p-board"></div>
+    <section class="p-about">
+      <h2>Real Listing Photos, Real Fast</h2>
+      <p>Unlike the back lot, our rim isn’t bent. High Point Perspective shoots HDR photos, drone, 3D Zillow tours and floor plans for agents all over Northeast PA.</p>
+      <div class="p-links">
+        <a class="book" href="https://highpointperspective.hd.pics/order" target="_blank" rel="noopener">📸 Book a Shoot</a>
+        <a class="site" href="https://highpointperspective.com" target="_blank" rel="noopener">See Our Work ▸</a>
+      </div>
+    </section>
+    <p class="p-foot"><a href="rules.html">Rules &amp; Privacy</a> · <a href="mailto:nick@highpointperspective.com">nick@highpointperspective.com</a></p>
+  </main>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261128200227';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261128200227';
-    import { drawLogoSign } from './kit/scenery.js?v=20261128200227';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261128200227';
-    import { Music, Sound, Voice } from './kit/audio.js?v=20261128200227';
-    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261128200227';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261128200227';
-    // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261128200227';
-    import ringtoss from './games/ringtoss/game.js?v=20261128200227';
-    import duckpond from './games/duckpond/game.js?v=20261128200227';
-    import whack from './games/whack/game.js?v=20261128200227';
-    import claw from './games/claw/game.js?v=20261128200227';
-    import bowling from './games/bowling/game.js?v=20261128200227';
-    import junk from './games/junk/game.js?v=20261128200227';
-    import chimney from './games/chimney/game.js?v=20261128200227';
-    import balloon from './games/balloon/game.js?v=20261128200227';
-    import fishing from './games/fishing/game.js?v=20261128200227';
-    import race from './games/race/game.js?v=20261128200227';
-    import wheel from './games/wheel/game.js?v=20261128200227';
-    import newclient from './games/newclient/game.js?v=20261128200227';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261212214922';
+    import { drawLogoSign } from './kit/scenery.js?v=20261212214922';
+    import { Music, Sound } from './kit/audio.js?v=20261212214922';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261212214922';
+    import newclient from './games/newclient/game.js?v=20261212214922';
     {
-      const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, junk, chimney, balloon, fishing, race, wheel, newclient };
-      const all = [...GAMES, NEW_CLIENT];
-      const gameEl = document.getElementById('game'), calEl = document.getElementById('cal');
-      const poster = calEl.querySelector('.poster'), doors = poster.querySelector('.doors');
-      const MEDLEY = { playlist: ['jingleBells', 'deckHalls', 'weWish', 'joyWorld', 'wenceslas'], inst: 'box' };
-      let current = null, calY = 0;
-
-      const mb = document.createElement('button');
-      mb.className = 'musicbtn'; mb.setAttribute('aria-label', 'Play or pause Christmas music');
-      document.body.appendChild(mb);
-      let heard = false;
-      const radio = calEl.querySelector('.radio'), np = calEl.querySelector('.nowplaying');
-      // music state shown on both boomboxes; "Now playing" follows the medley
-      const sync = () => {
-        const on = heard && Music.on && Music.playing;
-        radio.classList.toggle('on', on); mb.classList.toggle('on', on); mb.classList.toggle('off', !Music.on);
-        np.textContent = on ? '♪ NOW PLAYING: ' + Music.title.toUpperCase() + ' ♪' : 'TAP THE RADIO FOR CHRISTMAS MUSIC';
-      };
-      const toggle = (e) => {
-        e.stopPropagation(); Sound.unlock();
-        if (!heard) { heard = true; Music.use(MEDLEY); if (!Music.on) Music.setOn(true); else Music.start(); sync(); return; }
-        if (Music.on && Music.playing) Music.setOn(false); else { Music.use(MEDLEY); if (!Music.on) Music.setOn(true); else Music.start(); }
-        sync();
-      };
-      radio.onclick = toggle; mb.onclick = toggle;
-      addEventListener('pointerdown', () => { Sound.unlock(); setTimeout(() => { heard = true; if (!current && Music.on) Music.start(); sync(); }, 0); }, { once: true });
-      setInterval(sync, 1000); sync();
-      // corner radio only once the in-scene radio has scrolled away
-      const scene = calEl.querySelector('.scene');
-      const onScroll = () => mb.classList.toggle('show', scrollY > scene.offsetHeight * 0.75);
-      addEventListener('scroll', onScroll, { passive: true }); onScroll();
-      // snow in the extended sky and on the ground around the poster
-      { const c = calEl.querySelector('.scenesnow'), x = c.getContext('2d'); let fl = [], last = 0;
-        const fit = () => { if (!scene.offsetWidth) return; c.width = scene.offsetWidth; c.height = scene.offsetHeight; fl = Array.from({ length: Math.round(c.width * c.height / 5000) }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: 0.8 + Math.random() * 2.4, v: 15 + Math.random() * 40, w: Math.random() * 6 })); };
-        fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(scene);
-        const loop = (ts) => { const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts; x.clearRect(0, 0, c.width, c.height); x.fillStyle = 'rgba(255,255,255,.85)';
-          for (const f of fl) { f.y += f.v * dt; f.x += Math.sin(ts / 1000 + f.w) * 8 * dt; if (f.y > c.height) f.y = -4; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.29); x.fill(); }
-          if (!calEl.hidden) requestAnimationFrame(loop); else requestAnimationFrame(loop); };
-        requestAnimationFrame(loop); }
-
-      async function openGame(id, fromGame = false) {
-        Music.setLevel?.(0.55);   // games play at full music level
-        const def = MODS[id]; if (!def) return;
-        if (fromGame) { if (current) { current.destroy(); current = null; } history.replaceState({ game: id }, '', '#' + id); }
-        else { calY = scrollY; if (location.hash.slice(1) !== id) history.pushState({ game: id }, '', '#' + id); else history.replaceState({ game: id }, '', '#' + id); }
-        calEl.hidden = true; mb.hidden = true; gameEl.hidden = false; scrollTo(0, 0);
-        gameEl.style.setProperty('--bgimg', `url(games/${id}/art/background.webp)`);
-        const gi = GAMES.findIndex(g => g.id === id), nxt = gi >= 0 ? GAMES[(gi + 1) % GAMES.length] : null;
-        current = await runArcade(gameEl, def, { onExit: showCalendar, ...(nxt && { onNext: () => openGame(nxt.id, true), nextTitle: nxt.title }) });
+      const gameEl = document.getElementById('game'), promo = document.getElementById('promo'), intro = document.getElementById('intro');
+      let current = null;
+      const ld = (src) => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+      const logoArt = Promise.all([ld('kit/art/logo.webp'), ld('kit/art/hat.webp')]).then(([logo, hat]) => ({ logo, hat }));
+      // the Christmas High Point logo (Santa hat + blinking lights) on a canvas, same as in the game
+      function animateLogo(cv, visible) {
+        const c = cv.getContext('2d'); c.fillRect = () => {};
+        logoArt.then((art) => { const tick = (now) => { if (!cv.isConnected) return; if (visible()) { c.clearRect(0, 0, cv.width, cv.height); drawLogoSign(c, art, now / 1000, { cx: 320, cy: 172, w: 520 }); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
       }
-      function showCalendar(fromPop = false) {
+      animateLogo(promo.querySelector('.p-logo'), () => !promo.hidden);
+      animateLogo(intro.querySelector('canvas.i-logo'), () => !intro.hidden);
+
+      async function openGame() {
+        if (current) return;
+        Music.setLevel?.(0.55);
+        if (location.hash !== '#play') history.pushState({ game: 1 }, '', '#play');
+        promo.hidden = true; gameEl.hidden = false; scrollTo(0, 0);
+        gameEl.style.setProperty('--bgimg', 'url(games/newclient/art/background.webp)');
+        current = await runArcade(gameEl, newclient, { onExit: showPromo, exitLabel: 'HIGH POINT HOME' });
+      }
+      function showPromo(fromPop = false) {
         if (current) { current.destroy(); current = null; }
-        if (fromPop !== true && location.hash) { if (history.state?.game && history.length > 1 && !openedDirect) history.back(); else { history.replaceState(null, '', location.pathname + location.search); openedDirect = false; } }
-        gameEl.hidden = true; calEl.hidden = false; mb.hidden = false;
-        scrollTo(0, calY);
-        Music.setLevel?.(0.32); Music.use(MEDLEY); if (Music.on) Music.start();
-        renderBoards();
+        if (fromPop !== true && location.hash) history.replaceState(null, '', location.pathname + location.search);
+        gameEl.hidden = true; promo.hidden = false; scrollTo(0, 0);
+        renderBoard();
       }
-
-      // ---- calendar booths (all unlocked for now) ----
-      animatePoster(poster);
-      const place = (el, L) => Object.assign(el.style, { left: pct(L.x, ART.w), top: pct(L.y, ART.h), width: pct(L.w, ART.w), height: pct(L.h, ART.h) });
-      place(radio, RADIO);
-      { const lb = document.createElement('button');
-        lb.className = 'door sign'; place(lb, { x: 229, y: 1408, w: 502, h: 169 }); lb.innerHTML = `<img src="kit/art/cal/leader.webp" alt="">`;
-        lb.setAttribute('aria-label', 'See the leaderboards');
-        lb.onclick = () => { tapFx(lb); setTimeout(() => calEl.querySelector('.hall').scrollIntoView({ behavior: 'smooth' }), 250); };
-        doors.appendChild(lb); }
-      const tapFx = (el, sfx = ['click']) => { el.classList.remove('tapped'); void el.offsetWidth; el.classList.add('tapped'); Sound.unlock(); Sound.play(...sfx); };
-      const go = (el, id, sfx) => { tapFx(el, sfx); setTimeout(() => openGame(id), 380); };
-      GAMES.forEach((g, i) => {
-        const a = document.createElement('button');
-        a.className = 'door past'; place(a, BOOTHS[i]);
-        a.setAttribute('aria-label', `Play ${g.title}`);
-        // second copy of the art, clipped to the green "Opens on" sign, stays lit while the booth is dark
-        a.innerHTML = `<img src="kit/art/cal/booth${i}.webp" alt=""><span class="nowopen">Now<br>Open!</span>`;   // covers the painted "Opens on Dec __" sign
-        a.onclick = () => go(a, g.id, ['boothBell', i]);   // each booth rings its own bell note
-        doors.appendChild(a);
-      });
-      // today's featured game: glowing booth + banner (contest), or a practice/closed notice
+      async function renderBoard() {
+        promo.querySelector('.p-board').innerHTML = boardHTML(await Leaderboard.top(newclient.id), null, false, 'TOP 5 · TOP 3 WIN');
+      }
+      const play = () => { Sound.unlock(); Sound.play('click'); openGame(); };
+      promo.querySelector('.p-play').onclick = play;
+      const hero = promo.querySelector('.p-hero');
+      hero.onclick = play; hero.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } };
       carnivalStatus().then((st) => {
-        const fb = calEl.querySelector('.featured-banner'); if (!st || !fb) return;
-        if (false && st.phase === 'contest' && st.featured) {   // daily featured-game contest is on hold
-          const i = GAMES.findIndex(g => g.id === st.featured), g = GAMES[i];
-          doors.querySelectorAll('.door.past')[i]?.classList.add('today');
-          fb.innerHTML = `<button class="fbtn">\u2B50 TODAY’S FEATURED GAME \u2B50<b>${g.title}</b><small>Top 3 scores today win HD Photo Hub credit \u25B8</small></button>`;
-          fb.querySelector('.fbtn').onclick = () => { Sound.unlock(); Sound.play('click'); openGame(g.id); };
-        } else if (st.phase === 'closed') {
-          fb.innerHTML = `<div class="fnote">\u{1F384} THE CARNIVAL HAS CLOSED \u{1F384}<small>Thank you for playing, and Merry Christmas!</small></div>`;
-        }
+        if (st?.phase !== 'closed') return;
+        const n = promo.querySelector('.p-closed'); n.hidden = false;
+        n.textContent = '🎄 The contest has closed. Winners will be contacted soon. Merry Christmas! 🎄';
+        promo.querySelector('.p-play').hidden = true;
       });
-      const nc = document.createElement('button');
-      nc.className = 'door sign'; place(nc, { x: 226, y: 1602, w: SIGN.w * 0.5, h: SIGN.h * 0.5 });   // the shed and its "For NEW Clients!" sign sit side by side
-      const SX = (v) => ((v - SIGN.x) / SIGN.w * 100) + '%', SY = (v) => ((v - SIGN.y) / SIGN.h * 100) + '%';
-      nc.innerHTML = `<img src="kit/art/cal/realtor.webp" alt="">
-        <span class="yard" style="left:${SX(662)};top:${SY(1286)};width:${(100 / SIGN.w * 100)}%;height:${(100 / SIGN.h * 100)}%">
-          <span class="post"></span><span class="arm"></span>
-          <span class="panel"><b>DAYS ON<br>MARKET</b><i class="domnum">000</i></span></span>`;
-      nc.setAttribute('aria-label', 'Play The Reluctant Realtor');
-      nc.onclick = () => go(nc, NEW_CLIENT.id, ['sour']);   // the shed is always a little out of tune
-      doors.appendChild(nc);
-      // the listing that never sells: Days on Market climbs forever (same number for everyone)
-      // the digits never stop spinning — nobody wants to know the real number
-      { const el = nc.querySelector('.domnum');
-        setInterval(() => { el.textContent = String(Math.floor(Math.random() * 90000) + 10000).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }, 60); }
-      const nc2 = document.createElement('button');
-      nc2.className = 'door sign'; place(nc2, { x: 504, y: 1612, w: 160, h: 144 });
-      nc2.innerHTML = `<img src="kit/art/cal/newclients.webp" alt="">`;
-      nc2.setAttribute('aria-label', 'For new clients: The Reluctant Realtor');
-      nc2.onclick = () => go(nc2, NEW_CLIENT.id, ['sour']);
-      doors.appendChild(nc2);
-      // extend the scene above/below the art in its own colours
-      const sc = calEl.querySelector('.scene');
-      sc.style.setProperty('--top', EDGE.top); sc.style.setProperty('--bot', EDGE.bottom);
+      addEventListener('popstate', () => { if (location.hash === '#play') openGame(); else if (current) showPromo(true); });
 
-      // ---- leaderboards ----
-      const boardsEl = calEl.querySelector('.boards'), overallEl = calEl.querySelector('.overall');
-      // painted board art: plate rows + header box, as % of each image
-      const BOARDS = {
-        champions: { rows: [41.6, 50.4, 59.2, 68.0, 77.2], x0: 31, x1: 79 },
-        booth_a: { rows: [44.8, 51.9, 59.0, 66.1, 73.4], x0: 32, x1: 77, head: [24, 15.5, 75, 25] },
-        booth_b: { rows: [43.4, 50.3, 57.2, 64.0, 70.9], x0: 30.5, x1: 77, head: [20, 13.5, 81, 25] },
-        booth_c: { rows: [43.8, 49.9, 55.9, 61.8, 67.6], x0: 32, x1: 76, head: [24, 13, 79, 24.5] },
-        newclient: { rows: [42.1, 47.6, 52.9, 58.2, 63.6], x0: 35, x1: 72 },
-      };
-      const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      function artBoard(art, title, rows, fmt) {
-        const B = BOARDS[art];
-        return `<div class="artboard"><img src="kit/art/boards/${art}.webp" alt="" loading="lazy" decoding="async">` +
-          (title && B.head ? `<span class="bt" style="left:${B.head[0]}%;top:${B.head[1]}%;width:${B.head[2] - B.head[0]}%;height:${B.head[3] - B.head[1]}%">${esc(title)}</span>` : '') +
-          B.rows.map((y, i) => { const r = rows[i]; return r ? `<span class="br${r.guest ? ' guest' : ''}" style="left:${B.x0}%;width:${B.x1 - B.x0}%;top:${y}%"><span>${esc(r.name)}${r.guest ? ' <i>GUEST</i>' : ''}</span><b>${esc(fmt(r.score))}</b></span>` : ''; }).join('') + `</div>`;
-      }
-      // shrink each sign's game name until it fits its plank (one or two lines)
-      async function fitTitles(root) {
-        try { await document.fonts.ready; } catch {}
-        root.querySelectorAll('.artboard .bt').forEach(el => {
-          for (let sz = 7.4; sz >= 3; sz -= 0.2) {
-            el.style.fontSize = sz.toFixed(1) + 'cqw';
-            if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) break;
-          }
-        });
-      }
-      async function renderBoards() {
-        const tables = await Promise.all(GAMES.map(g => Leaderboard.top(g.id)));
-        const pts = new Map();
-        tables.forEach(rows => rows.filter(r => !r.guest).forEach((r, i) => { const k = r.name; pts.set(k, (pts.get(k) || 0) + (5 - i)); }));
-        const overall = [...pts].map(([name, score]) => ({ id: 'o-' + name, name, score })).sort((a, b) => b.score - a.score).slice(0, 5);
-        overallEl.innerHTML = artBoard('champions', null, overall, v => v + ' pts');
-        boardsEl.innerHTML = GAMES.map((g, i) => `<div class="gb">${artBoard(['booth_a', 'booth_b', 'booth_c'][i % 3], g.title, tables[i], v => v)}<button class="play" data-id="${g.id}" aria-label="Play ${g.title}"></button></div>`).join('');
-        // last card: the New Client Challenge (The Reluctant Realtor), shown as an offer rather than a score board
-        const ncRows = await Leaderboard.top(NEW_CLIENT.id);
-        boardsEl.insertAdjacentHTML('beforeend', `<div class="gb">${artBoard('newclient', null, ncRows, v => v)}<button class="play" data-id="${NEW_CLIENT.id}" aria-label="Play The Reluctant Realtor"></button></div>`);
-        fitTitles(boardsEl);
-        boardsEl.querySelectorAll('.play').forEach(b => b.onclick = () => { Sound.unlock(); Sound.play('click'); openGame(b.dataset.id); });
-        // tapping the board picture plays that game too
-        boardsEl.querySelectorAll('.gb').forEach(gb => { const pb = gb.querySelector('.play'), art = gb.querySelector('.artboard');
-          art.setAttribute('role', 'button'); art.setAttribute('aria-label', pb.getAttribute('aria-label')); art.tabIndex = 0;
-          art.onclick = () => pb.onclick();
-          art.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pb.onclick(); } }; });
-      }
-      const step = (d) => boardsEl.scrollBy({ left: d * (boardsEl.firstElementChild?.offsetWidth + 14 || 300), behavior: 'smooth' });
-      calEl.querySelector('.prev').onclick = () => step(-1);
-      calEl.querySelector('.next').onclick = () => step(1);
-
-      addEventListener('popstate', () => { const id = location.hash.slice(1); if (MODS[id]) openGame(id, !!current); else if (!gameEl.hidden) showCalendar(true); });
-      const startId = location.hash.slice(1);
-      var openedDirect = !!MODS[startId];
-      if (MODS[startId]) openGame(startId); else showCalendar(true);
-      // ---- opening sequence: music prompt → drone delivers a present → unwrap → booths light up on the beat ----
-      const UPBEAT = { song: 'jingleBells', tempo: 152, inst: 'pluck', beat: true };   // classic, bouncy, not rushed
-      const lights = () => [...doors.querySelectorAll('.door.past')];
-      const sheds = [nc, nc2];
-      // entering the carnival switches to "Deck the Halls": each booth lights up on a note of the opening
-      // phrase and rings that note, so the booths play the melody. The 13th note is the shed's burnt-out bulb.
-      const ENTER_SONG = { song: 'deckHalls', tempo: 144, inst: 'pluck', beat: true };
-      function lightOne(d) { d.classList.remove('dark'); d.classList.add('lightup'); setTimeout(() => d.classList.remove('lightup'), 500); }
-      function shedFizzle(at) {
-        [0, 90, 150, 330, 380, 620, 700].forEach((ms, k) => setTimeout(() => sheds.forEach(e => e.classList.toggle('dark', k % 2 === 1)), at * 1000 + ms));
-        setTimeout(() => sheds.forEach(e => { e.classList.remove('dark'); e.classList.add('burnt'); }), at * 1000 + 820);
-        setTimeout(() => Music.setLevel?.(0.28), at * 1000 + 1400);   // then the music settles into the background
-      }
-      function lightBooths(withSound) {
-        const doors = lights();
-        if (withSound && Music.on) {
-          Music.setLevel?.(0.42);
-          Music.onNote = (n, semi, at) => {
-            if (n < doors.length) { if (semi !== null) Sound.play('noteBell', semi, at); setTimeout(() => lightOne(doors[n]), at * 1000); }
-            else if (n === doors.length) { Sound.play('sour', at); shedFizzle(at); }
-            else Music.onNote = null;
-          };
-          if (Music.restart?.(ENTER_SONG)) return;
-          Music.onNote = null;
-        }
-        const beat = 0.29, t0 = 0.15;   // no sound: light them on a steady beat
-        doors.forEach((d, i) => setTimeout(() => lightOne(d), (t0 + i * beat) * 1000));
-        shedFizzle(t0 + 12.5 * beat);
-      }
-      const intro = document.getElementById('intro');
-      // opening logo: the Christmas version (Santa hat + blinking lights), same as in the games
-      { const cv = intro.querySelector('canvas.i-logo'), c = cv.getContext('2d');
-        const ld = (src) => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-        Promise.all([ld('kit/art/logo.webp'), ld('kit/art/hat.webp')]).then(([logo, hat]) => {
-          c.fillRect = () => {};    // skip the dark glow box behind it
-          const tick = (now) => { if (!cv.isConnected || intro.hidden) return; c.clearRect(0, 0, cv.width, cv.height);
-            drawLogoSign(c, { logo, hat }, now / 1000, { cx: 320, cy: 172, w: 520 }); requestAnimationFrame(tick); };
-          requestAnimationFrame(tick);
-        }); }
-      let introSeen = false; try { introSeen = sessionStorage.getItem('carnival.intro') === '1'; } catch {}
-      if (!MODS[startId] && !introSeen) {
-        try { sessionStorage.setItem('carnival.intro', '1'); } catch {}
-        [...lights(), ...sheds].forEach(d => d.classList.add('dark'));
+      // ---- opening: music prompt → drone delivers a present → unwrap → $25 card → straight into the game ----
+      const UPBEAT = { song: 'jingleBells', tempo: 152, inst: 'pluck', beat: true };
+      let introSeen = false; try { introSeen = sessionStorage.getItem('hpp.intro') === '1'; } catch {}
+      if (location.hash === '#play') openGame();
+      else if (introSeen) showPromo(true);
+      else {
+        try { sessionStorage.setItem('hpp.intro', '1'); } catch {}
         intro.hidden = false;
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const $i = (q) => intro.querySelector(q), sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -531,7 +237,8 @@
         const finish = () => {
           if (finished) return; finished = true;
           intro.classList.add('fade'); setTimeout(() => { intro.hidden = true; }, 750);
-          setTimeout(() => lightBooths(withSound), 450);
+          if (!withSound) Music.stop();
+          openGame();
         };
         $i('.i-skip').onclick = (e) => { e.stopPropagation(); finish(); };
         async function open() {
@@ -545,15 +252,11 @@
             { duration: 750, easing: 'ease-in', fill: 'forwards' });
           burst(); if (withSound) Sound.play('fanfare');
           await sleep(500);
-          // the $25 coupon comes out of the present
           $i('.i-note').classList.remove('show');
-          const COUPON_VERSION = 'local';   // 'local' = Shop Local version, 'original' = the first coupon
-          const cp = $i('.i-coupon'); cp.querySelectorAll('[data-v]').forEach(el => { el.hidden = el.dataset.v !== COUPON_VERSION; }); cp.hidden = false;
+          const cp = $i('.i-coupon'); cp.querySelectorAll('[data-v]').forEach(el => { el.hidden = el.dataset.v !== 'original'; }); cp.hidden = false;
           cp.querySelector('.c-in').animate([{ transform: 'scale(.2) rotate(-12deg)', opacity: 0 }, { transform: 'scale(1.06) rotate(2deg)', opacity: 1, offset: .7 }, { transform: 'scale(1) rotate(0)' }],
             { duration: 650, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'both' });
-          cp.querySelector('.c-go').onclick = (e) => { e.stopPropagation(); finish(); };   // only the button enters
-          // stays up until they tap to enter the carnival
-
+          cp.querySelector('.c-go').onclick = (e) => { e.stopPropagation(); Sound.unlock(); finish(); };
         }
         function burst() {
           const c = $i('.i-burst'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
@@ -567,20 +270,16 @@
           requestAnimationFrame(step);
         }
         async function begin(sound) {
-          withSound = sound; heard = true;
-          if (sound) { Sound.unlock(); Music.setLevel?.(0.42); Music.use(UPBEAT); if (!Music.on) Music.setOn(true); else Music.start(); }
-          else setTimeout(() => { Music.stop(); sync(); }, 30);   // the first tap would otherwise start the music
-          sync();
+          withSound = sound;
+          // "Turn on the music" always turns sound back on, even if it was switched off on an earlier visit
+          if (sound) { Sound.unlock(); Sound.setMuted(false); Music.setLevel?.(0.42); Music.use(UPBEAT); if (!Music.on) Music.setOn(true); else Music.start(); }
           $i('.i-start').remove(); intro.classList.add('run');
-          if (reduce) return finish();
+          if (reduce) return open();
           const carrier = $i('.i-carrier'), drone = $i('.i-drone'), gift = $i('.i-gift'), rope = $i('.i-rope');
           if (sound) Sound.play('drone', 3.4);
           gift.onclick = (e) => { e.stopPropagation(); open(); };
-          // fly in from the top right with the present hanging below
           await carrier.animate([{ transform: 'translate(70vw, -60vh) rotate(-8deg)' }, { transform: 'translate(0, 0) rotate(3deg)', offset: .85 }, { transform: 'translate(0, 0) rotate(0)' }],
             { duration: 1500, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }).finished;
-          // lower it gently, let go, and buzz away
-          // lower it so it lands just above the thank-you message, whatever the screen size
           const drop = Math.max(0, $i('.i-note').getBoundingClientRect().top - 24 - gift.getBoundingClientRect().bottom);
           await carrier.animate([{ transform: 'translate(0,0)' }, { transform: `translate(0, ${drop}px)` }], { duration: 900, easing: 'ease-in-out', fill: 'both' }).finished;
           rope.style.visibility = 'hidden';
@@ -590,41 +289,9 @@
           await sleep(600);
           if (opened) return;
           $i('.i-hint').classList.add('show');
-          // waits for them to tap the present (no auto-open)
         }
         $i('.i-music').onclick = (e) => { e.stopPropagation(); begin(true); };
         $i('.i-quiet').onclick = (e) => { e.stopPropagation(); begin(false); };
-      }
-
-      // ---- calendar pop-ins: characters peek in from the bottom corners and say a line ----
-      // NEPA lines come up at pop-in 1, 3, 7, 13, then every 6th; regular character lines fill the rest
-      {
-        const IMG = { fil: 'games/duckpond/art/d_fil.webp', lender: 'games/duckpond/art/d_lender.webp', cash: 'games/duckpond/art/d_cash.webp', looking: 'games/duckpond/art/d_looking.webp',
-          inspector: 'kit/art/humor/lost_inspector.webp', agent: 'kit/art/humor/desperate_agent.webp', seller: 'kit/art/humor/overconfident_seller.webp', photog: 'kit/art/humor/grumpy_salesman.webp', realtor: 'kit/art/humor/santa_agent.webp' };
-        const abs = (p) => new URL(p, location.href).href;
-        const regular = []; for (const k in VOICED) for (let i = 0; i < VOICED[k]; i++) if (IMG[k]) regular.push({ key: k, text: CAST[k].lines[i], url: abs(`kit/voice/${CAST[k].voice || k}_${i + 1}.mp3`) });
-        const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-        let regBag = [], nepaBag = [], count = 0, nextNepaAt = 1, gap = 2, side = 0;
-        const pickLine = () => {
-          count++;
-          if (count === nextNepaAt) { nextNepaAt += gap; gap = Math.min(6, gap + 2); if (!nepaBag.length) nepaBag = shuffle(NEPA); const l = nepaBag.pop(); return { key: l.key, text: l.text, url: nepaClip(l.n) }; }
-          if (!regBag.length) regBag = shuffle(regular); return regBag.pop();
-        };
-        const pop = document.createElement('div'); pop.className = 'popin'; pop.innerHTML = '<div class="pb"></div><img alt="">'; document.body.appendChild(pop);
-        const say = () => {
-          if (calEl.hidden || !intro.hidden || document.hidden) return;
-          const l = pickLine(); side ^= 1;
-          pop.className = 'popin ' + (side ? 'left' : 'right');
-          pop.querySelector('img').src = IMG[l.key];
-          pop.querySelector('.pb').innerHTML = `<b>${CAST[l.key].name}</b>${l.text}`;
-          requestAnimationFrame(() => pop.classList.add('show'));
-          let d = 0; if (heard && Music.on) { Voice.preload([l.url]); setTimeout(() => { d = Voice.say(l.url, true) || 0; }, 450); }
-          setTimeout(() => pop.classList.remove('show'), 450 + Math.max(3600, d * 1000 + 800));
-        };
-        // first one shortly after the lights come up, then every ~16–22 seconds
-        const loop = () => { say(); setTimeout(loop, 16000 + Math.random() * 6000); };
-        setTimeout(loop, 7000);
-        new MutationObserver(() => { if (!intro.hidden) pop.classList.remove('show'); }).observe(intro, { attributes: true });
       }
     }
   </script>

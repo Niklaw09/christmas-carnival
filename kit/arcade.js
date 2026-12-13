@@ -1,10 +1,10 @@
 // Carnival arcade runner: shared by all 12 games.
 // Handles the stage, game loop, 3-2-1-GO, timer, buzzer beaters,
 // results screen, arcade name entry and the top-5 leaderboard.
-import { world, drawLogoSign } from './scenery.js?v=20261128200227';
-import { Sound, Music, Voice } from './audio.js?v=20261128200227';
-import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTitle } from './leaderboard.js?v=20261128200227';
-import { Cloud, signIn } from './cloud.js?v=20261128200227';
+import { world, drawLogoSign } from './scenery.js?v=20261212214922';
+import { Sound, Music, Voice } from './audio.js?v=20261212214922';
+import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTitle } from './leaderboard.js?v=20261212214922';
+import { Cloud, signIn } from './cloud.js?v=20261212214922';
 let lastName = '';   // remembered for this visit only, never saved on the phone
 
 const CLIENT_SIGN = `<div class="clientsign"><small>\u2605 CLIENT APPRECIATION \u2605</small><b>For every High Point client, past &amp; present</b></div>`;
@@ -113,7 +113,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
         <div class="mini-board"></div>
         <button class="btn primary">PLAY</button>
         <div class="acct"></div>
-        ${opts.onExit ? '<button class="btn ghost back">◀ ALL GAMES</button>' : ''}
+        ${opts.onExit ? `<button class="btn ghost back">◀ ${esc(opts.exitLabel || 'ALL GAMES')}</button>` : ''}
         ${opts.onNext ? `<button class="btn ghost next">SKIP TO ${esc(opts.nextTitle || 'NEXT GAME').toUpperCase()} ▶</button>` : ''}
       </div>`);
     card.querySelector('.next')?.addEventListener('click', () => { Sound.play('click'); opts.onNext(); });
@@ -193,7 +193,7 @@ export async function runArcade(mount, gameDef, opts = {}) {
         ${gameDef.cta && gameDef.cta.url ? `<a class="btn gold cta" href="${gameDef.cta.url}" target="_blank" rel="noopener">${gameDef.cta.label}</a>` : ''}
         <div class="row">
           <button class="btn ghost lb">TOP 5</button>
-          <button class="btn ghost cal">ALL GAMES</button>
+          <button class="btn ghost cal">${esc(opts.exitLabel || 'ALL GAMES')}</button>
         </div>
         ${opts.onNext ? `<button class="btn ghost next">NEXT: ${esc(opts.nextTitle || 'GAME').toUpperCase()} ▶</button>` : ''}
       </div>`);
@@ -209,8 +209,9 @@ export async function runArcade(mount, gameDef, opts = {}) {
         if (!guest && !nameAllowed(name)) { msg.textContent = 'Let’s keep it merry \u{1F385} try another name'; return; }
         submit.disabled = true; input.blur();
         try {
-          lastName = name; const { rank, row } = await Leaderboard.submit(gameDef.id, { name, score: s.score, round });
+          lastName = name; const { rank, row, claim } = await Leaderboard.submit(gameDef.id, { name, score: s.score, round });
           form.innerHTML = rank ? `<div class="posted">\u{1F384} <b>${esc(name)}</b> is <b>#${rank}</b> on the board!</div>` : `<div class="posted">\u{1F384} Score posted!</div>`;
+          if (claim) form.insertAdjacentHTML('beforeend', `<div class="claimcode"><small>YOUR CLAIM CODE · SCREENSHOT THIS</small><b>${esc(claim)}</b><small>${rank && rank <= 3 ? 'You’re in prize position! ' : ''}Top 3 at 11:59 PM Dec 24 win credit. Email this code to nick@highpointperspective.com to claim.</small></div>`);
           Sound.play('click');
           if (rank) setTimeout(() => showLeaderboard(row.id), 450);
         } catch (err) { msg.textContent = err.message; submit.disabled = false; }
