@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="Happy Holidays from High Point Perspective and NEPA, over snowy downtown Scranton">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-holidays.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261220115929">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261220120459">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -95,6 +95,10 @@
     #intro .i-tag small { display: block; font-weight: 700; font-size: 10px; color: #b3121f; }
     #intro .i-note, #intro .i-hint { position: absolute; left: 0; right: 0; text-align: center; margin: 0; padding: 0 20px; opacity: 0; transition: opacity .6s ease; }
     #intro .i-note { bottom: 20%; padding: 12px 20px; background: linear-gradient(90deg, transparent, rgba(8,10,40,.72) 15%, rgba(8,10,40,.72) 85%, transparent); font: 400 clamp(17px, 4.8vw, 24px)/1.3 Rye, Georgia, serif; color: #f6c453; text-shadow: 0 2px 0 #5a0a14, 0 0 14px rgba(5,8,30,.95), 0 0 28px rgba(5,8,30,.9); }
+    #intro.landed .i-note { bottom: auto; top: 16%; }
+    #intro.landed .i-hint { bottom: auto; top: calc(16% + 110px); }
+    #intro .i-gift::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -5%; height: 12%; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.55), transparent 70%); z-index: -1; opacity: 0; transition: opacity .4s; }
+    #intro.landed .i-gift::after { opacity: 1; }
     #intro .i-hint { bottom: 12%; padding: 8px 0; background: linear-gradient(90deg, transparent, rgba(8,10,40,.6) 25%, rgba(8,10,40,.6) 75%, transparent); font: 800 15px Nunito, sans-serif; text-shadow: 0 1px 3px #000, 0 0 12px rgba(5,8,30,.95); }
     #intro .i-hint.show { animation: ipulsetext 1.2s ease-in-out infinite; }
     @keyframes ipulsetext { 50% { transform: scale(1.06); } }
@@ -309,27 +313,27 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261220115929';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261220115929';
-    import { drawLogoSign } from './kit/scenery.js?v=20261220115929';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261220115929';
-    import { Music, Sound, Voice } from './kit/audio.js?v=20261220115929';
-    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261220115929';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261220115929';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261220120459';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261220120459';
+    import { drawLogoSign } from './kit/scenery.js?v=20261220120459';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261220120459';
+    import { Music, Sound, Voice } from './kit/audio.js?v=20261220120459';
+    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261220120459';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261220120459';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261220115929';
-    import ringtoss from './games/ringtoss/game.js?v=20261220115929';
-    import duckpond from './games/duckpond/game.js?v=20261220115929';
-    import whack from './games/whack/game.js?v=20261220115929';
-    import claw from './games/claw/game.js?v=20261220115929';
-    import bowling from './games/bowling/game.js?v=20261220115929';
-    import junk from './games/junk/game.js?v=20261220115929';
-    import chimney from './games/chimney/game.js?v=20261220115929';
-    import balloon from './games/balloon/game.js?v=20261220115929';
-    import fishing from './games/fishing/game.js?v=20261220115929';
-    import race from './games/race/game.js?v=20261220115929';
-    import wheel from './games/wheel/game.js?v=20261220115929';
-    import newclient from './games/newclient/game.js?v=20261220115929';
+    import snowball from './games/snowball/game.js?v=20261220120459';
+    import ringtoss from './games/ringtoss/game.js?v=20261220120459';
+    import duckpond from './games/duckpond/game.js?v=20261220120459';
+    import whack from './games/whack/game.js?v=20261220120459';
+    import claw from './games/claw/game.js?v=20261220120459';
+    import bowling from './games/bowling/game.js?v=20261220120459';
+    import junk from './games/junk/game.js?v=20261220120459';
+    import chimney from './games/chimney/game.js?v=20261220120459';
+    import balloon from './games/balloon/game.js?v=20261220120459';
+    import fishing from './games/fishing/game.js?v=20261220120459';
+    import race from './games/race/game.js?v=20261220120459';
+    import wheel from './games/wheel/game.js?v=20261220120459';
+    import newclient from './games/newclient/game.js?v=20261220120459';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, junk, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -587,12 +591,19 @@
           await carrier.animate([{ transform: 'translate(70vw, -60vh) rotate(-8deg)' }, { transform: 'translate(0, 0) rotate(3deg)', offset: .85 }, { transform: 'translate(0, 0) rotate(0)' }],
             { duration: 1500, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }).finished;
           // lower it gently, let go, and buzz away
-          // lower it so it lands just above the thank-you message, whatever the screen size
-          const drop = Math.max(0, $i('.i-note').getBoundingClientRect().top - 24 - gift.getBoundingClientRect().bottom);
-          await carrier.animate([{ transform: 'translate(0,0)' }, { transform: `translate(0, ${drop}px)` }], { duration: 900, easing: 'ease-in-out', fill: 'both' }).finished;
+          // lower it down into the painted street (just past the crosswalk), shrinking with the distance
+          const ir = intro.getBoundingClientRect(), k = Math.max(ir.width / 1122, ir.height / 1402);
+          const tx = ir.left + (ir.width - 1122 * k) / 2 + 590 * k, ty = ir.top + ir.height - (1402 - 1252) * k;   // landing spot, in screen pixels
+          const cr = carrier.getBoundingClientRect(), gr = gift.getBoundingClientRect();
+          const sc = Math.min(1, (185 * k) / gr.width);                              // the present ends up about a lane wide
+          const ox = gr.left + gr.width / 2 - cr.left, oy = gr.bottom - cr.top;          // scale around the present's bottom centre
+          carrier.style.transformOrigin = `${ox}px ${oy}px`;
+          const dx = tx - (gr.left + gr.width / 2), dy = ty - gr.bottom;
+          await carrier.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})` }], { duration: 1500, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'both' }).finished;
           rope.style.visibility = 'hidden';
+          intro.classList.add('landed');
           gift.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(10px)' }, { transform: 'translateY(0)' }], { duration: 300 });
-          drone.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-80vw, -70vh) rotate(-14deg)' }], { duration: 1100, easing: 'ease-in', fill: 'forwards' });
+          drone.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-110 / sc}vw, ${-120 / sc}vh) rotate(-14deg) scale(${1.6 / sc})` }], { duration: 1400, easing: 'ease-in', fill: 'forwards' });   // climbs back toward the viewer and off screen
           $i('.i-note').classList.add('show');
           await sleep(600);
           if (opened) return;
