@@ -1,9 +1,9 @@
 // SANTA'S JUNK HAUL — swipe up to toss junk into the back of the truck.
 // Heavier junk needs a harder flick. Fill the truck for a FULL LOAD bonus.
 // Reuses the Chimney Challenge swipe-to-throw feel with its own 3-D truck physics.
-import { makeBlocker } from '../../kit/blocker.js?v=20261220120925';
-import { sponsorFor } from '../../kit/sponsors.js?v=20261220120925';
-import { world, drawCover, makeSnow, makeFx, drawHint, drawBubble } from '../../kit/scenery.js?v=20261220120925';
+import { makeBlocker } from '../../kit/blocker.js?v=20261220121125';
+import { sponsorFor } from '../../kit/sponsors.js?v=20261220121125';
+import { world, drawCover, makeSnow, makeFx, drawHint, drawBubble } from '../../kit/scenery.js?v=20261220121125';
 
 // ---------------- world & camera (metres) ----------------
 // x = left/right, y = up, z = away from the player. Calibrated to the painted truck.

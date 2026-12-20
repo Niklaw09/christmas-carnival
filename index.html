@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="Happy Holidays from High Point Perspective and NEPA, over snowy downtown Scranton">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-holidays.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261220120925">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261220121125">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -69,6 +69,8 @@
     @keyframes popin { from { transform: scale(.6); opacity: 0; } }
     #intro .i-logo { width: min(74vw, 360px); aspect-ratio: 640 / 300; margin: -6% 0 -4%; }
     #intro h1 { margin: 0; font: 400 clamp(28px, 8vw, 44px)/1.05 Rye, Georgia, serif; color: #f6c453; text-shadow: 0 3px 0 #8c0b20, 0 0 22px rgba(246,196,83,.45); }
+    #intro .i-adv .pb { left: 6px; width: min(40vw, 165px); }
+    #intro .i-sub { margin: -6px 0 0; font: italic 800 clamp(15px, 4.3vw, 19px)/1.2 Nunito, sans-serif; color: #fff4d6; letter-spacing: .02em; text-shadow: 0 2px 4px #000, 0 0 14px rgba(5,8,30,.9); }
     #intro .i-music { margin-top: 10px; font: 800 20px/1 Nunito, sans-serif; color: #fff4d6; background: linear-gradient(#d2203a, #93091f); border: 3px solid #f6c453; border-radius: 40px; padding: 16px 28px; cursor: pointer;
       box-shadow: 0 8px 24px rgba(0,0,0,.45); animation: ipulse 1.6s ease-in-out infinite; }
     @keyframes ipulse { 50% { transform: scale(1.05); box-shadow: 0 8px 30px rgba(246,196,83,.45); } }
@@ -272,7 +274,8 @@
     <canvas class="i-snow" aria-hidden="true"></canvas>
     <div class="i-start">
       <canvas class="i-logo" width="640" height="300" role="img" aria-label="High Point Perspective"></canvas>
-      <h1>12 Days of<br>Christmas Carnival</h1>
+      <h1>Christmas Carnival</h1>
+      <p class="i-sub">Real estate advice included</p>
       <button class="i-music">🎵 Turn on the music</button>
       <button class="i-quiet">Continue without sound</button>
     </div>
@@ -317,27 +320,27 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261220120925';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261220120925';
-    import { drawLogoSign } from './kit/scenery.js?v=20261220120925';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261220120925';
-    import { Music, Sound, Voice } from './kit/audio.js?v=20261220120925';
-    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261220120925';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261220120925';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261220121125';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261220121125';
+    import { drawLogoSign } from './kit/scenery.js?v=20261220121125';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261220121125';
+    import { Music, Sound, Voice } from './kit/audio.js?v=20261220121125';
+    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261220121125';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261220121125';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261220120925';
-    import ringtoss from './games/ringtoss/game.js?v=20261220120925';
-    import duckpond from './games/duckpond/game.js?v=20261220120925';
-    import whack from './games/whack/game.js?v=20261220120925';
-    import claw from './games/claw/game.js?v=20261220120925';
-    import bowling from './games/bowling/game.js?v=20261220120925';
-    import junk from './games/junk/game.js?v=20261220120925';
-    import chimney from './games/chimney/game.js?v=20261220120925';
-    import balloon from './games/balloon/game.js?v=20261220120925';
-    import fishing from './games/fishing/game.js?v=20261220120925';
-    import race from './games/race/game.js?v=20261220120925';
-    import wheel from './games/wheel/game.js?v=20261220120925';
-    import newclient from './games/newclient/game.js?v=20261220120925';
+    import snowball from './games/snowball/game.js?v=20261220121125';
+    import ringtoss from './games/ringtoss/game.js?v=20261220121125';
+    import duckpond from './games/duckpond/game.js?v=20261220121125';
+    import whack from './games/whack/game.js?v=20261220121125';
+    import claw from './games/claw/game.js?v=20261220121125';
+    import bowling from './games/bowling/game.js?v=20261220121125';
+    import junk from './games/junk/game.js?v=20261220121125';
+    import chimney from './games/chimney/game.js?v=20261220121125';
+    import balloon from './games/balloon/game.js?v=20261220121125';
+    import fishing from './games/fishing/game.js?v=20261220121125';
+    import race from './games/race/game.js?v=20261220121125';
+    import wheel from './games/wheel/game.js?v=20261220121125';
+    import newclient from './games/newclient/game.js?v=20261220121125';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, junk, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -608,6 +611,13 @@
           if (reduce) return finish();
           const carrier = $i('.i-carrier'), drone = $i('.i-drone'), gift = $i('.i-gift'), rope = $i('.i-rope');
           if (sound) Sound.play('drone', 3.4);
+          // "Real estate advice included": the Father-in-Law peeks in with some unsolicited advice
+          { const adv = document.createElement('div'); adv.className = 'popin left i-adv'; adv.style.zIndex = 4;
+            const url = new URL('kit/voice/fil_4.mp3', location.href).href; Voice.preload([url]);
+            adv.innerHTML = `<div class="pb"><b>${CAST.fil.name}</b>${CAST.fil.lines[3]}</div><img src="games/duckpond/art/d_fil.webp" alt="">`;
+            intro.appendChild(adv);
+            setTimeout(() => { if (opened) return adv.remove(); adv.classList.add('show'); let d = 0; if (sound) d = Voice.say(url, true) || 0;
+              setTimeout(() => { adv.classList.remove('show'); setTimeout(() => adv.remove(), 600); }, Math.max(3400, d * 1000 + 900)); }, 1600); }
           gift.onclick = (e) => { e.stopPropagation(); open(); };
           // fly in from the top right with the present hanging below
           await carrier.animate([{ transform: 'translate(70vw, -60vh) rotate(-8deg)' }, { transform: 'translate(0, 0) rotate(3deg)', offset: .85 }, { transform: 'translate(0, 0) rotate(0)' }],
