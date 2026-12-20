@@ -24,10 +24,10 @@
 <body>
 <header><h1>🎪 Carnival Owner Desk</h1><small id="who"></small><button id="refresh">Refresh</button><button id="out">Sign out</button></header>
 <main>
-  <div id="gate"><p>Sign in with your High Point email to see winners and approve new clients.</p><button class="main" id="login">Sign in</button><p id="gerr" style="color:#b3261e"></p></div>
+  <div id="gate"><p>Sign in with your High Point email to see winners and approve new agents.</p><button class="main" id="login">Sign in</button><p id="gerr" style="color:#b3261e"></p></div>
   <div id="desk" hidden>
     <section><h2>Today</h2><div class="stat" id="stat"></div></section>
-    <section><h2>New clients to review</h2><p class="hint">Check the card, set up their HD Photo Hub profile, then approve. Credit only counts once approved.</p><div id="nc"></div></section>
+    <section><h2>New agents to review</h2><p class="hint">Check the card, set up their HD Photo Hub profile, then approve. Credit only counts once approved.</p><div id="nc"></div></section>
     <section><h2>Daily winners</h2><p class="hint">Top 3 verified clients on each day’s featured game. Apply these as HD Photo Hub credit.</p><div id="daily"></div></section>
     <section><h2>Grand prize standings</h2><p class="hint">Carnival Champion points from the contest (Dec 13–24). #1 wins the Settlers Inn gift card.</p><div id="grand"></div></section>
     <section><h2>Everyone who signed in</h2><p class="hint">“Hide” removes all of a player’s scores from every board (cheating or a bad name). You can undo it. Everyone marked “Yes” gets the $25 thank-you credit. If a past client (ordered on or before Nov 28) signed in with a different email, use “Mark as client” so they can win.</p><div id="players"></div></section>
@@ -49,7 +49,7 @@ async function load() {
   $('#gate').hidden = true; $('#desk').hidden = false;
   const st = r.status, phase = { practice: 'Practice (scores don’t win prizes)', contest: 'Contest is live', closed: 'Contest closed' }[st.phase];
   $('#stat').innerHTML = `<div><small>Phase</small><b>${phase}</b></div><div><small>Featured today</small><b>${esc(st.featured || '—')}</b></div>
-    <div><small>Signed in</small><b>${r.players.length}</b></div><div><small>New clients waiting</small><b>${r.new_clients.filter(n => n.status === 'pending').length}</b></div>`;
+    <div><small>Signed in</small><b>${r.players.length}</b></div><div><small>New agents waiting</small><b>${r.new_clients.filter(n => n.status === 'pending').length}</b></div>`;
   $('#nc').innerHTML = table([
     ['Card', n => n.card_path ? `<img class="card-img" data-path="${esc(n.card_path)}" alt="business card">` : '—'],
     ['Name', n => `<b>${esc(n.name)}</b><br>${esc(n.email)}<br>${esc(n.phone)}`],

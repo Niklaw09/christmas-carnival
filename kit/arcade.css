@@ -179,7 +179,7 @@
 .tobeat { margin: .5em 0 .2em; } .tobeat b { color: var(--gold); }
 .xr .in { letter-spacing: .06em; white-space: nowrap; }
 
-/* new-client credit claim */
+/* new-agent credit claim */
 .nc { max-height: 92%; overflow-y: auto; top: 50%; }
 .nc .final { color: #9cf2a8; }
 .nc-p { font-size: .9em; line-height: 1.35; margin: .6em 0; }

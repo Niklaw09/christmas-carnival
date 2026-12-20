@@ -1,4 +1,4 @@
-// THE RELUCTANT REALTOR — the new-client game in the rundown back lot.
+// THE RELUCTANT REALTOR — the new-agent game in the rundown back lot.
 // A beat-up basketball hoop with a bent rim and a ripped net. Every basket = $1 in
 // High Point Perspective credit (up to $50). Afterwards: send us your business card and
 // we set up your whole profile.
@@ -16,7 +16,7 @@ const HOOP_ART = { rimX: 143, rimY: 245, rimW: 180, poleX: 183, poleBottom: 385 
 const START = { x: 0, y: 1.4, z: 2.0 };
 const G = 9.8, MAX_CREDIT = 50;
 // Credit rolls over between rounds until the $50 cap. The running total lives on the
-// server (tied to the signed-in email); every new client is reviewed before credit is applied.
+// server (tied to the signed-in email); every new agent is reviewed before credit is applied.
 import { Cloud, signIn } from '../../kit/cloud.js?v=20261212214922';
 let bank = 0;                                   // credit already banked on the server
 const room = () => MAX_CREDIT - bank;
@@ -207,7 +207,7 @@ function resultsPanel(s, { again, el, esc, round }) {
       <button class="btn gold signin hidden" type="button">SIGN IN TO BANK YOUR BASKETS</button>
       <button class="btn gold showclaim hidden" type="button">CLAIM MY CREDIT</button>
       <form class="claim hidden" autocomplete="on">
-        <p class="nc-p">Snap a photo of your business card and we’ll set up your whole profile. We review every new client, then add <b class="amt"></b> in High Point Perspective credit to your new account.</p>
+        <p class="nc-p">Snap a photo of your business card and we’ll set up your whole profile. We review every new agent, then add <b class="amt"></b> in High Point Perspective credit to your new account.</p>
         <label class="up">\u{1F4F7} Business card (front)<input type="file" name="front" accept="image/*" capture="environment" required></label>
         <label class="up light">Back of card (optional)<input type="file" name="back" accept="image/*" capture="environment"></label>
         <div class="two"><input name="first" placeholder="First name" required autocomplete="given-name"><input name="last" placeholder="Last name" required autocomplete="family-name"></div>
@@ -228,7 +228,7 @@ function resultsPanel(s, { again, el, esc, round }) {
   };
   (async () => {
     if (round && !round.guest && Cloud.email) {
-      try { if (s.score > 0) await Cloud.rpc('submit_score', { p_round: round.id, p_score: s.score, p_name: 'NEW CLIENT' }); }
+      try { if (s.score > 0) await Cloud.rpc('submit_score', { p_round: round.id, p_score: s.score, p_name: 'NEW AGENT' }); }
       catch (e) { $('.note').textContent = e.message; }
       await refreshBank(); show(bank, true);
     } else {
