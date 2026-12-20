@@ -139,7 +139,7 @@ const fx = {
 // ---------------- soft background music ----------------
 // Original music-box arrangement of "Jingle Bells" (James Lord Pierpont, 1857 —
 // public domain composition), synthesized live so there is no recording to license.
-import { SONGS } from './songs.js?v=20261220113507';
+import { SONGS } from './songs.js?v=20261220114054';
 const C5 = 523.25;
 const N = (semi) => C5 * Math.pow(2, semi / 12);
 let song = SONGS.jingleBells, variant = {};
@@ -157,10 +157,22 @@ function musicBox(freq, t, dur, vol) {
     o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 2);
   });
 }
+// soft celesta-style bells with a gentle echo (the opening song)
+function bells(freq, t, dur, vol, echo = true) {
+  [[1, vol * 0.9, 1.0], [2, vol * 0.22, 0.6], [2.76, vol * 0.07, 0.35], [4.07, vol * 0.03, 0.2]].forEach(([m, v, d]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq * m;
+    const end = t + Math.min(2.4, dur + 1.2) * d;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(g); g.connect(musicBus); o.start(t); o.stop(end + 0.05);
+  });
+  if (echo) { bells(freq, t + 0.27, dur, vol * 0.28, false); bells(freq, t + 0.54, dur, vol * 0.09, false); }
+}
 // instrument voices for the melody
 function voice(freq, t, dur, vol) {
   const inst = variant.inst || 'box';
   if (inst === 'box') return musicBox(freq, t, dur, vol);
+  if (inst === 'bells') return bells(freq, t, dur, vol);
   const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
   o.type = inst === 'organ' ? 'square' : 'triangle'; o.frequency.value = freq;
   fl.type = 'lowpass'; fl.frequency.value = inst === 'organ' ? 1800 : 3000;
@@ -189,6 +201,10 @@ function scheduleDrums() {
   if (drumNext < ctx.currentTime - 0.05) { drumNext = ctx.currentTime + 0.05; drumIdx = 0; }
   while (drumNext < ctx.currentTime + 0.25) {
     const e = drumIdx % 8;
+    if (variant.soft) {                                  // sleigh bells only: a light shake on each beat
+      if (e % 2 === 0) { hit(drumNext, 9500, 0.6, e === 0 ? 0.03 : 0.018, 0.12, 'highpass'); hit(drumNext + 0.04, 11000, 0.6, 0.012, 0.08, 'highpass'); }
+      drumNext += b / 2; drumIdx++; continue;
+    }
     hit(drumNext, 8000, 0.7, e % 2 ? 0.012 : 0.022, 0.035, 'highpass');
     if (e === 0 || e === 4) kick(drumNext);
     if (e === 2 || e === 6) { hit(drumNext, 1800, 0.9, 0.06, 0.12); hit(drumNext + 0.012, 1200, 1.2, 0.03, 0.09); }
@@ -211,7 +227,7 @@ function scheduleMusic() {
     if (barBeat % BAR === 0) {
       const root = BASS[bar % BASS.length] + (song.key || 0);
       const C3 = C5 / 4;
-      softPad(CHORDS[BASS[bar % BASS.length]].map(s => C3 * 2 * Math.pow(2, s / 12)), nextNoteTime, beat * BAR, 0.018);
+      softPad(CHORDS[BASS[bar % BASS.length]].map(s => C3 * 2 * Math.pow(2, s / 12)), nextNoteTime, beat * BAR, variant.soft ? 0.03 : 0.018);
       musicBox(C3 * Math.pow(2, root / 12), nextNoteTime, beat * 2, 0.07);
       musicBox(C3 * Math.pow(2, (root + 7) / 12), nextNoteTime + beat * (BAR === 3 ? 2 : 2), beat, 0.05);
     }

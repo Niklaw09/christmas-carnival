@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261220113507">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261220114054">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -153,6 +153,24 @@
     .door.past .tag { background: #1f6b3a; }
     .door.today .tag { background: #c8102e; animation: none; }
     .door.sign .tag { display: none; }
+    /* The Reluctant Realtor's shed: a carnival booth of its own (spotlight, pennants, Bonus Game sign) */
+    .door.shed { overflow: visible; }
+    .door.shed img { position: relative; z-index: 1; }
+    .door.shed .spot { position: absolute; left: -12%; right: -12%; top: -10%; bottom: -14%; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(255,220,130,.55), rgba(255,200,90,.18) 60%, transparent); animation: shedglow 2.2s ease-in-out infinite alternate; }
+    @keyframes shedglow { to { opacity: .55; transform: scale(.96); } }
+    .door.shed .bunting { position: absolute; z-index: 0; left: -4%; right: -4%; top: -9%; height: 11%; display: flex; justify-content: space-between; pointer-events: none;
+      border-top: .3cqw solid #3a2410; border-radius: 0 0 50% 50% / 0 0 30% 30%; }
+    .door.shed .bunting i { width: 6.2%; height: 100%; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; animation: flap 1.6s ease-in-out infinite alternate; }
+    .door.shed .bunting i:nth-child(3n+1) { background: #d4243a; } .door.shed .bunting i:nth-child(3n+2) { background: #f6c453; animation-delay: -.5s; } .door.shed .bunting i:nth-child(3n+3) { background: #2a9a4e; animation-delay: -1s; }
+    .door.shed .bunting i:nth-child(n+2):nth-child(-n+12) { margin-top: 3%; } .door.shed .bunting i:nth-child(n+4):nth-child(-n+10) { margin-top: 6%; } .door.shed .bunting i:nth-child(n+6):nth-child(-n+8) { margin-top: 8%; }
+    @keyframes flap { to { transform: rotate(6deg) scaleY(.9); } }
+    .door.shed .bonus { position: absolute; z-index: 3; left: 50%; bottom: 3%; transform: translateX(-50%) rotate(-3deg); padding: .9cqw 2.6cqw 1cqw; white-space: nowrap; pointer-events: none;
+      background: linear-gradient(#2f8a3c, #1d6a2a); border: .5cqw solid #f6c453; border-radius: 1.6cqw; color: #fff4d6; font: 400 3cqw/1 Rye, Georgia, serif;
+      text-shadow: 0 .2cqw 0 #0b3a14; box-shadow: 0 0 2cqw rgba(255,214,110,.8), 0 .6cqw 1.2cqw rgba(0,0,0,.45); animation: bonuspulse 1.4s ease-in-out infinite; }
+    @keyframes bonuspulse { 50% { box-shadow: 0 0 3.4cqw rgba(255,214,110,1), 0 .6cqw 1.2cqw rgba(0,0,0,.45); } }
+    .door.shed .yard { z-index: 2; left: 84%; top: 36%; width: 23%; height: 42%; }
+    .door.shed.dark .bonus, .door.shed.dark .bunting { filter: brightness(.4); }
     .scene .poster { container-type: inline-size; }
     .howto { position: absolute; z-index: 6; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: .35em; padding: 2.2cqw 3cqw; text-align: center;
       background: linear-gradient(#fff8ea, #f3e4c4); border: .7cqw solid #b8862f; border-radius: 2.4cqw; color: #4a2410;
@@ -288,27 +306,27 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261220113507';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261220113507';
-    import { drawLogoSign } from './kit/scenery.js?v=20261220113507';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261220113507';
-    import { Music, Sound, Voice } from './kit/audio.js?v=20261220113507';
-    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261220113507';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261220113507';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261220114054';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261220114054';
+    import { drawLogoSign } from './kit/scenery.js?v=20261220114054';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261220114054';
+    import { Music, Sound, Voice } from './kit/audio.js?v=20261220114054';
+    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261220114054';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261220114054';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261220113507';
-    import ringtoss from './games/ringtoss/game.js?v=20261220113507';
-    import duckpond from './games/duckpond/game.js?v=20261220113507';
-    import whack from './games/whack/game.js?v=20261220113507';
-    import claw from './games/claw/game.js?v=20261220113507';
-    import bowling from './games/bowling/game.js?v=20261220113507';
-    import junk from './games/junk/game.js?v=20261220113507';
-    import chimney from './games/chimney/game.js?v=20261220113507';
-    import balloon from './games/balloon/game.js?v=20261220113507';
-    import fishing from './games/fishing/game.js?v=20261220113507';
-    import race from './games/race/game.js?v=20261220113507';
-    import wheel from './games/wheel/game.js?v=20261220113507';
-    import newclient from './games/newclient/game.js?v=20261220113507';
+    import snowball from './games/snowball/game.js?v=20261220114054';
+    import ringtoss from './games/ringtoss/game.js?v=20261220114054';
+    import duckpond from './games/duckpond/game.js?v=20261220114054';
+    import whack from './games/whack/game.js?v=20261220114054';
+    import claw from './games/claw/game.js?v=20261220114054';
+    import bowling from './games/bowling/game.js?v=20261220114054';
+    import junk from './games/junk/game.js?v=20261220114054';
+    import chimney from './games/chimney/game.js?v=20261220114054';
+    import balloon from './games/balloon/game.js?v=20261220114054';
+    import fishing from './games/fishing/game.js?v=20261220114054';
+    import race from './games/race/game.js?v=20261220114054';
+    import wheel from './games/wheel/game.js?v=20261220114054';
+    import newclient from './games/newclient/game.js?v=20261220114054';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, junk, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -397,11 +415,12 @@
         }
       });
       const nc = document.createElement('button');
-      nc.className = 'door sign'; place(nc, { x: 226, y: 1602, w: SIGN.w * 0.5, h: SIGN.h * 0.5 });   // The Reluctant Realtor's shed (bonus game)
+      nc.className = 'door sign shed'; place(nc, { x: 262, y: 1566, w: SIGN.w * 0.68, h: SIGN.h * 0.68 });   // The Reluctant Realtor's shed (bonus game)
       const SX = (v) => ((v - SIGN.x) / SIGN.w * 100) + '%', SY = (v) => ((v - SIGN.y) / SIGN.h * 100) + '%';
-      nc.innerHTML = `<img src="kit/art/cal/realtor.webp" alt="">
-        <span class="yard" style="left:${SX(662)};top:${SY(1286)};width:${(100 / SIGN.w * 100)}%;height:${(100 / SIGN.h * 100)}%">
-          <span class="post"></span><span class="arm"></span>
+      nc.innerHTML = `<span class="spot"></span><span class="bunting">${Array.from({ length: 13 }, () => '<i></i>').join('')}</span>
+        <img src="kit/art/cal/realtor.webp" alt="">
+        <span class="bonus">Bonus Game!</span>
+        <span class="yard"><span class="post"></span><span class="arm"></span>
           <span class="panel"><b>DAYS ON<br>MARKET</b><i class="domnum">000</i></span></span>`;
       nc.setAttribute('aria-label', 'Play the bonus game, The Reluctant Realtor');
       nc.onclick = () => go(nc, NEW_CLIENT.id, ['sour']);   // the shed is always a little out of tune
@@ -468,7 +487,7 @@
       var openedDirect = !!MODS[startId];
       if (MODS[startId]) openGame(startId); else showCalendar(true);
       // ---- opening sequence: music prompt → drone delivers a present → unwrap → booths light up on the beat ----
-      const UPBEAT = { song: 'jingleBells', tempo: 152, inst: 'pluck', beat: true };   // classic, bouncy, not rushed
+      const UPBEAT = { song: 'joyWorld', tempo: 104, inst: 'bells', beat: true, soft: true };   // warm opening: Joy to the World on soft bells with sleigh bells
       const lights = () => [...doors.querySelectorAll('.door.past')];
       const sheds = [nc];
       // entering the carnival switches to "Deck the Halls": each booth lights up on a note of the opening
