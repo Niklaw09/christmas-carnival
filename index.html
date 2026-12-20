@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="Happy Holidays from High Point Perspective and NEPA, over snowy downtown Scranton">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-holidays.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261220121209">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261220121719">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -322,27 +322,27 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261220121209';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261220121209';
-    import { drawLogoSign } from './kit/scenery.js?v=20261220121209';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261220121209';
-    import { Music, Sound, Voice } from './kit/audio.js?v=20261220121209';
-    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261220121209';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261220121209';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261220121719';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261220121719';
+    import { drawLogoSign } from './kit/scenery.js?v=20261220121719';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261220121719';
+    import { Music, Sound, Voice } from './kit/audio.js?v=20261220121719';
+    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261220121719';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261220121719';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261220121209';
-    import ringtoss from './games/ringtoss/game.js?v=20261220121209';
-    import duckpond from './games/duckpond/game.js?v=20261220121209';
-    import whack from './games/whack/game.js?v=20261220121209';
-    import claw from './games/claw/game.js?v=20261220121209';
-    import bowling from './games/bowling/game.js?v=20261220121209';
-    import junk from './games/junk/game.js?v=20261220121209';
-    import chimney from './games/chimney/game.js?v=20261220121209';
-    import balloon from './games/balloon/game.js?v=20261220121209';
-    import fishing from './games/fishing/game.js?v=20261220121209';
-    import race from './games/race/game.js?v=20261220121209';
-    import wheel from './games/wheel/game.js?v=20261220121209';
-    import newclient from './games/newclient/game.js?v=20261220121209';
+    import snowball from './games/snowball/game.js?v=20261220121719';
+    import ringtoss from './games/ringtoss/game.js?v=20261220121719';
+    import duckpond from './games/duckpond/game.js?v=20261220121719';
+    import whack from './games/whack/game.js?v=20261220121719';
+    import claw from './games/claw/game.js?v=20261220121719';
+    import bowling from './games/bowling/game.js?v=20261220121719';
+    import junk from './games/junk/game.js?v=20261220121719';
+    import chimney from './games/chimney/game.js?v=20261220121719';
+    import balloon from './games/balloon/game.js?v=20261220121719';
+    import fishing from './games/fishing/game.js?v=20261220121719';
+    import race from './games/race/game.js?v=20261220121719';
+    import wheel from './games/wheel/game.js?v=20261220121719';
+    import newclient from './games/newclient/game.js?v=20261220121719';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, junk, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];
@@ -613,10 +613,10 @@
           if (reduce) return finish();
           const carrier = $i('.i-carrier'), drone = $i('.i-drone'), gift = $i('.i-gift'), rope = $i('.i-rope');
           if (sound) Sound.play('drone', 3.4);
-          // "Real estate advice included": the Father-in-Law peeks in with some unsolicited advice
+          // a local line while the drone arrives: the Lender on PennDOT's Christmas party
           { const adv = document.createElement('div'); adv.className = 'popin left i-adv'; adv.style.zIndex = 4;
-            const url = new URL('kit/voice/fil_4.mp3', location.href).href; Voice.preload([url]);
-            adv.innerHTML = `<div class="pb"><b>${CAST.fil.name}</b>${CAST.fil.lines[3]}</div><img src="games/duckpond/art/d_fil.webp" alt="">`;
+            const url = nepaClip(11); Voice.preload([url]);   // the Lender: "Looks like PennDOT's having their Christmas party on 81 again."
+            adv.innerHTML = `<div class="pb"><b>${CAST.lender.name}</b>${NEPA.find(l => l.n === 11).text}</div><img src="games/duckpond/art/d_lender.webp" alt="">`;
             intro.appendChild(adv);
             setTimeout(() => { if (opened) return adv.remove(); adv.classList.add('show'); let d = 0; if (sound) d = Voice.say(url, true) || 0;
               setTimeout(() => { adv.classList.remove('show'); setTimeout(() => adv.remove(), 600); }, Math.max(3400, d * 1000 + 900)); }, 1600); }
