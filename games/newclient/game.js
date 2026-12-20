@@ -1,11 +1,9 @@
 // THE RELUCTANT REALTOR — the new-agent game in the rundown back lot.
-// A beat-up basketball hoop with a bent rim and a ripped net. Every basket = $1 in
-// High Point Perspective credit (up to $50). Afterwards: send us your business card and
-// we set up your whole profile.
-import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261212214922';
-import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261212214922';
-import { makeDrone } from '../../kit/drone.js?v=20261212214922';
-import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261212214922';
+// A beat-up basketball hoop with a bent rim and a ripped net. Just for fun: sink as many as you can.
+import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261220090524';
+import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261220090524';
+import { makeDrone } from '../../kit/drone.js?v=20261220090524';
+import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261220090524';
 
 const CAM = { F: 927, H: 2.2, CX: 270, HY: 420 };
 const RIM = { z: 5.0, y: 2.55, r: 0.24 };      // hoop
@@ -14,13 +12,7 @@ const BOARD_Z = RIM.z + 0.36, BOARD_HALF = 0.47, BOARD_TOP = 3.2;
 // where the rim sits inside the hoop artwork (px in hoop.webp) and how wide it is
 const HOOP_ART = { rimX: 143, rimY: 245, rimW: 180, poleX: 183, poleBottom: 385 };
 const START = { x: 0, y: 1.4, z: 2.0 };
-const G = 9.8, MAX_CREDIT = 50;
-// Credit rolls over between rounds until the $50 cap. The running total lives on the
-// server (tied to the signed-in email); every new agent is reviewed before credit is applied.
-import { Cloud, signIn } from '../../kit/cloud.js?v=20261212214922';
-let bank = 0;                                   // credit already banked on the server
-const room = () => MAX_CREDIT - bank;
-const refreshBank = async () => { if (!Cloud.email) { bank = 0; return; } try { bank = await Cloud.rpc('my_new_client_credit'); } catch {} };
+const G = 9.8;
 
 const proj = (x, y, z) => { const k = CAM.F / z; return { x: CAM.CX + x * k, y: CAM.HY + (CAM.H - y) * k, k }; };
 export function launch(vxPx, vyPx) {
@@ -63,7 +55,7 @@ export default {
   title: 'The Reluctant Realtor',
   // the one real-world link in the carnival: High Point Perspective's online booking
   cta: { label: 'BOOK REAL LISTING PHOTOS \u25B8', url: 'https://highpointperspective.hd.pics/order' },
-  howTo: 'Welcome to the back lot! Swipe up to shoot. The rim is bent, the net is ripped, and the Grumpy Old Salesman has opinions. <b>How many can you sink in 20 seconds?</b><br><small>\u{1F3C6} Top 3 on Dec 24 win $100 / $50 / $25 in High Point credit</small>',
+  howTo: 'Welcome to the back lot! Swipe up to shoot. The rim is bent, the net is ripped, and the Grumpy Old Salesman has opinions. <b>How many can you sink in 20 seconds?</b>',
   duration: 20, overtime: 2.2, music: { song: 'jingleBells', tempo: 104, wobble: true },
   scoreLabel: 'BASKETS',
   assets: { background: 'art/background.webp', hoop: 'art/hoop.webp', ball: 'art/ball.webp' },
@@ -192,68 +184,3 @@ function create({ view, assets, sound }) {
     stats: () => ({ score, made: score, thrown, buzzer: 0 }),
   };
 }
-
-// ---------- after the round: bank the baskets, then claim with a business card ----------
-function resultsPanel(s, { again, el, esc, round }) {
-  const card = el(`
-    <div class="card results nc">
-      <small class="lbl">THIS ROUND</small>
-      <div class="statline">${s.made} baskets from ${s.thrown} shots${s.made ? ` · <b style="color:#9cf2a8">+$${s.made}</b>` : ''}</div>
-      <small class="lbl">YOUR CREDIT SO FAR</small>
-      <div class="final">…</div>
-      <div class="meter"><i style="width:0%"></i></div>
-      <div class="statline dim note"></div>
-      <button class="btn primary again">KEEP SHOOTING</button>
-      <button class="btn gold signin hidden" type="button">SIGN IN TO BANK YOUR BASKETS</button>
-      <button class="btn gold showclaim hidden" type="button">CLAIM MY CREDIT</button>
-      <form class="claim hidden" autocomplete="on">
-        <p class="nc-p">Snap a photo of your business card and we’ll set up your whole profile. We review every new agent, then add <b class="amt"></b> in High Point Perspective credit to your new account.</p>
-        <label class="up">\u{1F4F7} Business card (front)<input type="file" name="front" accept="image/*" capture="environment" required></label>
-        <label class="up light">Back of card (optional)<input type="file" name="back" accept="image/*" capture="environment"></label>
-        <div class="two"><input name="first" placeholder="First name" required autocomplete="given-name"><input name="last" placeholder="Last name" required autocomplete="family-name"></div>
-        <input name="phone" type="tel" placeholder="Mobile phone" required autocomplete="tel">
-        <input name="brokerage" placeholder="Brokerage & office (e.g. Keller Williams, Clarks Summit)" required>
-        <label class="chk"><input type="checkbox" name="isnew" required> I haven’t ordered from High Point Perspective before</label>
-        <button class="btn gold" type="submit">SEND FOR REVIEW</button>
-        <div class="msg"></div>
-      </form>
-    </div>`);
-  const $ = (q) => card.querySelector(q);
-  const show = (credit, posted) => {
-    $('.final').textContent = '$' + credit;
-    $('.meter i').style.width = (credit / MAX_CREDIT * 100) + '%';
-    $('.note').textContent = credit >= MAX_CREDIT ? 'You maxed it out! \u{1F389}' : posted ? `Keep shooting — $${MAX_CREDIT - credit} more to the $${MAX_CREDIT} max` : 'Practice round: sign in so your baskets count.';
-    if (credit >= MAX_CREDIT) $('.again').textContent = 'SHOOT FOR FUN';
-    if (credit > 0) { $('.showclaim').classList.remove('hidden'); $('.showclaim').textContent = `CLAIM MY $${credit} CREDIT`; $('.amt').textContent = '$' + credit; }
-  };
-  (async () => {
-    if (round && !round.guest && Cloud.email) {
-      try { if (s.score > 0) await Cloud.rpc('submit_score', { p_round: round.id, p_score: s.score, p_name: 'NEW AGENT' }); }
-      catch (e) { $('.note').textContent = e.message; }
-      await refreshBank(); show(bank, true);
-    } else {
-      show(0, false); $('.final').textContent = '$0'; $('.signin').classList.remove('hidden');
-    }
-  })();
-  $('.signin').onclick = async () => { if (await signIn({ reason: 'Sign in with your email so every basket counts toward your credit.' })) { $('.signin').remove(); $('.note').textContent = 'Signed in! Your next round counts.'; } };
-  $('.showclaim').addEventListener('click', (e) => { e.target.classList.add('hidden'); $('.claim').classList.remove('hidden'); });
-  const form = $('.claim');
-  form.querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', () => {
-    const lab = inp.closest('label'); if (inp.files[0]) lab.classList.add('done'), lab.firstChild.textContent = '✔ ' + inp.files[0].name.slice(0, 24) + ' ';
-  }));
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const f = new FormData(form), msg = $('.msg'), btn = form.querySelector('[type=submit]');
-    btn.disabled = true; msg.textContent = 'Sending…';
-    try {
-      const uid = Cloud.userId, stamp = Date.now();
-      const front = await Cloud.upload(`${uid}/front-${stamp}.${ext(f.get('front'))}`, f.get('front'));
-      if (f.get('back')?.size) await Cloud.upload(`${uid}/back-${stamp}.${ext(f.get('back'))}`, f.get('back'));
-      await Cloud.rpc('new_client_signup', { p_name: `${f.get('first')} ${f.get('last')}`, p_phone: f.get('phone'), p_brokerage: f.get('brokerage'), p_card_path: front });
-      form.innerHTML = `<div class="posted">\u{1F384} Thanks, <b>${esc(f.get('first'))}</b>! We’ll review your info, set up your profile from your card, and add your credit to your new account.</div>`;
-    } catch (x) { msg.textContent = x.message; btn.disabled = false; }
-  };
-  $('.again').onclick = again;
-  return card;
-}
-const ext = (file) => ((file?.name || '').split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';

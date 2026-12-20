@@ -229,7 +229,3 @@
 .card .acct .notclient a { color: #f6c453; pointer-events: auto; }
 
 .card a.btn.cta { display: block; text-align: center; text-decoration: none; pointer-events: auto; box-sizing: border-box; }
-/* prize claim code shown after posting a score */
-.claimcode { margin: .6em 0 0; padding: .6em .8em; border-radius: .7em; background: #fff8ea; color: #4a2410; border: .12em dashed #c8102e; text-align: center; }
-.claimcode small { display: block; font: 800 .6em/1.35 Nunito, sans-serif; }
-.claimcode b { display: block; margin: .15em 0; font: 1.5em 'Press Start 2P', monospace; letter-spacing: .12em; color: #b3121f; }

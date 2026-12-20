@@ -85,7 +85,7 @@ const css = `.signin-sheet .legal{font-size:12px;opacity:.75;margin:10px 0 0}.si
 .signin-sheet .alt{background:transparent;color:#f6c453;font-weight:700;font-size:14px}
 .signin-sheet .err{color:#ff9aa8;min-height:1.3em;text-align:center;font-size:14px;margin-top:6px}
 .signin-sheet button:disabled{opacity:.6}`;
-export function signIn({ reason = 'Sign in with your email to post scores and win prizes.' } = {}) {
+export function signIn({ reason = 'Sign in with your email to post scores.' } = {}) {
   return new Promise((resolve) => {
     if (!document.getElementById('signin-css')) { const s = document.createElement('style'); s.id = 'signin-css'; s.textContent = css; document.head.appendChild(s); }
     const el = document.createElement('div'); el.className = 'signin-sheet';

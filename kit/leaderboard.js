@@ -41,7 +41,7 @@ const SEED = {
 };
 
 // ---- shared boards (Supabase); falls back to the sample boards if offline ----
-import { Cloud } from './cloud.js?v=20261212214922';
+import { Cloud } from './cloud.js?v=20261220090524';
 let phase = null;   // 'practice' | 'contest' | 'closed'
 export async function carnivalStatus() {
   try { const st = await Cloud.rpc('carnival_status'); phase = st.phase; return st; } catch { return null; }
@@ -81,7 +81,7 @@ export const Leaderboard = {
       if (!nameAllowed(ini)) throw new Error('Let’s keep it merry — try another name');
       const res = await Cloud.rpc('submit_guest_score', { p_round: round.id, p_score: score, p_initials: ini });
       const rows = await this.top(game), i = rows.findIndex(r => r.name === ini && r.score === score);
-      return { rank: i + 1, row: { id: 'r' + i, name: ini, score }, made: i >= 0, claim: res?.claim };
+      return { rank: i + 1, row: { id: 'r' + i, name: ini, score }, made: i >= 0 };
     }
     name = cleanName(name);
     if (!nameAllowed(name)) throw new Error('Let’s keep it merry — try another name');
