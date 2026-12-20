@@ -1,10 +1,10 @@
 // Carnival arcade runner: shared by all 12 games.
 // Handles the stage, game loop, 3-2-1-GO, timer, buzzer beaters,
 // results screen, arcade name entry and the top-5 leaderboard.
-import { world, drawLogoSign } from './scenery.js?v=20261220113211';
-import { Sound, Music, Voice } from './audio.js?v=20261220113211';
-import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTitle } from './leaderboard.js?v=20261220113211';
-import { Cloud, signIn } from './cloud.js?v=20261220113211';
+import { world, drawLogoSign } from './scenery.js?v=20261220113507';
+import { Sound, Music, Voice } from './audio.js?v=20261220113507';
+import { Leaderboard, cleanName, nameAllowed, NAME_MAX, carnivalStatus, boardTitle } from './leaderboard.js?v=20261220113507';
+import { Cloud, signIn } from './cloud.js?v=20261220113507';
 let lastName = '';   // remembered for this visit only, never saved on the phone
 
 const CLIENT_SIGN = `<div class="clientsign"><small>\u2605 CLIENT APPRECIATION \u2605</small><b>For every High Point client, past &amp; present</b></div>`;
@@ -71,6 +71,12 @@ export async function runArcade(mount, gameDef, opts = {}) {
     const homeBtn = $(`<button class="mute home" aria-label="Back to all games">\u{1F3E0}</button>`);
     homeBtn.onclick = (e) => { e.stopPropagation(); Sound.play('click'); opts.onExit(); };
     ui.appendChild(homeBtn);
+  }
+  if (opts.onNext) {                                   // always-visible skip to the next game, bottom centre
+    const skipBtn = $(`<button class="skipnext" aria-label="Skip to ${esc(opts.nextTitle || 'the next game')}">NEXT GAME ▶</button>`);
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(ev => skipBtn.addEventListener(ev, (e) => e.stopPropagation()));
+    skipBtn.onclick = (e) => { e.stopPropagation(); Sound.play('click'); opts.onNext(); };
+    ui.appendChild(skipBtn);
   }
   const musicBtn = $(`<button class="mute music ${Music.on ? '' : 'off'}" aria-label="Music">🎵</button>`);
   musicBtn.onclick = (e) => { e.stopPropagation(); Sound.unlock(); Music.setOn(!Music.on); musicBtn.classList.toggle('off', !Music.on); };

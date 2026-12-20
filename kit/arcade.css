@@ -208,6 +208,10 @@
 .card input.name.ini { letter-spacing: .5em; text-align: center; }
 
 .mute.home { right: auto; left: 3%; }
+.skipnext { position: absolute; bottom: 2%; left: 50%; transform: translateX(-50%); height: 2.4em; padding: 0 1em; border-radius: 1.2em; border: 0; cursor: pointer;
+  font: 800 .78em/1 Nunito, system-ui, sans-serif; letter-spacing: .04em; color: #fff; white-space: nowrap; pointer-events: auto; z-index: 5;
+  background: linear-gradient(#3fbf5a, #1d7a33); box-shadow: 0 .25em 0 #0f4a1d, 0 .4em .8em rgba(0,0,0,.4); text-shadow: 0 1px 0 rgba(0,0,0,.3); }
+.skipnext:active { transform: translateX(-50%) translateY(.12em); }
 .card .btn.back { margin-top: .4em; }
 
 .clientsign { position: relative; isolation: isolate; margin: .5em auto -.1em; width: fit-content; max-width: 92%; padding: .45em 1.6em .5em; text-align: center;
