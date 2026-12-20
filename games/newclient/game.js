@@ -1,9 +1,9 @@
 // THE RELUCTANT REALTOR — the new-agent game in the rundown back lot.
 // A beat-up basketball hoop with a bent rim and a ripped net. Just for fun: sink as many as you can.
-import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261220121125';
-import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261220121125';
-import { makeDrone } from '../../kit/drone.js?v=20261220121125';
-import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261220121125';
+import { makeBlocker, makeHeckler } from '../../kit/blocker.js?v=20261220121209';
+import { makeSantaBanner } from '../../kit/santa-banner.js?v=20261220121209';
+import { makeDrone } from '../../kit/drone.js?v=20261220121209';
+import { world, drawCover, drawLogoSign, makeFx, drawHint, drawProp, drawShed, drawSign } from '../../kit/scenery.js?v=20261220121209';
 
 const CAM = { F: 927, H: 2.2, CX: 270, HY: 420 };
 const RIM = { z: 5.0, y: 2.55, r: 0.24 };      // hoop
