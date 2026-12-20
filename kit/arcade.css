@@ -193,6 +193,7 @@
 .nc .meter i { display: block; height: 100%; background: linear-gradient(90deg, #2f8f4e, #9cf2a8); box-shadow: 0 0 .6em rgba(156,242,168,.7); }
 
 .card .btn.next { font-size: .62em; margin-top: .55em; width: 100%; letter-spacing: .02em; }
+.card .btn.next { background: linear-gradient(#3fbf5a, #1d7a33); border: 0; color: #fff; box-shadow: 0 .3em 0 #0f4a1d, 0 .5em 1em rgba(0,0,0,.35); text-shadow: 0 1px 0 rgba(0,0,0,.3); }
 .card .acct { margin-top: .5em; text-align: center; }
 .card .acct small { display: block; font-size: .6em; opacity: .85; margin-top: .35em; }
 .card .acct a { color: #f6c453; }
