@@ -1,7 +1,7 @@
 // Santa flies across a game's sky towing a banner with one of High Point's services.
 // Usage: const sb = makeSantaBanner({ y: 190, every: 8 }); sb.update(dt, playing); sb.draw(ctx, W);
-import { makeFlag } from './flag-banner.js?v=20261220114054';
-import { SERVICES } from './services.js?v=20261220114054';
+import { makeFlag } from './flag-banner.js?v=20261220115929';
+import { SERVICES } from './services.js?v=20261220115929';
 const santaImg = new Image(); santaImg.src = new URL('../games/chimney/art/santa.webp', import.meta.url).href;
 
 export function makeSantaBanner({ y = 190, every = 8, dur = 5.2, w = 230, first = 2 } = {}) {

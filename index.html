@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <meta name="theme-color" content="#141433">
   <title>12 Days of Christmas Carnival · High Point Perspective</title>
-  <meta name="description" content="Free Christmas carnival games with a real estate twist from High Point Perspective. Open all December.">
+  <meta name="description" content="Happy Holidays from High Point Perspective! 12 free Christmas games with a real estate twist.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://christmascarnival.highpointperspective.com/">
   <meta property="og:title" content="12 Days of Christmas Carnival · High Point Perspective">
-  <meta property="og:description" content="Free carnival games with a real estate twist · Open all December">
-  <meta property="og:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
+  <meta property="og:description" content="Happy Holidays from High Point Perspective! 12 free Christmas games with a real estate twist.">
+  <meta property="og:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-holidays.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="12 Days of Christmas Carnival by High Point Perspective">
+  <meta property="og:image:alt" content="Happy Holidays from High Point Perspective and NEPA, over snowy downtown Scranton">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-dec.jpg">
-  <link rel="stylesheet" href="kit/arcade.css?v=20261220114054">
+  <meta name="twitter:image" content="https://christmascarnival.highpointperspective.com/kit/art/share-holidays.jpg">
+  <link rel="stylesheet" href="kit/arcade.css?v=20261220115929">
   <style>
     /* VOICE: festive, warm, nostalgic carnival
        IDEA: the painted carnival map is the calendar; each booth oval is a door
@@ -56,7 +56,8 @@
     .poster .shopsign { position: absolute; z-index: 4; pointer-events: none; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255,200,90,.55)) drop-shadow(0 4px 8px rgba(40,10,10,.6)); }
     /* ---------- opening: music prompt → drone delivers a present → unwrap → booths light up ---------- */
     #intro { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; color: #fff4d6; font-family: Nunito, sans-serif;
-      background: radial-gradient(ellipse at 50% 30%, #2a2f7a 0%, #141640 55%, #0b0c26 100%); transition: opacity .7s ease; }
+      background: #101a4a url(kit/art/intro/city.webp) 50% 100% / cover no-repeat; transition: opacity .7s ease; }
+    #intro::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(8,10,40,.35), transparent 45%, rgba(8,10,40,.15) 75%, rgba(8,10,40,.55)); }
     #intro[hidden] { display: none; }
     #intro.fade { opacity: 0; pointer-events: none; }
     #intro .i-stars { position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 20%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 40% 70%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 85% 60%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 10% 85%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 55% 45%, #fff 50%, transparent 51%);
@@ -93,8 +94,8 @@
       padding: 5px 8px; font: 800 11px/1.25 Nunito, sans-serif; box-shadow: 0 4px 10px rgba(0,0,0,.35); z-index: 3; transform-origin: 0 50%; }
     #intro .i-tag small { display: block; font-weight: 700; font-size: 10px; color: #b3121f; }
     #intro .i-note, #intro .i-hint { position: absolute; left: 0; right: 0; text-align: center; margin: 0; padding: 0 20px; opacity: 0; transition: opacity .6s ease; }
-    #intro .i-note { bottom: 20%; font: 400 clamp(17px, 4.8vw, 24px)/1.3 Rye, Georgia, serif; color: #f6c453; text-shadow: 0 2px 0 #5a0a14; }
-    #intro .i-hint { bottom: 12%; font: 800 15px Nunito, sans-serif; }
+    #intro .i-note { bottom: 20%; padding: 12px 20px; background: linear-gradient(90deg, transparent, rgba(8,10,40,.72) 15%, rgba(8,10,40,.72) 85%, transparent); font: 400 clamp(17px, 4.8vw, 24px)/1.3 Rye, Georgia, serif; color: #f6c453; text-shadow: 0 2px 0 #5a0a14, 0 0 14px rgba(5,8,30,.95), 0 0 28px rgba(5,8,30,.9); }
+    #intro .i-hint { bottom: 12%; padding: 8px 0; background: linear-gradient(90deg, transparent, rgba(8,10,40,.6) 25%, rgba(8,10,40,.6) 75%, transparent); font: 800 15px Nunito, sans-serif; text-shadow: 0 1px 3px #000, 0 0 12px rgba(5,8,30,.95); }
     #intro .i-hint.show { animation: ipulsetext 1.2s ease-in-out infinite; }
     @keyframes ipulsetext { 50% { transform: scale(1.06); } }
     #intro .show { opacity: 1; }
@@ -116,6 +117,11 @@
     #intro .c-msg b { color: #1d5e2c; }
     #intro .c-plus { display: block; width: 100%; margin: 2px 0 8px; height: auto; filter: drop-shadow(0 3px 4px rgba(60,20,10,.25)); }
     #intro .c-fine { display: block; font: 700 11px Nunito, sans-serif; opacity: .7; margin-bottom: 12px; }
+    #intro .c-art { position: relative; width: min(88vw, 400px, calc(78vh * 1122 / 1402)); filter: drop-shadow(0 14px 28px rgba(0,0,0,.6)); }
+    #intro .c-in.c-art { padding: 0; background: none; }
+    #intro .c-in.c-art::before, #intro .c-in.c-art::after { display: none; }
+    #intro .c-art img { display: block; width: 100%; border-radius: 14px; border: 3px solid #f6c453; box-sizing: border-box; }
+    #intro .c-art .c-go { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: 7%; white-space: nowrap; font-size: 18px; padding: 12px 26px; box-shadow: 0 6px 18px rgba(0,0,0,.6), 0 0 18px rgba(246,196,83,.55); animation: ipulse 1.6s ease-in-out infinite; }
     #intro .c-go { font: 800 16px Nunito, sans-serif; color: #fff4d6; background: linear-gradient(#d2203a, #93091f); border: 2px solid #f6c453; border-radius: 30px; padding: 10px 20px; cursor: pointer; }
     /* booths light up one by one after the reveal; the shed's bulb is burnt out */
     .door .nowopen { transition: filter .12s ease; }
@@ -270,12 +276,9 @@
     <p class="i-note">Happy Holidays from High Point Perspective!<br>Here are 12 Christmas games to play. 🎄</p>
     <p class="i-hint">Tap the present to open it</p>
     <div class="i-coupon" hidden>
-      <div class="c-in">
-        <small class="c-top">From all of us at</small>
-        <div class="c-word">HIGH POINT PERSPECTIVE</div>
-        <div class="c-amt c-hh">Happy<br>Holidays!</div>
-        <p class="c-msg">Here are <b>12 Christmas games</b> to play, each with a real estate twist. Post your initials or team name and climb the leaderboards!</p>
-        <button class="c-go">Enter the carnival ▸</button>
+      <div class="c-in c-art">
+        <img src="kit/art/intro/card.webp" alt="Happy Holidays from High Point Perspective and NEPA. Thank you for being part of our journey this year. As a little Christmas gift, enjoy 12 holiday games with a real estate twist. Wishing you and your family a wonderful Christmas and a happy New Year.">
+        <button class="c-go">Enter the Carnival ▸</button>
       </div>
     </div>
     <canvas class="i-burst"></canvas>
@@ -306,27 +309,27 @@
     </div>
   </div>
   <script type="module">
-    import { runArcade, boardHTML } from './kit/arcade.js?v=20261220114054';
-    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261220114054';
-    import { drawLogoSign } from './kit/scenery.js?v=20261220114054';
-    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261220114054';
-    import { Music, Sound, Voice } from './kit/audio.js?v=20261220114054';
-    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261220114054';
-    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261220114054';
+    import { runArcade, boardHTML } from './kit/arcade.js?v=20261220115929';
+    import { GAMES, NEW_CLIENT } from './kit/games.js?v=20261220115929';
+    import { drawLogoSign } from './kit/scenery.js?v=20261220115929';
+    import { animatePoster, BOOTHS, SIGN, SIGN2, LEAD, RADIO, EDGE, ART, pct } from './kit/calendar.js?v=20261220115929';
+    import { Music, Sound, Voice } from './kit/audio.js?v=20261220115929';
+    import { CAST, VOICED, NEPA, nepaClip } from './kit/blocker.js?v=20261220115929';
+    import { Leaderboard, carnivalStatus } from './kit/leaderboard.js?v=20261220115929';
     // every game is loaded with the page (the preview viewer blocks loading code on demand)
-    import snowball from './games/snowball/game.js?v=20261220114054';
-    import ringtoss from './games/ringtoss/game.js?v=20261220114054';
-    import duckpond from './games/duckpond/game.js?v=20261220114054';
-    import whack from './games/whack/game.js?v=20261220114054';
-    import claw from './games/claw/game.js?v=20261220114054';
-    import bowling from './games/bowling/game.js?v=20261220114054';
-    import junk from './games/junk/game.js?v=20261220114054';
-    import chimney from './games/chimney/game.js?v=20261220114054';
-    import balloon from './games/balloon/game.js?v=20261220114054';
-    import fishing from './games/fishing/game.js?v=20261220114054';
-    import race from './games/race/game.js?v=20261220114054';
-    import wheel from './games/wheel/game.js?v=20261220114054';
-    import newclient from './games/newclient/game.js?v=20261220114054';
+    import snowball from './games/snowball/game.js?v=20261220115929';
+    import ringtoss from './games/ringtoss/game.js?v=20261220115929';
+    import duckpond from './games/duckpond/game.js?v=20261220115929';
+    import whack from './games/whack/game.js?v=20261220115929';
+    import claw from './games/claw/game.js?v=20261220115929';
+    import bowling from './games/bowling/game.js?v=20261220115929';
+    import junk from './games/junk/game.js?v=20261220115929';
+    import chimney from './games/chimney/game.js?v=20261220115929';
+    import balloon from './games/balloon/game.js?v=20261220115929';
+    import fishing from './games/fishing/game.js?v=20261220115929';
+    import race from './games/race/game.js?v=20261220115929';
+    import wheel from './games/wheel/game.js?v=20261220115929';
+    import newclient from './games/newclient/game.js?v=20261220115929';
     {
       const MODS = { snowball, ringtoss, duckpond, whack, claw, bowling, junk, chimney, balloon, fishing, race, wheel, newclient };
       const all = [...GAMES, NEW_CLIENT];

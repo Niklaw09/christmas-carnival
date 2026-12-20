@@ -1,8 +1,8 @@
 // CHIMNEY CHALLENGE — throw presents into the chimney.
-import { makeBlocker } from '../../kit/blocker.js?v=20261220114054';
-import { makeSweep, SWEEP_TIME } from '../../kit/sweep.js?v=20261220114054';
-import { sponsorFor } from '../../kit/sponsors.js?v=20261220114054';
-import { world, drawSign, drawProp, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261220114054';
+import { makeBlocker } from '../../kit/blocker.js?v=20261220115929';
+import { makeSweep, SWEEP_TIME } from '../../kit/sweep.js?v=20261220115929';
+import { sponsorFor } from '../../kit/sponsors.js?v=20261220115929';
+import { world, drawSign, drawProp, drawShed, drawHiddenCamera } from '../../kit/scenery.js?v=20261220115929';
 const QUIPS = ['Measurements Not Guaranteed', 'Chimney Sold As-Is', 'Buyer to Verify Square Footage', 'Cozy Entrance!', 'Open Concept!', 'Some Assembly Required'];
 // Gameplay logic only; all artwork comes from ./assets (see manifest below)
 // and falls back to drawn shapes if an image is missing.
